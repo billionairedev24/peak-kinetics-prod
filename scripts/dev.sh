@@ -65,7 +65,7 @@ fi
 
 # --- 2. Backend ------------------------------------------------------------
 echo "Backend: starting (Spring Boot, local profile)… logs: /tmp/peak-backend.log"
-./scripts/mvn -pl backend spring-boot:run -Dspring-boot.run.profiles=local \
+./scripts/mvn spring-boot:run -Dspring-boot.run.profiles=local \
   > /tmp/peak-backend.log 2>&1 &
 BACKEND_PID=$!
 
@@ -93,24 +93,24 @@ done
 
 # --- 3. Frontend -----------------------------------------------------------
 cd frontend
-if [ ! -d node_modules ]; then
-  echo "Frontend: installing dependencies…"
-  if ! pnpm install --frozen-lockfile; then
-    # A local pnpm minimumReleaseAge supply-chain policy can reject
-    # lockfile entries published within the last day (the lockfile was
-    # generated in CI, which has no such policy). Retry once with the
-    # age check relaxed for this install only.
-    echo "Install blocked by a local pnpm minimumReleaseAge policy — retrying with it relaxed for this install only."
-    pnpm install --frozen-lockfile --config.minimumReleaseAge=0
-  fi
-fi
+# Use the same pnpm major as CI (.github/workflows pin pnpm 10). Newer pnpm
+# majors enable a default minimumReleaseAge supply-chain check that rejects
+# lockfile entries published in the last day, and mixing pnpm versions
+# re-installs node_modules. Pinning keeps local installs identical to CI.
+PNPM="npx --yes pnpm@10"
+
+# Run install every time; it is a fast no-op when node_modules is current.
+# (Guarding on `-d node_modules` breaks after a failed install, which leaves
+# a partial node_modules behind.)
+echo "Frontend: installing dependencies (pnpm 10)…"
+$PNPM install --frozen-lockfile
 
 export NEXT_PUBLIC_API_URL="${NEXT_PUBLIC_API_URL:-http://localhost:8080}"
 
 if [ "$FRONTEND_MODE" = "dev" ]; then
   echo "Frontend: starting Next.js dev server (hot reload)…"
-  pnpm dev
+  $PNPM dev
 else
   echo "Frontend: building the Worker bundle and running it locally (workerd)…"
-  pnpm preview
+  $PNPM preview
 fi
