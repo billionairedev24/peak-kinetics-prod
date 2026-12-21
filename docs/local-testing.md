@@ -40,6 +40,19 @@ docker --version
 
 ---
 
+## Quick start — one command
+
+```bash
+./scripts/dev.sh          # Postgres + backend + bundled frontend (pnpm preview)
+./scripts/dev.sh --dev    # same, but Next.js dev server with hot reload
+```
+
+Ctrl-C stops the backend and frontend (the Postgres container keeps
+running). Backend logs go to `/tmp/peak-backend.log`. The manual steps
+below remain for troubleshooting or partial-stack testing.
+
+---
+
 ## 1. Start Postgres
 
 ```bash
