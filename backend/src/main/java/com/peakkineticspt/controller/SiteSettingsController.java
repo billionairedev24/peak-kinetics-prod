@@ -1,10 +1,10 @@
 package com.peakkineticspt.controller;
 
+import com.peakkineticspt.config.PublicCacheControl;
 import com.peakkineticspt.dto.SiteSettingsDTOs;
 import com.peakkineticspt.service.ISiteSettingsService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Map;
-import java.util.concurrent.TimeUnit;
 
 @RestController
 @RequestMapping("/api")
@@ -26,7 +25,7 @@ public class SiteSettingsController {
     @GetMapping("/site-settings")
     public ResponseEntity<Map<String, Object>> getSiteSettings() {
         return ResponseEntity.ok()
-                .cacheControl(CacheControl.maxAge(300, TimeUnit.SECONDS).cachePublic())
+                .cacheControl(PublicCacheControl.publicContent())
                 .body(Map.of(
                         "success", true,
                         "data", siteSettingsService.getSiteSettings()));

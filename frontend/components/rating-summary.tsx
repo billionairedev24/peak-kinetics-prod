@@ -1,13 +1,13 @@
 "use client"
 
-import { useEffect, useState } from "react"
 import { Star } from "lucide-react"
-import { fetchReviewsSummary, type ReviewsSummary } from "@/lib/reviews-client"
+import { useReviewsSummary } from "./reviews-summary-provider"
 
 /**
- * Rating badge computed at runtime from real fetched reviews.
- * Renders nothing until at least one rated review exists, so the site
- * never displays a rating it cannot back with its own review records.
+ * Rating badge computed server-side from real reviews (ISR-cached; see
+ * lib/public-data-server.ts). Renders nothing until at least one rated
+ * review exists, so the site never displays a rating it cannot back
+ * with its own review records.
  */
 
 interface RatingSummaryProps {
@@ -15,19 +15,9 @@ interface RatingSummaryProps {
 }
 
 export function RatingSummary({ variant = "hero" }: RatingSummaryProps) {
-  const [summary, setSummary] = useState<ReviewsSummary | null>(null)
+  const summary = useReviewsSummary()
 
-  useEffect(() => {
-    let cancelled = false
-    fetchReviewsSummary().then((result) => {
-      if (!cancelled) setSummary(result)
-    })
-    return () => {
-      cancelled = true
-    }
-  }, [])
-
-  if (!summary || summary.count === 0) return null
+  if (summary.count === 0) return null
 
   const average = summary.average.toFixed(1)
   const label = `Rated ${average} out of 5 from ${summary.count} patient review${summary.count === 1 ? "" : "s"}`

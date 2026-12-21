@@ -58,7 +58,7 @@ export default function AdminRegisterPage() {
 
     setLoading(true)
 
-    const success = await adminAuth.register({
+    const result = await adminAuth.register({
       title: formData.title,
       firstName: formData.firstName,
       lastName: formData.lastName,
@@ -66,10 +66,10 @@ export default function AdminRegisterPage() {
       password: formData.password,
     })
 
-    if (success) {
+    if (result.ok) {
       router.push("/admin/login?registered=true")
     } else {
-      setError("Registration failed. Email may already be in use.")
+      setError(result.error ?? "Registration failed. Please try again.")
     }
 
     setLoading(false)
@@ -92,6 +92,10 @@ export default function AdminRegisterPage() {
           <div className="text-center mb-8">
             <h1 className="text-3xl font-bold text-gray-900 mb-2">Create Admin Account</h1>
             <p className="text-gray-600">Register as a new administrator</p>
+            <p className="text-sm text-gray-500 mt-2">
+              Admin accounts are invite-only. Registration works for the first account, or while
+              signed in as an existing administrator.
+            </p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-6">

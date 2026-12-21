@@ -1,5 +1,6 @@
 package com.peakkineticspt.service.impl;
 
+import com.peakkineticspt.exception.ApiException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -13,6 +14,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class LocalStorageServiceTest {
 
@@ -20,6 +22,12 @@ class LocalStorageServiceTest {
     Path tmp;
 
     LocalStorageService service;
+
+    /** Minimal PNG signature + padding; enough for magic-byte detection. */
+    private static final byte[] PNG_BYTES = new byte[]{
+            (byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 0};
+
+    private static final byte[] PDF_BYTES = "%PDF-1.7\n%test".getBytes();
 
     @BeforeEach
     void init() {
@@ -35,60 +43,62 @@ class LocalStorageServiceTest {
 
     @Test
     void storeFile_writesToDiskAndReturnsUrl() throws Exception {
-        byte[] content = "hello".getBytes();
         MockMultipartFile file = new MockMultipartFile(
-                "file", "report.pdf", "application/pdf", content);
+                "file", "report.pdf", "application/pdf", PDF_BYTES);
 
         String url = service.storeFile(file);
 
         assertThat(url).startsWith("https://api.peakkineticspt.com/uploads/");
-        assertThat(url).endsWith("_report.pdf");
+        assertThat(url).endsWith(".pdf");
 
         Path stored = Files.list(tmp).findFirst().orElseThrow();
-        assertThat(Files.readAllBytes(stored)).isEqualTo(content);
+        assertThat(Files.readAllBytes(stored)).isEqualTo(PDF_BYTES);
     }
 
     @Test
-    void filenameWithSpecialChars_isSanitized() {
+    void traversalFilename_cannotEscapeUploadDir() {
         MockMultipartFile file = new MockMultipartFile(
-                "file", "../../etc/passwd", "text/plain", "x".getBytes());
+                "file", "../../etc/passwd.png", "image/png", PNG_BYTES);
 
         String url = service.storeFile(file);
 
-        // No path traversal — slashes/dots stripped/replaced
-        assertThat(url).doesNotContain("../");
-        assertThat(url).doesNotContain("etc/passwd");
-        // The sanitized name preserves alphanumeric, dots, hyphens
-        assertThat(url).matches(".*/uploads/\\d+_[a-zA-Z0-9._-]+");
+        // Stored name is a server-generated UUID; the client filename is discarded.
+        assertThat(url).matches(".*/uploads/[0-9a-f-]{36}\\.png");
+        assertThat(tmp.resolve(Path.of(url).getFileName().toString())).exists();
     }
 
     @Test
-    void filenameWithSpaces_isSanitized() {
+    void htmlDisguisedAsImage_isRejected() {
         MockMultipartFile file = new MockMultipartFile(
-                "file", "my file (final).png", "image/png", "data".getBytes());
+                "file", "evil.png", "image/png", "<script>alert(1)</script>".getBytes());
 
-        String url = service.storeFile(file);
-
-        assertThat(url).doesNotContain(" ");
-        assertThat(url).doesNotContain("(");
-        assertThat(url).endsWith("_my_file__final_.png");
+        assertThatThrownBy(() -> service.storeFile(file))
+                .isInstanceOf(ApiException.class);
     }
 
     @Test
-    void nullOriginalFilename_handledGracefully() {
+    void svgUpload_isRejected() {
         MockMultipartFile file = new MockMultipartFile(
-                "file", null, "application/octet-stream", "x".getBytes());
+                "file", "icon.svg", "image/svg+xml",
+                "<svg xmlns='http://www.w3.org/2000/svg'><script>alert(1)</script></svg>".getBytes());
 
-        String url = service.storeFile(file);
+        assertThatThrownBy(() -> service.storeFile(file))
+                .isInstanceOf(ApiException.class);
+    }
 
-        assertThat(url).contains("/uploads/");
+    @Test
+    void mismatchedDeclaredType_isRejected() {
+        MockMultipartFile file = new MockMultipartFile(
+                "file", "photo.png", "image/jpeg", PNG_BYTES);
+
+        assertThatThrownBy(() -> service.storeFile(file))
+                .isInstanceOf(ApiException.class);
     }
 
     @Test
     void multipleUploadsSameName_yieldDifferentFiles() throws Exception {
-        MockMultipartFile a = new MockMultipartFile("file", "x.txt", "text/plain", "a".getBytes());
-        Thread.sleep(2); // ensure currentTimeMillis differs
-        MockMultipartFile b = new MockMultipartFile("file", "x.txt", "text/plain", "b".getBytes());
+        MockMultipartFile a = new MockMultipartFile("file", "x.png", "image/png", PNG_BYTES);
+        MockMultipartFile b = new MockMultipartFile("file", "x.png", "image/png", PNG_BYTES);
 
         String urlA = service.storeFile(a);
         String urlB = service.storeFile(b);

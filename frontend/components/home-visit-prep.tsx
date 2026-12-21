@@ -77,9 +77,9 @@ export function HomeVisitPrep() {
                             <Home className="w-4 h-4" />
                             Patient Preparation
                         </div>
-                        <h2 className="text-4xl md:text-5xl font-black text-foreground tracking-tight">
+                        <h1 className="text-4xl md:text-5xl font-black text-foreground tracking-tight">
                             Ready for your <span className="text-primary underline decoration-primary/20">Home Session?</span>
-                        </h2>
+                        </h1>
                         <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
                             Follow this specialized checklist to ensure your home environment is optimized for a successful physical therapy visit.
                         </p>

@@ -11,6 +11,9 @@ import { Button } from "@/components/ui/button"
 import { getSiteSettings } from "@/lib/site-settings-server"
 import { SERVICE_AREAS, getServiceArea } from "@/lib/service-areas"
 import { SERVICES, SITE, addressLines, mapsSearchUrl, telHref } from "@/lib/site"
+import { SERVICE_AREA_DESCRIPTIONS, SERVICE_AREA_TITLES, breadcrumbJsonLd, faqJsonLd } from "@/lib/seo"
+import { jsonLd } from "@/lib/json-ld"
+import { Breadcrumbs } from "@/components/breadcrumbs"
 
 export function generateStaticParams() {
   return SERVICE_AREAS.map((area) => ({ city: area.slug }))
@@ -24,19 +27,30 @@ export async function generateMetadata({
   const { city } = await params
   const area = getServiceArea(city)
   if (!area) return {}
-  const title = `${area.headline} — ${SITE.name}`
-  const description = `${area.intro[0].slice(0, 155)}…`
+  const title = { absolute: SERVICE_AREA_TITLES[area.slug] ?? `${area.headline} | Peak Kinetics` }
+  const description =
+    SERVICE_AREA_DESCRIPTIONS[area.slug] ??
+    `Physical therapy for ${area.city}, TX patients at Peak Kinetics in Round Rock — orthopedics, vestibular, and sports rehab. Call 737-368-2653.`
   return {
     title,
     description,
     alternates: { canonical: `${SITE.url}/service-areas/${area.slug}` },
     openGraph: {
-      title,
+      title: SERVICE_AREA_TITLES[area.slug] ?? `${area.headline} | Peak Kinetics`,
       description,
       url: `${SITE.url}/service-areas/${area.slug}`,
       type: "website",
-      images: [{ url: `${SITE.url}/og-image-1200x630.jpg`, width: 1200, height: 630 }],
+      siteName: "Peak Kinetics Physical Therapy",
+      images: [
+        {
+          url: `${SITE.url}/og-image-1200x630.jpg`,
+          width: 1200,
+          height: 630,
+          alt: "Peak Kinetics Physical Therapy clinic exterior in Round Rock, Texas",
+        },
+      ],
     },
+    twitter: { card: "summary_large_image", images: [`${SITE.url}/og-image-1200x630.jpg`] },
   }
 }
 
@@ -62,22 +76,32 @@ export default async function ServiceAreaPage({
     <>
       <Header />
       <main className="min-h-screen bg-gradient-to-b from-background via-muted/20 to-background pt-20">
-        {/* FAQ structured data */}
-        <script type="application/ld+json">
-          {JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "FAQPage",
-            mainEntity: area.faqs.map((faq) => ({
-              "@type": "Question",
-              name: faq.question,
-              acceptedAnswer: { "@type": "Answer", text: faq.answer },
-            })),
-          })}
-        </script>
+        {/* FAQ + breadcrumb structured data (matches visible content) */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: jsonLd([
+              faqJsonLd(area.faqs),
+              breadcrumbJsonLd([
+                { name: "Home", path: "/" },
+                { name: "Service Areas", path: "/#service-areas" },
+                { name: area.city, path: `/service-areas/${area.slug}` },
+              ]),
+            ]),
+          }}
+        />
 
         {/* Hero */}
         <section className="py-16 sm:py-20">
           <div className="container mx-auto px-4 max-w-4xl text-center">
+            <Breadcrumbs
+              className="flex justify-center mb-6"
+              crumbs={[
+                { name: "Home", path: "/" },
+                { name: "Service Areas", path: "/#service-areas" },
+                { name: area.city, path: `/service-areas/${area.slug}` },
+              ]}
+            />
             <p className="text-sm font-bold uppercase tracking-widest text-primary mb-4">
               Serving {area.city}
             </p>
@@ -106,9 +130,9 @@ export default async function ServiceAreaPage({
                     <p className="text-muted-foreground leading-relaxed flex-1">{angle}</p>
                     <Link
                       href={`/services/${service!.slug}`}
-                      className="inline-flex items-center gap-1.5 text-primary font-semibold mt-4 hover:underline"
+                      className="inline-flex items-center gap-1.5 min-h-11 text-primary font-semibold mt-4 hover:underline"
                     >
-                      Learn more
+                      {service!.title} in Round Rock
                       <ArrowRight className="h-4 w-4" aria-hidden="true" />
                     </Link>
                   </CardContent>

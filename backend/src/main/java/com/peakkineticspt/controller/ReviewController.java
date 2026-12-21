@@ -1,5 +1,6 @@
 package com.peakkineticspt.controller;
 
+import com.peakkineticspt.config.PublicCacheControl;
 import com.peakkineticspt.dto.ReviewDTOs;
 import com.peakkineticspt.security.TurnstileService;
 import com.peakkineticspt.service.IReviewService;
@@ -28,12 +29,14 @@ public class ReviewController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         Page<ReviewDTOs.ReviewResponse> reviews = reviewService.getAllPublishedReviews(page, size);
-        return ResponseEntity.ok(Map.of(
-                "success", true,
-                "data", reviews.getContent(),
-                "total", reviews.getTotalElements(),
-                "page", page,
-                "pageSize", size));
+        return ResponseEntity.ok()
+                .cacheControl(PublicCacheControl.publicContent())
+                .body(Map.of(
+                        "success", true,
+                        "data", reviews.getContent(),
+                        "total", reviews.getTotalElements(),
+                        "page", page,
+                        "pageSize", size));
     }
 
     @PostMapping
@@ -56,7 +59,9 @@ public class ReviewController {
     @GetMapping("/{reviewId}")
     public ResponseEntity<ReviewDTOs.ReviewResponse> getReview(
             @PathVariable long reviewId) {
-        return ResponseEntity.ok(reviewService.getReviewById(reviewId));
+        return ResponseEntity.ok()
+                .cacheControl(PublicCacheControl.publicContent())
+                .body(reviewService.getReviewById(reviewId));
     }
 
     @DeleteMapping("/{reviewId}")

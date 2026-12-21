@@ -1,6 +1,13 @@
 # Fly.io app for Peak Kinetics backend (PHI path).
 # Region iad = US East, same region as Aiven Postgres to minimize latency.
-# Machine auto-stop is DISABLED so the JVM stays warm (no 5–8s cold starts for patients).
+# Phase 5 (Sam's cheapest-hosting decision): 1 shared CPU / 1024 MB,
+# machines auto-stop when idle and start on demand. Public pages no
+# longer call this API (ISR + edge caching), so idle periods are the
+# norm; the first form submission or admin visit after an idle spell pays
+# a JVM cold start (~5–8s). See docs/api-cost.md for the tradeoff, the
+# expected ~$1–3/mo cost, and how to revert (auto_stop_machines = false,
+# min_machines_running = 1). The [[mounts]] volume stays until R2 uploads
+# are verified — removal steps are sequenced in docs/api-cost.md.
 
 app = "peak-kinetics-api"
 primary_region = "iad"
@@ -26,9 +33,9 @@ kill_timeout = "30s"
 [http_service]
   internal_port = 8080
   force_https = true
-  auto_stop_machines = false
+  auto_stop_machines = true
   auto_start_machines = true
-  min_machines_running = 1
+  min_machines_running = 0
   processes = ["app"]
 
   [http_service.concurrency]
@@ -45,8 +52,8 @@ kill_timeout = "30s"
 
 [[vm]]
   cpu_kind = "shared"
-  cpus = 2
-  memory_mb = 2048
+  cpus = 1
+  memory_mb = 1024
 
 [[mounts]]
   source = "peak_uploads"

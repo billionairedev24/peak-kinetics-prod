@@ -3,6 +3,7 @@ package com.peakkineticspt.config;
 import com.peakkineticspt.security.CloudflareAccessFilter;
 import com.peakkineticspt.security.DevAuthFilter;
 import com.peakkineticspt.security.JwtAuthenticationFilter;
+import com.peakkineticspt.security.RateLimitFilter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
@@ -27,11 +28,15 @@ public class SecurityConfig {
 
     private final CloudflareAccessFilter cloudflareAccessFilter;
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
+    private final RateLimitFilter rateLimitFilter;
     private final ObjectProvider<DevAuthFilter> devAuthFilter;
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
+                // CSRF: auth cookie is SameSite=Strict + HttpOnly and CORS is an
+                // explicit origin allowlist, so cross-site requests never carry
+                // credentials. Bearer-token clients are not CSRF-able either.
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(Customizer.withDefaults())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -39,29 +44,36 @@ public class SecurityConfig {
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .logout(AbstractHttpConfigurer::disable)
 
+                .headers(headers -> headers
+                        .httpStrictTransportSecurity(hsts -> hsts
+                                .includeSubDomains(true)
+                                .maxAgeInSeconds(31536000))
+                        .contentTypeOptions(Customizer.withDefaults())
+                        .frameOptions(frame -> frame.deny()))
+
+                // Default-deny: only the explicit public surface below is
+                // reachable without authentication. Everything else — admin
+                // APIs, uploads, message threads, blog/video writes, actuator
+                // beyond health — requires a valid CF Access assertion or
+                // app JWT. (Previously this defaulted to permitAll, which
+                // silently exposed every endpoint not listed by name.)
                 .authorizeHttpRequests(auth -> auth
-                        // Public site / static
-                        .requestMatchers(
-                                "/",
-                                "/blog/**",
-                                "/reviews",
-                                "/messages",
-                                "/uploads/**",
-                                "/images/**",
-                                "/*.ico", "/*.png", "/*.svg", "/*.jpg", "/*.jpeg", "/*.webp", "/*.json", "/*.txt"
-                        ).permitAll()
-
-                        // Public APIs
-                        .requestMatchers(HttpMethod.GET, "/api/reviews", "/api/reviews/**",
-                                "/api/blog/**", "/api/videos", "/api/videos/**",
+                        // Public read surface for the marketing site.
+                        // Single-segment wildcards only: /api/reviews/admin/**
+                        // and friends stay authenticated via the default below.
+                        .requestMatchers(HttpMethod.GET,
+                                "/api/reviews", "/api/reviews/*",
+                                "/api/blog", "/api/blog/*",
+                                "/api/videos", "/api/videos/*",
                                 "/api/site-settings").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/reviews").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/messages").permitAll()
 
-                        // Actuator (health check)
-                        .requestMatchers("/actuator/health", "/actuator/info").permitAll()
+                        // Public form submissions (Turnstile-verified in the
+                        // controllers, rate-limited by RateLimitFilter).
+                        .requestMatchers(HttpMethod.POST, "/api/reviews", "/api/messages").permitAll()
 
-                        // Auth bootstrap — public so users can establish a session
+                        // Auth bootstrap. Registration is additionally gated
+                        // in AuthServiceImpl (first-user bootstrap or an
+                        // already-authenticated admin only).
                         .requestMatchers(HttpMethod.POST,
                                 "/api/admin/auth/login",
                                 "/api/admin/auth/logout",
@@ -69,17 +81,16 @@ public class SecurityConfig {
                                 "/api/admin/auth/forgot-password",
                                 "/api/admin/auth/reset-password").permitAll()
 
-                        // Admin and admin APIs require either CF Access JWT or
-                        // app-issued JWT cookie (defense in depth)
-                        .requestMatchers("/admin/**", "/api/admin/**", "/api/upload/**").authenticated()
-                        .requestMatchers("/api/reviews/admin/**").authenticated()
-                        .requestMatchers(HttpMethod.POST, "/api/reviews/**").authenticated()
-                        .requestMatchers(HttpMethod.PUT, "/api/reviews/**").authenticated()
-                        .requestMatchers(HttpMethod.DELETE, "/api/reviews/**").authenticated()
+                        // Uploaded clinic media is public by design; the
+                        // upload endpoints themselves stay authenticated.
+                        .requestMatchers(HttpMethod.GET, "/uploads/**").permitAll()
 
-                        // Default: anything else not matched is permitted (marketing routes)
-                        .anyRequest().permitAll())
+                        // Fly.io health checks.
+                        .requestMatchers("/actuator/health").permitAll()
 
+                        .anyRequest().authenticated())
+
+                .addFilterBefore(rateLimitFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(cloudflareAccessFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterAfter(jwtAuthenticationFilter, CloudflareAccessFilter.class)
 
@@ -98,6 +109,6 @@ public class SecurityConfig {
 
     @Bean
     public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
+        return new BCryptPasswordEncoder(12);
     }
 }

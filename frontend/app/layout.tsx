@@ -4,9 +4,12 @@ import { Playfair_Display, Source_Sans_3 } from "next/font/google"
 import { Suspense } from "react"
 import { SchedulingProvider } from "@/components/scheduling-context"
 import { SiteSettingsProvider } from "@/components/site-settings-provider"
+import { ReviewsSummaryProvider } from "@/components/reviews-summary-provider"
+import { getReviewsSummary } from "@/lib/public-data-server"
 import { getSiteSettings } from "@/lib/site-settings-server"
 import { CLINIC_GEO, SERVICES, mapsSearchUrl, openingHoursSpecification, openingHoursString } from "@/lib/site"
 import { SERVICE_AREAS } from "@/lib/service-areas"
+import { jsonLd } from "@/lib/json-ld"
 import { WebAnalytics } from "@/components/web-analytics"
 import "./globals.css"
 
@@ -23,14 +26,16 @@ const sourceSans = Source_Sans_3({
 })
 
 export const metadata: Metadata = {
-  title: "Peak Kinetics Physical Therapy — Round Rock, TX | Orthopedics, Vestibular & Sports Rehab",
+  metadataBase: new URL("https://peakkineticspt.com"),
+  title: {
+    default: "Physical Therapy in Round Rock, TX | Peak Kinetics",
+    template: "%s | Peak Kinetics Physical Therapy",
+  },
   description:
-    "Peak Kinetics Physical Therapy at 2261 Gattis Rd, Suite 125, Round Rock, TX 78664. Personalized orthopedic, vestibular (dizziness & vertigo), and sports rehabilitation led by Dr. Kayode Ojetola, PT, DPT. Insurance and cash-pay options. Open Mon–Fri 9 AM–6 PM.",
-  keywords:
-    "physical therapy Round Rock TX, physical therapist Round Rock, vestibular therapy Round Rock, vertigo treatment, BPPV, sports rehabilitation, orthopedic therapy, pain management, geriatric physical therapy, movement screening, physical therapy near me, PT Georgetown TX, PT Pflugerville TX, PT Austin TX",
-  authors: [{ name: "Peak Kinetics", url: "https://peakkineticspt.com" }],
-  creator: "Peak Kinetics",
-  publisher: "Peak Kinetics",
+    "Physical therapy in Round Rock, TX — orthopedics, vestibular, and sports rehab led by Dr. Kayode Ojetola, PT, DPT. Book online or call 737-368-2653.",
+  authors: [{ name: "Peak Kinetics Physical Therapy", url: "https://peakkineticspt.com" }],
+  creator: "Peak Kinetics Physical Therapy",
+  publisher: "Peak Kinetics Physical Therapy",
   formatDetection: {
     email: false,
     telephone: true,
@@ -60,13 +65,13 @@ export const metadata: Metadata = {
     shortcut: "/favicon.ico",
   },
   openGraph: {
-    title: "Peak Kinetics Physical Therapy — Round Rock, TX",
+    title: "Physical Therapy in Round Rock, TX | Peak Kinetics",
     description:
       "Orthopedic, vestibular, and sports rehabilitation at 2261 Gattis Rd, Suite 125, Round Rock, TX. Personalized care led by Dr. Kayode Ojetola, PT, DPT.",
     url: "https://peakkineticspt.com",
     type: "website",
     locale: "en_US",
-    siteName: "Peak Kinetics",
+    siteName: "Peak Kinetics Physical Therapy",
     images: [
       {
         url: "https://peakkineticspt.com/og-image-1200x630.jpg",
@@ -74,24 +79,15 @@ export const metadata: Metadata = {
         height: 630,
         alt: "Peak Kinetics Physical Therapy clinic exterior in Round Rock, Texas",
       },
-      {
-        url: "https://peakkineticspt.com/og-image-800x600.jpg",
-        width: 800,
-        height: 600,
-        alt: "Peak Kinetics Therapy Services",
-      },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    site: "@peakkinetics",
-    creator: "@peakkinetics",
-    title: "Peak Kinetics Physical Therapy — Round Rock, TX",
+    title: "Physical Therapy in Round Rock, TX | Peak Kinetics",
     description:
       "Personalized physical therapy in Round Rock, TX — orthopedics, vestibular, and sports rehabilitation. Insurance and cash-pay options available.",
-    images: ["https://peakkineticspt.com/twitter-image.jpg"],
+    images: ["https://peakkineticspt.com/og-image-1200x630.jpg"],
   },
-    generator: 'v0.app'
 }
 
 export default async function RootLayout({
@@ -100,6 +96,7 @@ export default async function RootLayout({
   children: React.ReactNode
 }>) {
   const settings = await getSiteSettings()
+  const reviewsSummary = await getReviewsSummary()
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -117,7 +114,7 @@ export default async function RootLayout({
         <meta name="msapplication-TileColor" content="#2563eb" />
 
         <script type="application/ld+json">
-          {JSON.stringify({
+          {jsonLd({
             "@context": "https://schema.org",
             "@type": ["PhysicalTherapy", "LocalBusiness", "MedicalBusiness"],
             "@id": "https://peakkineticspt.com/#clinic",
@@ -127,7 +124,7 @@ export default async function RootLayout({
             description: `Physical therapy clinic in ${settings.city}, ${settings.region} specializing in ${settings.specialties.join(", ").toLowerCase()} rehabilitation, led by ${settings.practitionerName}.`,
             url: "https://peakkineticspt.com",
             image: "https://peakkineticspt.com/og-image-1200x630.jpg",
-            logo: "https://peakkineticspt.com/logo.png",
+            logo: "https://peakkineticspt.com/logo-pk-pt.jpg",
             telephone: settings.phoneE164,
             email: settings.email,
             address: {
@@ -148,96 +145,50 @@ export default async function RootLayout({
             openingHoursSpecification: openingHoursSpecification(settings),
             areaServed: SERVICE_AREAS.map((area) => ({ "@type": "City", name: area.city })),
             knowsAbout: SERVICES.map((service) => service.title),
+            hasOfferCatalog: {
+              "@type": "OfferCatalog",
+              name: "Physical Therapy Services",
+              itemListElement: SERVICES.map((service) => ({
+                "@type": "Offer",
+                itemOffered: {
+                  "@type": "MedicalTherapy",
+                  name: service.title,
+                  url: `https://peakkineticspt.com/services/${service.slug}`,
+                },
+              })),
+            },
             priceRange: "$$",
-            sameAs: [
-              "https://www.facebook.com/peakkinetics",
-              "https://www.instagram.com/peakkinetics",
-              "https://www.youtube.com/peakkinetics",
-              "https://www.linkedin.com/company/peakkinetics",
-              ...(settings.googleBusinessUrl ? [settings.googleBusinessUrl] : []),
-            ],
+            // Only list profiles Sam has confirmed. The Google Business
+            // Profile URL comes from Admin → Site Settings; social profiles
+            // are added here once their real URLs are confirmed.
+            sameAs: [...(settings.googleBusinessUrl ? [settings.googleBusinessUrl] : [])],
           })}
         </script>
 
         <script type="application/ld+json">
-          {JSON.stringify({
+          {jsonLd({
             "@context": "https://schema.org",
-            "@type": "FAQPage",
-            mainEntity: [
-              {
-                "@type": "Question",
-                name: "What types of physical therapy services does Peak Kinetics offer?",
-                acceptedAnswer: {
-                  "@type": "Answer",
-                  text: "Peak Kinetics offers orthopedic therapy, vestibular therapy for dizziness and vertigo, pain management, sports rehabilitation, geriatric physical therapy, wellness programs, and movement screening.",
-                },
-              },
-              {
-                "@type": "Question",
-                name: "Does Peak Kinetics accept insurance?",
-                acceptedAnswer: {
-                  "@type": "Answer",
-                  text: "Peak Kinetics accepts many major insurance plans, including Blue Cross Blue Shield, Aetna, Cigna, UnitedHealthcare, Medicare, and Tricare. Coverage varies by plan, so call the clinic to verify your benefits. Cash-pay options are also available.",
-                },
-              },
-              {
-                "@type": "Question",
-                name: "Where is Peak Kinetics located?",
-                acceptedAnswer: {
-                  "@type": "Answer",
-                  text: `Peak Kinetics Physical Therapy is located at ${settings.streetAddress}, ${settings.city}, ${settings.region} ${settings.postalCode}, serving Round Rock and the greater Austin area.`,
-                },
-              },
-              {
-                "@type": "Question",
-                name: "What is the difference between physical therapy and movement science?",
-                acceptedAnswer: {
-                  "@type": "Answer",
-                  text: "Physical therapy focuses on rehabilitation after injury, while movement science optimizes movement patterns for performance and injury prevention.",
-                },
-              },
-            ],
-          })}
-        </script>
-
-        <script type="application/ld+json">
-          {JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "BreadcrumbList",
-            itemListElement: [
-              {
-                "@type": "ListItem",
-                position: 1,
-                name: "Home",
-                item: "https://peakkineticspt.com",
-              },
-              {
-                "@type": "ListItem",
-                position: 2,
-                name: "Services",
-                item: "https://peakkineticspt.com/#services",
-              },
-              {
-                "@type": "ListItem",
-                position: 3,
-                name: "About",
-                item: "https://peakkineticspt.com/#about",
-              },
-              {
-                "@type": "ListItem",
-                position: 4,
-                name: "Contact",
-                item: "https://peakkineticspt.com/#contact",
-              },
-            ],
+            "@type": "WebSite",
+            "@id": "https://peakkineticspt.com/#website",
+            url: "https://peakkineticspt.com",
+            name: settings.name,
+            publisher: { "@id": "https://peakkineticspt.com/#clinic" },
+            inLanguage: "en-US",
           })}
         </script>
       </head>
       <body className={`${playfair.variable} ${sourceSans.variable} font-sans antialiased`}>
+        <a href="#main-content" className="skip-link">
+          Skip to main content
+        </a>
         <SiteSettingsProvider settings={settings}>
+          <ReviewsSummaryProvider summary={reviewsSummary}>
           <SchedulingProvider>
-            <Suspense fallback={<div>Loading...</div>}>{children}</Suspense>
+            <div id="main-content" tabIndex={-1} className="outline-none">
+              <Suspense fallback={<div>Loading...</div>}>{children}</Suspense>
+            </div>
           </SchedulingProvider>
+          </ReviewsSummaryProvider>
         </SiteSettingsProvider>
         <WebAnalytics />
       </body>

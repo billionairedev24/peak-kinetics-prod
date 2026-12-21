@@ -27,6 +27,15 @@ public class EmailService implements IEmailNotificationService {
     @Value("${resend.reply-to:info@peakkineticspt.com}")
     private String replyTo;
 
+    /**
+     * Canonical public base URL for links in emails. Deliberately NOT
+     * derived from the request Host/X-Forwarded-Host headers: an attacker
+     * who can set those headers could otherwise poison password-reset
+     * emails with links to a look-alike domain and harvest reset tokens.
+     */
+    @Value("${app.base-url:https://peakkineticspt.com}")
+    private String baseUrl;
+
     private final Tracer tracer;
 
     @Override
@@ -97,12 +106,8 @@ public class EmailService implements IEmailNotificationService {
     }
 
     private String getBaseUrl(HttpServletRequest request) {
-        String scheme = request.getScheme();
-        String host = request.getServerName();
-        int port = request.getServerPort();
-        boolean standard = ("http".equals(scheme) && port == 80)
-                || ("https".equals(scheme) && port == 443);
-        return standard ? scheme + "://" + host : scheme + "://" + host + ":" + port;
+        // request intentionally unused: see baseUrl field docs.
+        return baseUrl.replaceAll("/$", "");
     }
 
     private String buildWelcome(String name) {

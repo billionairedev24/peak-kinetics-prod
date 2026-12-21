@@ -3,6 +3,8 @@ package com.peakkineticspt.service.impl;
 import com.peakkineticspt.dto.BlogDTOs;
 import com.peakkineticspt.entity.BlogPost;
 import com.peakkineticspt.entity.User;
+import com.peakkineticspt.exception.ApiException;
+import com.peakkineticspt.exception.ResourceNotFoundException;
 import com.peakkineticspt.repository.BlogPostRepository;
 import com.peakkineticspt.repository.UserRepository;
 import com.peakkineticspt.service.IBlogService;
@@ -13,6 +15,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -49,21 +54,33 @@ public class BlogServiceImpl implements IBlogService {
             String tags) {
         Span span = tracer.spanBuilder("blog.getAllPosts").startSpan();
         try {
-            PageRequest pageRequest = PageRequest.of(
-                    offset != null ? offset : 0,
-                    limit != null ? limit : 10);
+            int page = Math.max(0, offset != null ? offset : 0);
+            int size = Math.min(50, Math.max(1, limit != null ? limit : 10));
+            PageRequest pageRequest = PageRequest.of(page, size);
+
+            // Unauthenticated callers only ever see published posts, no
+            // matter which status filter they pass. Drafts are admin-only.
+            boolean authenticated = callerIsAuthenticated();
+            String effectiveStatus = authenticated ? status : "published";
 
             Page<BlogPost> posts;
 
             if (slug != null && !slug.isBlank()) {
                 BlogPost post = blogRepository.findBySlug(slug)
-                        .orElseThrow(() -> new RuntimeException("Blog post not found"));
+                        .orElseThrow(() -> new ResourceNotFoundException("Blog post not found"));
+                if (!authenticated && !"published".equalsIgnoreCase(post.getStatus())) {
+                    throw new ResourceNotFoundException("Blog post not found");
+                }
                 return Page.empty();
             } else if (tags != null && !tags.isBlank()) {
                 List<String> tagList = Arrays.asList(tags.split(","));
-                posts = blogRepository.findByTagsIn(tagList, pageRequest);
-            } else if (status != null && !"all".equalsIgnoreCase(status)) {
-                posts = blogRepository.findByStatus(status, pageRequest);
+                posts = authenticated && effectiveStatus != null && !"all".equalsIgnoreCase(effectiveStatus)
+                        ? blogRepository.findByStatusAndTagsIn(effectiveStatus, tagList, pageRequest)
+                        : authenticated
+                                ? blogRepository.findByTagsIn(tagList, pageRequest)
+                                : blogRepository.findByStatusAndTagsIn("published", tagList, pageRequest);
+            } else if (effectiveStatus != null && !"all".equalsIgnoreCase(effectiveStatus)) {
+                posts = blogRepository.findByStatus(effectiveStatus, pageRequest);
             } else {
                 posts = blogRepository.findAll(pageRequest);
             }
@@ -79,7 +96,11 @@ public class BlogServiceImpl implements IBlogService {
         Span span = tracer.spanBuilder("blog.getById").startSpan();
         try {
             BlogPost post = blogRepository.findById(id)
-                    .orElseThrow(() -> new RuntimeException("Blog post not found"));
+                    .orElseThrow(() -> new ResourceNotFoundException("Blog post not found"));
+            if (!callerIsAuthenticated() && !"published".equalsIgnoreCase(post.getStatus())) {
+                // Drafts are indistinguishable from missing posts publicly.
+                throw new ResourceNotFoundException("Blog post not found");
+            }
             return toResponse(post);
         } finally {
             span.end();
@@ -91,7 +112,10 @@ public class BlogServiceImpl implements IBlogService {
         Span span = tracer.spanBuilder("blog.getBySlug").startSpan();
         try {
             BlogPost post = blogRepository.findBySlug(slug)
-                    .orElseThrow(() -> new RuntimeException("Blog post not found"));
+                    .orElseThrow(() -> new ResourceNotFoundException("Blog post not found"));
+            if (!callerIsAuthenticated() && !"published".equalsIgnoreCase(post.getStatus())) {
+                throw new ResourceNotFoundException("Blog post not found");
+            }
             return toResponse(post);
         } finally {
             span.end();
@@ -104,11 +128,14 @@ public class BlogServiceImpl implements IBlogService {
         Span span = tracer.spanBuilder("blog.create").startSpan();
         try {
             if (blogRepository.existsBySlug(request.getSlug())) {
-                throw new RuntimeException("Slug already exists");
+                throw new ApiException(HttpStatus.CONFLICT, "Slug already exists");
             }
 
-            User author = userRepository.findById(authorId)
-                    .orElseThrow(() -> new RuntimeException("Author not found"));
+            // Author is always the authenticated caller; the path authorId
+            // is kept for API compatibility but never trusted (it would let
+            // any admin publish under another admin's name).
+            User author = currentUser()
+                    .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "Author not found"));
 
             String excerpt = request.getExcerpt();
             if (excerpt == null || excerpt.isBlank()) {
@@ -144,10 +171,10 @@ public class BlogServiceImpl implements IBlogService {
         Span span = tracer.spanBuilder("blog.update").startSpan();
         try {
             BlogPost post = blogRepository.findById(id)
-                    .orElseThrow(() -> new RuntimeException("Blog post not found"));
+                    .orElseThrow(() -> new ResourceNotFoundException("Blog post not found"));
 
             if (!post.getSlug().equals(request.getSlug()) && blogRepository.existsBySlug(request.getSlug())) {
-                throw new RuntimeException("Slug already exists");
+                throw new ApiException(HttpStatus.CONFLICT, "Slug already exists");
             }
 
             post.setTitle(request.getTitle());
@@ -179,7 +206,7 @@ public class BlogServiceImpl implements IBlogService {
         Span span = tracer.spanBuilder("blog.delete").startSpan();
         try {
             if (!blogRepository.existsById(id)) {
-                throw new RuntimeException("Blog post not found");
+                throw new ResourceNotFoundException("Blog post not found");
             }
 
             blogRepository.deleteById(id);
@@ -193,37 +220,28 @@ public class BlogServiceImpl implements IBlogService {
     public String uploadImage(MultipartFile file) {
         Span span = tracer.spanBuilder("blog.uploadImage").startSpan();
         try {
-            // Validate file
-            if (file.isEmpty()) {
-                throw new RuntimeException("File is empty");
-            }
-
-            String contentType = file.getContentType();
-            if (contentType == null || !contentType.startsWith("image/")) {
-                throw new RuntimeException("File must be an image");
-            }
-
             if (file.getSize() > 5 * 1024 * 1024) { // 5MB
-                throw new RuntimeException("File size exceeds 5MB limit");
+                throw new ApiException(HttpStatus.PAYLOAD_TOO_LARGE, "File size exceeds 5MB limit");
             }
 
-            // Generate unique filename
-            String originalFilename = file.getOriginalFilename();
-            String extension = originalFilename != null && originalFilename.contains(".")
-                    ? originalFilename.substring(originalFilename.lastIndexOf("."))
-                    : ".jpg";
-            String filename = UUID.randomUUID() + extension;
+            // Extension/content-type/magic-bytes allowlist; the stored
+            // extension comes from the detected type, never the filename.
+            UploadValidator.ValidatedUpload validated = UploadValidator.validate(file, true);
+            String filename = UUID.randomUUID() + "." + validated.extension();
 
             // Save file
             Path uploadPath = Paths.get(uploadDir, "blog", "images");
             Files.createDirectories(uploadPath);
 
-            Path filePath = uploadPath.resolve(filename);
+            Path filePath = uploadPath.resolve(filename).normalize();
+            if (!filePath.startsWith(uploadPath.normalize())) {
+                throw new ApiException("Invalid file path");
+            }
             Files.copy(file.getInputStream(), filePath);
 
             String url = ServletUriComponentsBuilder
                     .fromCurrentContextPath()
-                    .path("/blog/images/")
+                    .path("/uploads/blog/images/")
                     .path(filename)
                     .toUriString();
 
@@ -233,10 +251,25 @@ public class BlogServiceImpl implements IBlogService {
             return url;
         } catch (IOException e) {
             log.error("Failed to upload image", e);
-            throw new RuntimeException("Failed to upload image: " + e.getMessage());
+            throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "Failed to upload image");
         } finally {
             span.end();
         }
+    }
+
+    private boolean callerIsAuthenticated() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        return auth != null && auth.isAuthenticated()
+                && !"anonymousUser".equals(auth.getPrincipal());
+    }
+
+    private java.util.Optional<User> currentUser() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated()) {
+            return java.util.Optional.empty();
+        }
+        String email = auth.getName();
+        return email == null ? java.util.Optional.empty() : userRepository.findByEmail(email);
     }
 
     private String generateExcerpt(String content) {

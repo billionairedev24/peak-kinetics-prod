@@ -4,14 +4,17 @@ import Image from "next/image"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import { Ear, ArrowLeft, CheckCircle, Calendar, HelpCircle } from "lucide-react"
+import { Ear, CheckCircle, Calendar, HelpCircle } from "lucide-react"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { useScheduling } from "@/components/scheduling-context"
 import { BookingCta } from "@/components/booking-cta"
+import { Breadcrumbs } from "@/components/breadcrumbs"
+import { RelatedCareLinks } from "@/components/related-care-links"
 import { WhatsAppChat } from "@/components/whatsapp-chat"
 import { useSiteSettings } from "@/components/site-settings-provider"
 import { telHref } from "@/lib/site"
+import { jsonLd } from "@/lib/json-ld"
 
 const faqs = [
   {
@@ -78,7 +81,7 @@ export default function VestibularTherapyPage() {
       <div className="min-h-screen bg-gradient-to-b from-background via-muted/20 to-background">
         {/* FAQ structured data */}
         <script type="application/ld+json">
-          {JSON.stringify({
+          {jsonLd({
             "@context": "https://schema.org",
             "@type": "FAQPage",
             mainEntity: faqs.map((faq) => ({
@@ -93,12 +96,14 @@ export default function VestibularTherapyPage() {
         <section className="relative pt-32 pb-20 overflow-hidden">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_20%,rgba(59,130,246,0.12),transparent_50%)]" />
           <div className="container mx-auto px-4 relative z-10">
-            <Link href="/#services">
-              <Button variant="ghost" className="mb-8 group">
-                <ArrowLeft className="mr-2 h-4 w-4 transition-transform group-hover:-translate-x-1" />
-                Back to Services
-              </Button>
-            </Link>
+            <Breadcrumbs
+              className="mb-8"
+              crumbs={[
+                { name: "Home", path: "/" },
+                { name: "Services", path: "/#services" },
+                { name: "Vestibular Therapy", path: "/services/vestibular-therapy" },
+              ]}
+            />
 
             <div className="grid lg:grid-cols-2 gap-12 items-center">
               <div>
@@ -107,7 +112,7 @@ export default function VestibularTherapyPage() {
                   <span className="font-semibold">Vestibular Therapy</span>
                 </div>
                 <h1 className="text-5xl md:text-6xl font-bold text-foreground mb-6 text-balance">
-                  Dizziness & <span className="text-primary">Balance Rehabilitation</span>
+                  Vestibular Therapy for <span className="text-primary">Dizziness &amp; Vertigo</span> in Round Rock, TX
                 </h1>
                 <p className="text-xl text-muted-foreground mb-8 leading-relaxed text-pretty">
                   If the room spins when you roll over in bed, busy environments make you dizzy, or you feel unsteady
@@ -120,11 +125,11 @@ export default function VestibularTherapyPage() {
                     <Calendar className="mr-2 h-5 w-5" />
                     Schedule Evaluation
                   </Button>
-                  <a href={telHref(settings)}>
-                    <Button size="lg" variant="outline">
+                  <Button asChild size="lg" variant="outline">
+<a href={telHref(settings)} aria-label={`Call ${settings.name} at ${settings.phoneDisplay}`}>
                       Call: {settings.phoneDisplay}
-                    </Button>
-                  </a>
+                    </a>
+</Button>
                 </div>
               </div>
 
@@ -135,6 +140,7 @@ export default function VestibularTherapyPage() {
                   alt="Therapy gym at Peak Kinetics Physical Therapy with balance and exercise equipment"
                   width={600}
                   height={700}
+                  sizes="(max-width: 1024px) 100vw, 50vw"
                   className="relative rounded-3xl shadow-2xl object-cover w-full h-[500px]"
                 />
               </div>
@@ -209,6 +215,8 @@ export default function VestibularTherapyPage() {
             </div>
           </div>
         </section>
+
+        <RelatedCareLinks serviceSlug="vestibular-therapy" />
 
         {/* CTA Section */}
         <BookingCta

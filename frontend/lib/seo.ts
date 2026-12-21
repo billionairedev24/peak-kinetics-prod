@@ -1,0 +1,178 @@
+import type { Metadata } from "next"
+import { SERVICES, SITE, type ServiceSlug } from "@/lib/site"
+
+/**
+ * Central SEO copy + structured-data helpers.
+ *
+ * Title pattern: "{Service} in Round Rock, TX | Peak Kinetics"
+ * Descriptions stay ≤155 characters and always pair a patient benefit
+ * with the location and a soft call to action. No ratings, review
+ * counts, or outcome claims appear here — schema only states facts the
+ * site itself publishes.
+ */
+
+export const SITE_URL = SITE.url
+export const OG_IMAGE = `${SITE_URL}/og-image-1200x630.jpg`
+
+interface ServiceSeo {
+  /** Page <title> (without template suffix; layouts set it directly). */
+  title: string
+  description: string
+  /** Plain-language H1 used on the service page. */
+  h1: string
+  /** Condition slugs patients with this service commonly search for. */
+  conditionLinks: { slug: string; label: string }[]
+}
+
+export const SERVICE_SEO: Record<ServiceSlug, ServiceSeo> = {
+  "orthopedic-therapy": {
+    title: "Orthopedic Therapy in Round Rock, TX | Peak Kinetics",
+    description:
+      "Orthopedic physical therapy in Round Rock, TX for joint pain, injuries, and post-surgical recovery. Book an evaluation at Peak Kinetics — call 737-368-2653.",
+    h1: "Orthopedic Therapy in Round Rock, TX",
+    conditionLinks: [
+      { slug: "back-pain", label: "Back pain" },
+      { slug: "knee-pain", label: "Knee pain" },
+    ],
+  },
+  "vestibular-therapy": {
+    title: "Vestibular Therapy in Round Rock, TX | Peak Kinetics",
+    description:
+      "Vestibular therapy in Round Rock, TX for dizziness, vertigo, and BPPV. Balance and gaze-stabilization rehab at Peak Kinetics — call 737-368-2653 to book.",
+    h1: "Vestibular Therapy for Dizziness & Vertigo in Round Rock, TX",
+    conditionLinks: [{ slug: "dizziness-and-vertigo", label: "Dizziness & vertigo" }],
+  },
+  "pain-management": {
+    title: "Pain Management PT in Round Rock, TX | Peak Kinetics",
+    description:
+      "Physical therapy for chronic pain in Round Rock, TX — back, neck, headache, and tendon pain care at Peak Kinetics. Book online or call 737-368-2653.",
+    h1: "Pain Management Physical Therapy in Round Rock, TX",
+    conditionLinks: [
+      { slug: "back-pain", label: "Back pain" },
+      { slug: "knee-pain", label: "Knee pain" },
+    ],
+  },
+  "sports-rehabilitation": {
+    title: "Sports Rehab in Round Rock, TX | Peak Kinetics",
+    description:
+      "Sports rehabilitation in Round Rock, TX — ACL recovery, return-to-sport training, and injury rehab at Peak Kinetics. Book an evaluation: 737-368-2653.",
+    h1: "Sports Rehabilitation in Round Rock, TX",
+    conditionLinks: [{ slug: "knee-pain", label: "Knee pain" }],
+  },
+  "geriatric-care": {
+    title: "Geriatric Physical Therapy, Round Rock | Peak Kinetics",
+    description:
+      "Geriatric physical therapy in Round Rock, TX — balance, fall prevention, and post-fracture recovery for older adults. Call Peak Kinetics at 737-368-2653.",
+    h1: "Geriatric Physical Therapy in Round Rock, TX",
+    conditionLinks: [{ slug: "dizziness-and-vertigo", label: "Dizziness & balance problems" }],
+  },
+  "wellness-program": {
+    title: "Wellness & Injury Prevention, Round Rock | Peak Kinetics",
+    description:
+      "Wellness physical therapy in Round Rock, TX — movement screening, mobility work, and injury-prevention coaching at Peak Kinetics. Call 737-368-2653.",
+    h1: "Wellness Program in Round Rock, TX",
+    conditionLinks: [],
+  },
+  "movement-screening": {
+    title: "Movement Screening in Round Rock, TX | Peak Kinetics",
+    description:
+      "Movement screening in Round Rock, TX — find dysfunction before it becomes injury with a full functional assessment at Peak Kinetics. Call 737-368-2653.",
+    h1: "Movement Screening in Round Rock, TX",
+    conditionLinks: [],
+  },
+}
+
+export function serviceMetadata(slug: ServiceSlug): Metadata {
+  const seo = SERVICE_SEO[slug]
+  const url = `${SITE_URL}/services/${slug}`
+  return {
+    title: { absolute: seo.title },
+    description: seo.description,
+    alternates: { canonical: url },
+    openGraph: {
+      title: seo.title,
+      description: seo.description,
+      url,
+      type: "website",
+      siteName: "Peak Kinetics Physical Therapy",
+      locale: "en_US",
+      images: [
+        {
+          url: OG_IMAGE,
+          width: 1200,
+          height: 630,
+          alt: "Peak Kinetics Physical Therapy clinic exterior in Round Rock, Texas",
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: seo.title,
+      description: seo.description,
+      images: [OG_IMAGE],
+    },
+  }
+}
+
+export interface Crumb {
+  name: string
+  path: string
+}
+
+export function breadcrumbJsonLd(crumbs: Crumb[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: crumbs.map((crumb, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: crumb.name,
+      item: `${SITE_URL}${crumb.path}`,
+    })),
+  }
+}
+
+export function serviceJsonLd(slug: ServiceSlug) {
+  const service = SERVICES.find((s) => s.slug === slug)!
+  const seo = SERVICE_SEO[slug]
+  return {
+    "@context": "https://schema.org",
+    "@type": "MedicalTherapy",
+    name: service.title,
+    description: seo.description,
+    url: `${SITE_URL}/services/${slug}`,
+    provider: { "@id": `${SITE_URL}/#clinic` },
+    areaServed: { "@type": "City", name: "Round Rock" },
+  }
+}
+
+export function faqJsonLd(faqs: { question: string; answer: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((faq) => ({
+      "@type": "Question",
+      name: faq.question,
+      acceptedAnswer: { "@type": "Answer", text: faq.answer },
+    })),
+  }
+}
+
+/** Title overrides where the default headline title would collide. */
+export const SERVICE_AREA_TITLES: Record<string, string> = {
+  "round-rock": "Round Rock Physical Therapy Clinic | Peak Kinetics",
+}
+
+/** Per-city meta descriptions (≤155 chars) for service-area pages. */
+export const SERVICE_AREA_DESCRIPTIONS: Record<string, string> = {
+  "round-rock":
+    "Physical therapy in Round Rock, TX at 2261 Gattis Rd — orthopedics, vestibular, and sports rehab led by Dr. Kayode Ojetola, PT, DPT. Call 737-368-2653.",
+  georgetown:
+    "Physical therapy for Georgetown, TX patients at our Round Rock clinic — vestibular, orthopedic, and geriatric care. Book an evaluation: 737-368-2653.",
+  pflugerville:
+    "Physical therapy for Pflugerville, TX patients at our Round Rock clinic — sports rehab, movement screening, and pain care. Call 737-368-2653 to book.",
+  "cedar-park":
+    "Physical therapy for Cedar Park, TX patients at our Round Rock clinic — back and knee pain, sports injuries, and vertigo care. Call 737-368-2653.",
+  austin:
+    "Physical therapy for Austin, TX patients at our Round Rock clinic — orthopedics, vestibular, and sports rehabilitation. Book online or call 737-368-2653.",
+}

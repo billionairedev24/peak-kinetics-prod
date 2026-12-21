@@ -88,7 +88,9 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        # metrics exposes http.server.requests counts (Phase 5 cost
+        # measurement); SecurityConfig restricts it to authenticated users.
+        include: health,info,metrics
   endpoint:
     health:
       show-details: never
@@ -130,7 +132,8 @@ r2:
 
 cors:
   allowed-origins: ${CORS_ALLOWED_ORIGINS:https://peakkineticspt.com,https://www.peakkineticspt.com}
-  allowed-origin-patterns: ${CORS_ALLOWED_ORIGIN_PATTERNS:https://*.peakkineticspt.com,https://*.pages.dev}
+  # Project-scoped patterns only (see application.yml note).
+  allowed-origin-patterns: ${CORS_ALLOWED_ORIGIN_PATTERNS:https://*.peakkineticspt.com,https://*.peakkinetics-frontend.pages.dev}
 
 cloudflare:
   access:
@@ -139,7 +142,8 @@ cloudflare:
     team-domain: ${CLOUDFLARE_ACCESS_TEAM_DOMAIN:}
     audience: ${CLOUDFLARE_ACCESS_AUDIENCE:}
   turnstile:
-    # Blank default → TurnstileService.verify() returns true (fail-open).
+    # Blank in prod → TurnstileService fails closed (public forms reject
+    # submissions) and logs an error at startup. Set the fly secret.
     secret-key: ${CLOUDFLARE_TURNSTILE_SECRET:}
 
 logging:

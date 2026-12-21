@@ -2,12 +2,16 @@ package com.peakkineticspt.service.impl;
 
 import com.peakkineticspt.dto.MessageDTOs;
 import com.peakkineticspt.entity.Message;
+import com.peakkineticspt.exception.ResourceNotFoundException;
 import com.peakkineticspt.repository.MessageRepository;
+import com.peakkineticspt.repository.UserRepository;
 import com.peakkineticspt.service.IMessageService;
 import io.opentelemetry.api.trace.Span;
 import io.opentelemetry.api.trace.Tracer;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,6 +25,7 @@ import java.util.stream.Collectors;
 public class MessageServiceImpl implements IMessageService {
 
     private final MessageRepository messageRepository;
+    private final UserRepository userRepository;
     private final Tracer tracer;
 
     @Override
@@ -63,11 +68,18 @@ public class MessageServiceImpl implements IMessageService {
         try {
             // Find the parent message
             Message parentMessage = messageRepository.findById(request.getParentMessageId())
-                    .orElseThrow(() -> new RuntimeException("Parent message not found with id: "
-                            + request.getParentMessageId()));
+                    .orElseThrow(() -> new ResourceNotFoundException("Parent message not found"));
 
             span.setAttribute("parent.message.id", parentMessage.getId());
             span.setAttribute("thread.id", parentMessage.getThreadId());
+
+            // Sender identity comes from the authenticated principal, never
+            // from the request body — a client-supplied admin name/email
+            // would let anyone forge clinic replies.
+            String adminEmail = currentAdminEmail();
+            String adminName = userRepository.findByEmail(adminEmail)
+                    .map(u -> u.getFirstName() + " " + u.getLastName())
+                    .orElse("Peak Kinetics Team");
 
             // Create the reply message
             Message reply = Message.builder()
@@ -75,8 +87,8 @@ public class MessageServiceImpl implements IMessageService {
                     .parentMessage(parentMessage)
                     .isReply(true)
                     .senderType("admin")
-                    .firstName(request.getAdminName())
-                    .email(request.getAdminEmail())
+                    .firstName(adminName)
+                    .email(adminEmail)
                     .message(request.getMessage())
                     .read(false)
                     // Copy contact info from parent for context
@@ -153,13 +165,13 @@ public class MessageServiceImpl implements IMessageService {
             List<Message> threadMessages = messageRepository.findByThreadIdOrderByCreatedAtAsc(threadId);
 
             if (threadMessages.isEmpty()) {
-                throw new RuntimeException("Thread not found with id: " + threadId);
+                throw new ResourceNotFoundException("Thread not found");
             }
 
             Message originalMessage = threadMessages.stream()
                     .filter(m -> !m.getIsReply())
                     .findFirst()
-                    .orElseThrow(() -> new RuntimeException("Original message not found in thread"));
+                    .orElseThrow(() -> new ResourceNotFoundException("Original message not found in thread"));
 
             List<MessageDTOs.MessageResponse> replies = threadMessages.stream()
                     .filter(Message::getIsReply)
@@ -219,7 +231,7 @@ public class MessageServiceImpl implements IMessageService {
     @Transactional(readOnly = true)
     public MessageDTOs.MessageResponse getMessage(Long messageId) {
         Message message = messageRepository.findById(messageId)
-                .orElseThrow(() -> new RuntimeException("Message not found with id: " + messageId));
+                .orElseThrow(() -> new ResourceNotFoundException("Message not found"));
         return toResponse(message);
     }
 
@@ -229,7 +241,7 @@ public class MessageServiceImpl implements IMessageService {
         Span span = tracer.spanBuilder("message.markAsRead").startSpan();
         try {
             Message message = messageRepository.findById(messageId)
-                    .orElseThrow(() -> new RuntimeException("Message not found"));
+                    .orElseThrow(() -> new ResourceNotFoundException("Message not found"));
 
             message.setRead(true);
             messageRepository.save(message);
@@ -263,7 +275,7 @@ public class MessageServiceImpl implements IMessageService {
         Span span = tracer.spanBuilder("message.delete").startSpan();
         try {
             Message message = messageRepository.findById(messageId)
-                    .orElseThrow(() -> new RuntimeException("Message not found"));
+                    .orElseThrow(() -> new ResourceNotFoundException("Message not found"));
 
             // If deleting an original message, delete entire thread
             if (!message.getIsReply()) {
@@ -291,7 +303,7 @@ public class MessageServiceImpl implements IMessageService {
             List<Message> threadMessages = messageRepository.findByThreadIdOrderByCreatedAtAsc(threadId);
 
             if (threadMessages.isEmpty()) {
-                throw new RuntimeException("Thread not found with id: " + threadId);
+                throw new ResourceNotFoundException("Thread not found");
             }
 
             messageRepository.deleteAll(threadMessages);
@@ -325,5 +337,10 @@ public class MessageServiceImpl implements IMessageService {
                 .updatedAt(message.getUpdatedAt())
                 .replyCount(replyCount)
                 .build();
+    }
+
+    private String currentAdminEmail() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        return auth != null ? auth.getName() : "";
     }
 }

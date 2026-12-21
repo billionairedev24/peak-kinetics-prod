@@ -2,6 +2,7 @@ package com.peakkineticspt.controller;
 
 import com.peakkineticspt.service.impl.LocalStorageService;
 import com.peakkineticspt.service.impl.R2StorageService;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -37,14 +38,14 @@ public class FileUploadController {
 
     /** Issue a presigned PUT URL so the browser uploads bytes direct to R2. */
     @PostMapping("/presign")
-    public ResponseEntity<?> presign(@RequestBody PresignRequest req) {
+    public ResponseEntity<?> presign(@Valid @RequestBody PresignRequest req) {
         if (r2 == null || !r2.isConfigured()) {
             return ResponseEntity.status(503).body(Map.of(
                     "error", "R2 not configured; use /api/upload (multipart) for local fallback."));
         }
-        Map<String, String> signed = r2.presignPut(req.filename(), req.contentType(), Duration.ofMinutes(10));
+        Map<String, String> signed = r2.presignPut(req.filename(), req.contentType(), req.size(), Duration.ofMinutes(10));
         return ResponseEntity.ok(signed);
     }
 
-    public record PresignRequest(@NotBlank String filename, String contentType) {}
+    public record PresignRequest(@NotBlank String filename, String contentType, Long size) {}
 }

@@ -19,7 +19,9 @@ export async function getSiteSettings(): Promise<SiteSettings> {
             // Never let a slow/unreachable API stall rendering: fall back
             // to the static defaults after 3 seconds.
             signal: AbortSignal.timeout(3000),
-        })
+            // Cloudflare edge cache for the API response (Phase 5).
+            cf: { cacheTtl: 300, cacheEverything: true },
+        } as RequestInit)
         if (!response.ok) return mergeSiteSettings(null)
 
         const payload = await response.json()

@@ -69,9 +69,9 @@ export function PatientJourneyDashboard({ journey }: { journey?: any }) {
                             <Badge variant="outline" className="text-primary border-primary/20 px-3 py-1 font-bold">
                                 PATIENT PORTAL
                             </Badge>
-                            <h2 className="text-5xl font-black tracking-tight">
+                            <h1 className="text-5xl font-black tracking-tight">
                                 Your <span className="text-primary italic">Recovery</span> Journey
-                            </h2>
+                            </h1>
                             <p className="text-muted-foreground text-xl font-medium">Welcome back, {data.patientName}. Here is your current status.</p>
                         </div>
                     </div>
