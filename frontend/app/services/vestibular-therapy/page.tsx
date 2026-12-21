@@ -137,8 +137,8 @@ export default function VestibularTherapyPage() {
               <div className="relative">
                 <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-transparent rounded-3xl blur-3xl" />
                 <Image
-                  src="/clinic/therapy-gym.webp"
-                  alt="Therapy gym at Peak Kinetics Physical Therapy with balance and exercise equipment"
+                  src="/clinic/treatment-room.webp"
+                  alt="Treatment room at Peak Kinetics Physical Therapy used for vestibular evaluation, repositioning maneuvers, and gaze-stabilization training"
                   width={600}
                   height={700}
                   sizes="(max-width: 1024px) 100vw, 50vw"

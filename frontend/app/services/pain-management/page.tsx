@@ -95,8 +95,8 @@ export default function PainManagementPage() {
               <div className="relative">
                 <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-transparent rounded-3xl blur-3xl" />
                 <Image
-                  src="/pain-management.jpeg"
-                  alt="Physical therapist providing hands-on pain management treatment at Peak Kinetics in Round Rock, TX"
+                  src="/clinic/treatment-table.webp"
+                  alt="Adjustable treatment table in a private treatment room used for hands-on pain management care at Peak Kinetics in Round Rock, TX"
                   width={600}
                   height={700}
                   sizes="(max-width: 1024px) 100vw, 50vw"

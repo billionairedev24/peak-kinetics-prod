@@ -37,10 +37,10 @@ export function HeroSection() {
 
   return (
     <section id="home" className="relative flex items-center justify-center overflow-hidden">
-      {/* Real clinic exterior */}
+      {/* Therapy gym — care in action, not the building */}
       <Image
-        src="/clinic/clinic-exterior.webp"
-        alt={`${settings.name} clinic entrance at ${settings.streetAddress}, ${settings.city}`}
+        src="/clinic/therapy-gym.webp"
+        alt={`Therapy gym at ${settings.name} in ${settings.city} — exercise and balance equipment used in rehabilitation`}
         fill
         priority
         sizes="100vw"

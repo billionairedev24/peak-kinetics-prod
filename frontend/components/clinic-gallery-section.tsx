@@ -6,45 +6,33 @@ import { MapPin, Navigation } from "lucide-react"
 import { useSiteSettings } from "./site-settings-provider"
 import { fullAddress, mapsSearchUrl } from "@/lib/site"
 
+/**
+ * "Where Your Care Happens" — treatment spaces tied to the care delivered
+ * in them. Facility shots (storefront, reception, entrance) deliberately
+ * do not appear here; the storefront photo lives once, small, in the
+ * contact/location section where it helps patients recognize the building.
+ */
 export function ClinicGallerySection() {
   const settings = useSiteSettings()
 
-  const photos = [
-    {
-      src: "/clinic/clinic-exterior.webp",
-      alt: `${settings.name} storefront and entrance, Suite 125`,
-      caption: "Our storefront — Suite 125",
-      className: "sm:col-span-2",
-    },
-    {
-      src: "/clinic/reception.webp",
-      alt: "Reception desk and waiting area inside the clinic",
-      caption: "Reception & waiting area",
-      className: "",
-    },
+  const spaces = [
     {
       src: "/clinic/therapy-gym.webp",
-      alt: "Therapy gym with exercise bike and balance equipment seen from the hallway",
-      caption: "Therapy gym",
-      className: "",
+      alt: "Therapy gym with exercise bike and balance equipment used for strength, balance, and return-to-sport training",
+      caption: "Therapy gym — strength, balance & return-to-sport training",
+      href: "/services/sports-rehabilitation",
     },
     {
       src: "/clinic/treatment-table.webp",
-      alt: "Adjustable treatment table in a private treatment room",
-      caption: "Private treatment rooms",
-      className: "",
+      alt: "Adjustable treatment table in a private treatment room used for hands-on orthopedic and pain care",
+      caption: "Private treatment rooms — hands-on, one-on-one care",
+      href: "/services/orthopedic-therapy",
     },
     {
       src: "/clinic/treatment-room.webp",
-      alt: "Treatment room with two therapy tables",
-      caption: "Treatment space",
-      className: "",
-    },
-    {
-      src: "/clinic/entrance-door.webp",
-      alt: "Clinic entrance door with hours and contact information",
-      caption: "Find us at Suite 125",
-      className: "",
+      alt: "Treatment room used for vestibular evaluation, repositioning maneuvers, and guided exercise",
+      caption: "Treatment space — vestibular & guided-exercise care",
+      href: "/services/vestibular-therapy",
     },
   ]
 
@@ -53,32 +41,31 @@ export function ClinicGallerySection() {
       <div className="container mx-auto px-4">
         <div className="text-center mb-12">
           <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-4 text-balance">
-            Visit <span className="text-primary">Our Clinic</span>
+            Where Your <span className="text-primary">Care Happens</span>
           </h2>
           <p className="text-xl text-muted-foreground max-w-3xl mx-auto text-pretty">
-            A modern, welcoming space built for recovery — private treatment rooms, a dedicated therapy gym, and
-            room to move.
+            Private treatment rooms for hands-on care and a dedicated therapy gym for rebuilding strength, balance,
+            and confidence — the spaces your recovery plan is built in.
           </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 max-w-6xl mx-auto">
-          {photos.map((photo) => (
-            <figure
-              key={photo.src}
-              className={`group relative overflow-hidden rounded-2xl shadow-lg ${photo.className}`}
-            >
-              <div className="relative h-64 sm:h-72">
-                <Image
-                  src={photo.src}
-                  alt={photo.alt}
-                  fill
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                  className="object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-              </div>
-              <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/55 to-transparent px-4 pb-3 pt-10 text-sm font-semibold text-white">
-                {photo.caption}
-              </figcaption>
+          {spaces.map((space) => (
+            <figure key={space.src} className="group relative overflow-hidden rounded-2xl shadow-lg">
+              <a href={space.href} aria-label={`${space.caption} — learn more`}>
+                <div className="relative h-64 sm:h-72">
+                  <Image
+                    src={space.src}
+                    alt={space.alt}
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    className="object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                </div>
+                <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/55 to-transparent px-4 pb-3 pt-10 text-sm font-semibold text-white">
+                  {space.caption}
+                </figcaption>
+              </a>
             </figure>
           ))}
         </div>

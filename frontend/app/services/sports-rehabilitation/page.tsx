@@ -94,8 +94,8 @@ export default function SportsRehabilitationPage() {
               <div className="relative">
                 <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-transparent rounded-3xl blur-3xl" />
                 <Image
-                  src="/therapist-manual-therapy-session.jpg"
-                  alt="Athlete working through sports rehabilitation exercises at Peak Kinetics Physical Therapy in Round Rock, TX"
+                  src="/clinic/therapy-gym.webp"
+                  alt="Therapy gym at Peak Kinetics Physical Therapy in Round Rock, TX — exercise and balance equipment used for return-to-sport training"
                   width={600}
                   height={700}
                   sizes="(max-width: 1024px) 100vw, 50vw"

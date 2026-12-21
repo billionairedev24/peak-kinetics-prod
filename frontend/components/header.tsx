@@ -191,6 +191,12 @@ export function Header() {
 
             {/* Right Actions */}
             <div className="flex items-center justify-end gap-2 md:gap-3">
+              <Link
+                href="/admin"
+                className="hidden md:flex items-center min-h-11 px-3 rounded-xl text-[14px] font-bold text-[#555] hover:text-[#2b59e1] hover:bg-[#2b59e1]/5 transition-colors"
+              >
+                Admin
+              </Link>
               <a
                 href={telHref(settings)}
                 className="hidden md:flex items-center gap-2.5 mr-1 group min-h-11 rounded-xl px-2"
@@ -289,6 +295,7 @@ export function Header() {
                 { href: "/prep-guide", label: "First Visit Guide" },
                 { href: "/blog", label: "Blog" },
                 { href: "/#contact", label: "Contact & Directions" },
+                { href: "/admin", label: "Admin" },
               ].map((item) => (
                 <Link
                   key={item.href}

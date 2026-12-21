@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useState } from "react"
+import Image from "next/image"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -380,6 +381,18 @@ export function ContactSection() {
                       </CardTitle>
                     </CardHeader>
                     <CardContent className="p-0">
+                      <figure className="relative h-44 overflow-hidden">
+                        <Image
+                          src="/clinic/clinic-exterior.webp"
+                          alt={`${settings.name} storefront at ${settings.streetAddress} — look for Suite 125`}
+                          fill
+                          sizes="(max-width: 1024px) 100vw, 50vw"
+                          className="object-cover"
+                        />
+                        <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/55 to-transparent px-4 pb-2.5 pt-8 text-sm font-semibold text-white">
+                          Look for Suite 125 — {settings.streetAddress}
+                        </figcaption>
+                      </figure>
                       <div className="w-full h-80 rounded-b-lg overflow-hidden">
                         <iframe
                             title="Peak Kinetics location on Google Maps"

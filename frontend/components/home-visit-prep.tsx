@@ -21,6 +21,7 @@ import {
     MapPin
 } from "lucide-react"
 import Link from "next/link"
+import Image from "next/image"
 import { useSiteSettings } from "@/components/site-settings-provider"
 import { addressLines, mapsSearchUrl } from "@/lib/site"
 
@@ -184,6 +185,18 @@ export function HomeVisitPrep() {
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="p-8 md:p-12">
+                        <figure className="relative mb-8 h-44 sm:h-52 overflow-hidden rounded-3xl">
+                            <Image
+                                src="/clinic/reception.webp"
+                                alt="Reception desk where you will check in when you arrive for your in-clinic visit"
+                                fill
+                                sizes="(max-width: 1024px) 100vw, 1024px"
+                                className="object-cover"
+                            />
+                            <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/55 to-transparent px-5 pb-3 pt-10 text-sm font-semibold text-white">
+                                Check in at reception when you arrive — we will take it from there.
+                            </figcaption>
+                        </figure>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                             {[
                                 {

@@ -65,14 +65,14 @@ export function AboutSection() {
             </div>
           </div>
 
-          {/* Real clinic photo */}
+          {/* Treatment space — where care happens */}
           <div className="relative">
             <Card className="overflow-hidden border-0 shadow-2xl">
               <CardContent className="p-0">
                 <div className="relative h-[420px] sm:h-[520px]">
                   <Image
-                    src="/clinic/reception.webp"
-                    alt={`Reception and waiting area inside ${settings.name} in ${settings.city}`}
+                    src="/clinic/treatment-room.webp"
+                    alt={`Private treatment room at ${settings.name} in ${settings.city}, where one-on-one physical therapy takes place`}
                     fill
                     sizes="(max-width: 1024px) 100vw, 50vw"
                     className="object-cover"
@@ -81,8 +81,8 @@ export function AboutSection() {
               </CardContent>
             </Card>
             <p className="mt-3 text-sm text-muted-foreground text-center lg:text-left">
-              Our {settings.city} clinic at {settings.streetAddress} — private treatment rooms and a dedicated
-              therapy gym.
+              One-on-one care in private treatment rooms, plus a dedicated therapy gym for strength, balance, and
+              return-to-sport training.
             </p>
           </div>
         </div>

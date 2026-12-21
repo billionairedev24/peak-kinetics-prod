@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import Image from "next/image"
 import Link from "next/link"
 import {
   ArrowRight,
@@ -237,6 +238,18 @@ export default async function MobilePhysicalTherapyPage() {
             {/* What we bring / space */}
             <section className="py-12">
               <div className="container mx-auto px-4 max-w-6xl">
+                <figure className="relative mb-6 h-56 sm:h-72 overflow-hidden rounded-3xl shadow-xl">
+                  <Image
+                    src="/clinic/treatment-table.webp"
+                    alt="Professional treatment table of the kind we bring to your home for hands-on care and assessment"
+                    fill
+                    sizes="(max-width: 1152px) 100vw, 1152px"
+                    className="object-cover"
+                  />
+                  <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/55 to-transparent px-5 pb-3 pt-10 text-sm font-semibold text-white">
+                    We bring the treatment table and equipment — your home becomes the treatment room.
+                  </figcaption>
+                </figure>
                 <div className="grid md:grid-cols-2 gap-6">
                   <Card className="border-0 shadow-lg">
                     <CardContent className="p-6 sm:p-8">

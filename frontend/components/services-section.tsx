@@ -21,6 +21,7 @@ export function ServicesSection() {
       title: "Sports Rehabilitation",
       description: "Get back in the game with specialized sports injury treatment and performance optimization.",
       image: "/clinic/therapy-gym.webp",
+      imageAlt: "Therapy gym with exercise and balance equipment used for return-to-sport training",
       href: "/services/sports-rehabilitation",
     },
     {
@@ -28,13 +29,15 @@ export function ServicesSection() {
       title: "Orthopedic Therapy",
       description: "Comprehensive care for joint, muscle, and bone conditions to restore optimal function.",
       image: "/clinic/treatment-table.webp",
+      imageAlt: "Adjustable treatment table in a private treatment room used for hands-on orthopedic care",
       href: "/services/orthopedic-therapy",
     },
     {
       icon: Ear,
       title: "Vestibular Therapy",
       description: "Dizziness, vertigo, and balance rehabilitation — including BPPV treatment and gaze-stabilization training.",
-      image: "/clinic/window-signage.webp",
+      image: "/clinic/therapy-gym.webp",
+      imageAlt: "Balance and exercise equipment in the therapy gym used for vestibular rehabilitation",
       href: "/services/vestibular-therapy",
     },
     {
@@ -42,13 +45,15 @@ export function ServicesSection() {
       title: "Pain Management",
       description: "Advanced techniques to reduce chronic pain and improve your quality of life.",
       image: "/clinic/treatment-room.webp",
+      imageAlt: "Treatment room used for hands-on pain management and guided therapeutic exercise",
       href: "/services/pain-management",
     },
     {
       icon: Target,
       title: "Movement Screening",
       description: "Identify hidden limitations and unlock your full physical potential.",
-      image: "/clinic/reception.webp",
+      image: "/clinic/therapy-gym.webp",
+      imageAlt: "Therapy gym where movement patterns are assessed during a movement screening",
       href: "/services/movement-screening",
     },
     {
@@ -56,13 +61,15 @@ export function ServicesSection() {
       title: "Geriatric Care",
       description: "Stay independent, active, and confident at any age.",
       image: "/geriatric.jpg",
+      imageAlt: "Older adult working with a physical therapist on balance and mobility",
       href: "/services/geriatric-care",
     },
     {
       icon: Clock,
       title: "Wellness Program",
       description: "Go beyond rehabilitation and build a body that lasts a lifetime.",
-      image: "/clinic/clinic-exterior.webp",
+      image: "/clinic/treatment-room.webp",
+      imageAlt: "Treatment space used for guided wellness, mobility, and strengthening exercise",
       href: "/services/wellness-program",
     },
   ]
@@ -91,7 +98,7 @@ export function ServicesSection() {
               <div className="relative h-48 w-full overflow-hidden">
                 <Image
                   src={service.image || "/placeholder.svg"}
-                  alt={`${service.title} at Peak Kinetics Physical Therapy`}
+                  alt={service.imageAlt}
                   fill
                   sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
                   className="object-cover transition-transform duration-300 group-hover:scale-110"

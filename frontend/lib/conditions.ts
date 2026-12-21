@@ -36,6 +36,9 @@ export interface Condition {
   redFlags: string
   /** Service slugs most relevant to this condition. */
   relatedServices: string[]
+  /** Treatment-space photo that matches how this condition is treated. */
+  image: string
+  imageAlt: string
   faqs: ConditionFaq[]
 }
 
@@ -91,6 +94,8 @@ export const CONDITIONS: Condition[] = [
     redFlags:
       "Seek urgent or emergency care first — rather than booking physical therapy — if back pain comes with loss of bladder or bowel control, numbness in the groin or inner-thigh area, rapidly worsening leg weakness, fever, unexplained weight loss, or pain after a significant fall or accident. These can signal conditions that need same-day medical assessment.",
     relatedServices: ["orthopedic-therapy", "pain-management"],
+    image: "/clinic/treatment-table.webp",
+    imageAlt: "Private treatment room where hands-on back pain care and guided exercise take place",
     faqs: [
       {
         question: "Do I need imaging (MRI or X-ray) before physical therapy for back pain?",
@@ -166,6 +171,8 @@ export const CONDITIONS: Condition[] = [
     redFlags:
       "Seek prompt medical care first if you cannot bear weight after a knee injury, the knee is locked and will not straighten, swelling came on rapidly after a twist or fall, or the knee repeatedly gives way. These can indicate injuries that need medical assessment before rehabilitation.",
     relatedServices: ["orthopedic-therapy", "sports-rehabilitation", "pain-management"],
+    image: "/clinic/therapy-gym.webp",
+    imageAlt: "Therapy gym used for progressive knee strengthening and return-to-sport training",
     faqs: [
       {
         question: "Can physical therapy help knee arthritis?",
@@ -241,6 +248,8 @@ export const CONDITIONS: Condition[] = [
     redFlags:
       "Call emergency services or seek urgent care immediately if dizziness comes with slurred speech, facial droop, weakness or numbness on one side, double vision, a sudden severe headache, chest pain, or fainting. These can be signs of stroke or other emergencies and should never wait for a therapy appointment.",
     relatedServices: ["vestibular-therapy", "geriatric-care"],
+    image: "/clinic/treatment-room.webp",
+    imageAlt: "Treatment room used for vestibular evaluation and repositioning maneuvers for dizziness and vertigo",
     faqs: [
       {
         question: "What is BPPV, and can physical therapy treat it?",

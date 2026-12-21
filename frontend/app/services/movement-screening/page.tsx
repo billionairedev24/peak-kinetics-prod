@@ -95,8 +95,8 @@ export default function MovementScreeningPage() {
               <div className="relative">
                 <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-transparent rounded-3xl blur-3xl" />
                 <Image
-                  src="/professional-physical-therapist-consultation.jpg"
-                  alt="Physical therapist assessing a patient's movement patterns during a movement screening in Round Rock, TX"
+                  src="/clinic/therapy-gym.webp"
+                  alt="Therapy gym at Peak Kinetics in Round Rock, TX, where movement patterns are assessed during a movement screening"
                   width={600}
                   height={700}
                   sizes="(max-width: 1024px) 100vw, 50vw"

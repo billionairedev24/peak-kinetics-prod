@@ -95,8 +95,8 @@ export default function WellnessProgramPage() {
               <div className="relative">
                 <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-transparent rounded-3xl blur-3xl" />
                 <Image
-                  src="/modern-physical-therapy-clinic-with-professional-e.jpg"
-                  alt="Patient completing guided wellness and mobility exercises at Peak Kinetics Physical Therapy in Round Rock, TX"
+                  src="/clinic/treatment-room.webp"
+                  alt="Treatment space at Peak Kinetics Physical Therapy in Round Rock, TX, used for guided wellness, mobility, and strengthening exercise"
                   width={600}
                   height={700}
                   sizes="(max-width: 1024px) 100vw, 50vw"

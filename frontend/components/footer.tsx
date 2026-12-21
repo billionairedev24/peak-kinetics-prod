@@ -249,8 +249,8 @@ export async function Footer() {
               <Link href="/terms-of-service" className="flex items-center min-h-11 text-muted-foreground hover:text-primary transition-colors">
                 Terms of Service
               </Link>
-              <Link href="/admin" className="flex items-center min-h-11 text-muted-foreground hover:text-primary transition-colors">
-                Staff Login
+              <Link href="/admin" className="flex items-center min-h-11 font-semibold text-muted-foreground hover:text-primary transition-colors">
+                Admin
               </Link>
             </div>
           </div>
