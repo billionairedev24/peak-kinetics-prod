@@ -1,7 +1,13 @@
-import { MapPin, Phone, Mail } from "lucide-react"
+import { MapPin, Phone, Mail, Star, MapPinned } from "lucide-react"
 import Link from "next/link"
+import { getSiteSettings } from "@/lib/site-settings-server"
+import { RatingSummary } from "./rating-summary"
+import { SERVICE_AREAS } from "@/lib/service-areas"
+import { addressLines, telHref } from "@/lib/site"
 
-export function Footer() {
+export async function Footer() {
+  const settings = await getSiteSettings()
+  const [addressLine1, addressLine2] = addressLines(settings)
   const quickLinks = [
     { href: "#home", label: "Home" },
     { href: "#services", label: "Services" },
@@ -69,7 +75,7 @@ export function Footer() {
   return (
     <footer className="bg-card border-t border-border">
       <div className="container mx-auto px-4 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8">
           {/* Company Info */}
           <div className="lg:col-span-1">
             <div className="flex items-center space-x-2 mb-4">
@@ -130,6 +136,23 @@ export function Footer() {
             </ul>
           </div>
 
+          {/* Service Areas */}
+          <div>
+            <h4 className="font-semibold text-foreground mb-4">Service Areas</h4>
+            <ul className="space-y-3">
+              {SERVICE_AREAS.map((area) => (
+                <li key={area.slug}>
+                  <Link
+                    href={`/service-areas/${area.slug}`}
+                    className="text-muted-foreground hover:text-primary transition-colors"
+                  >
+                    Physical Therapy in {area.city}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
           {/* Contact Info */}
           <div>
             <h4 className="font-semibold text-foreground mb-4">Contact Info</h4>
@@ -137,30 +160,64 @@ export function Footer() {
               <div className="flex items-start gap-3">
                 <MapPin className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
                 <div className="text-muted-foreground">
-                  <div className="font-bold text-foreground">Mobile Service</div>
-                  <div>Serving Round Rock &</div>
-                  <div>Surrounding Areas</div>
+                  <div>{addressLine1}</div>
+                  <div>{addressLine2}</div>
                 </div>
               </div>
 
               <div className="flex items-center gap-3">
                 <Phone className="h-5 w-5 text-primary flex-shrink-0" />
-                <div className="text-muted-foreground">737-368-2653</div>
+                <a href={telHref(settings)} className="text-muted-foreground hover:text-primary transition-colors">
+                  {settings.phoneDisplay}
+                </a>
               </div>
 
               <div className="flex items-center gap-3">
                 <Mail className="h-5 w-5 text-primary flex-shrink-0" />
-                <div className="text-muted-foreground">info@peakkineticspt.com</div>
+                <a href={`mailto:${settings.email}`} className="text-muted-foreground hover:text-primary transition-colors">
+                  {settings.email}
+                </a>
               </div>
             </div>
+
+            <div className="mt-6">
+              <RatingSummary variant="footer" />
+            </div>
+
+            {(settings.googleReviewUrl || settings.googleBusinessUrl) && (
+              <div className="mt-4 space-y-2">
+                {settings.googleReviewUrl && (
+                  <a
+                    href={settings.googleReviewUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors"
+                  >
+                    <Star className="h-4 w-4 text-primary" aria-hidden="true" />
+                    Review us on Google
+                  </a>
+                )}
+                {settings.googleBusinessUrl && (
+                  <a
+                    href={settings.googleBusinessUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors"
+                  >
+                    <MapPinned className="h-4 w-4 text-primary" aria-hidden="true" />
+                    Find us on Google
+                  </a>
+                )}
+              </div>
+            )}
 
             {/* Hours */}
             <div className="mt-6">
               <h5 className="font-medium text-foreground mb-2">Hours</h5>
               <div className="text-sm text-muted-foreground space-y-1">
-                <div>Mon-Fri: 7AM-7PM</div>
-                <div>Sat: 8AM-2PM</div>
-                <div>Sun: Closed</div>
+                <div>Mon-Fri: {settings.hours.weekday}</div>
+                <div>Sat: {settings.hours.saturday}</div>
+                <div>Sun: {settings.hours.sunday}</div>
               </div>
             </div>
           </div>

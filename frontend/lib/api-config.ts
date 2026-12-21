@@ -5,6 +5,10 @@
 export const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "") + "/api"
 
 export const API_ENDPOINTS = {
+  siteSettings: {
+    get: `${API_BASE_URL}/site-settings`,
+    update: `${API_BASE_URL}/admin/site-settings`,
+  },
   reviews: {
     list: `${API_BASE_URL}/reviews`,
     create: `${API_BASE_URL}/reviews`,

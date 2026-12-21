@@ -9,6 +9,8 @@ import { MapPin, Phone, Mail, Clock, MessageSquare, AlertCircle, Map } from "luc
 import { SuccessToast } from "@/components/ui/success-toast"
 import { API_ENDPOINTS } from "@/lib/api-config"
 import { Turnstile } from "@/components/turnstile"
+import { useSiteSettings } from "./site-settings-provider"
+import { addressLines, mapsEmbedUrl, mapsSearchUrl, telHref } from "@/lib/site"
 
 interface FormData {
   firstName: string
@@ -29,6 +31,7 @@ interface FormErrors {
 }
 
 export function ContactSection() {
+  const settings = useSiteSettings()
   const [formData, setFormData] = useState<FormData>({
     firstName: "",
     lastName: "",
@@ -47,19 +50,17 @@ export function ContactSection() {
   const handleTurnstile = useCallback((token: string) => setTurnstileToken(token), [])
 
   const handleGetDirections = () => {
-    const address = "1 Chisholm Trail, Suite 450, Round Rock, TX 78681"
-    const googleMapsUrl = `https://www.google.com/maps/search/${encodeURIComponent(address)}`
-    window.open(googleMapsUrl, "_blank")
+    window.open(mapsSearchUrl(settings), "_blank")
   }
 
   const handleCallNow = () => {
-    window.location.href = "tel:+17373682653"
+    window.location.href = telHref(settings)
   }
 
   const handleSendEmail = () => {
     const subject = encodeURIComponent("Inquiry from Peak Kinetics Website")
     const body = encodeURIComponent("Hello Peak Kinetics team,\n\nI would like to inquire about...")
-    window.location.href = `mailto:info@peakkineticspt.com?subject=${subject}&body=${body}`
+    window.location.href = `mailto:${settings.email}?subject=${subject}&body=${body}`
   }
 
   const validateForm = (): boolean => {
@@ -146,30 +147,30 @@ export function ContactSection() {
     {
       icon: MapPin,
       title: "Visit Us",
-      details: ["1 Chisholm Trail, Suite 450", "Round Rock, TX 78681"],
+      details: addressLines(settings),
       action: "Get Directions",
       handler: handleGetDirections,
     },
     {
       icon: Phone,
       title: "Call Us",
-      details: ["737-368-2653", "Available 24/7"],
+      details: [settings.phoneDisplay, `Mon–Fri ${settings.hours.weekday}`],
       action: "Call Now",
       handler: handleCallNow,
     },
     {
       icon: Mail,
       title: "Email Us",
-      details: ["info@peakkineticspt.com", "We respond within 2 hours"],
+      details: [settings.email, "We respond within 2 hours"],
       action: "Send Email",
       handler: handleSendEmail,
     },
   ]
 
   const hours = [
-    { day: "Monday - Friday", time: "7:00 AM - 7:00 PM" },
-    { day: "Saturday", time: "8:00 AM - 2:00 PM" },
-    { day: "Sunday", time: "Closed" },
+    { day: "Monday - Friday", time: settings.hours.weekday },
+    { day: "Saturday", time: settings.hours.saturday },
+    { day: "Sunday", time: settings.hours.sunday },
   ]
 
   return (
@@ -259,7 +260,7 @@ export function ContactSection() {
                       <label className="text-sm font-medium text-foreground mb-2 block">Phone</label>
                       <Input
                           type="tel"
-                          placeholder="737-368-2653"
+                          placeholder={settings.phoneDisplay}
                           className="bg-background"
                           value={formData.phone}
                           onChange={(e) => handleInputChange("phone", e.target.value)}
@@ -345,7 +346,7 @@ export function ContactSection() {
                       <div className="w-full h-80 rounded-b-lg overflow-hidden">
                         <iframe
                             title="Peak Kinetics location on Google Maps"
-                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3429.7891234567!2d-97.7299!3d30.4969!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8644b3b3b3b3b3b3%3A0x1234567890abcdef!2s1%20Chisholm%20Trail%2C%20Suite%20450%2C%20Round%20Rock%2C%20TX%2078681!5e0!3m2!1sen!2sus!4v1234567890"
+                            src={mapsEmbedUrl(settings)}
                             width="100%"
                             height="100%"
                             style={{ border: 0 }}

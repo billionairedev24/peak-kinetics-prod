@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next"
 import { SERVICES, SITE } from "@/lib/site"
+import { SERVICE_AREAS } from "@/lib/service-areas"
+import { CONDITIONS } from "@/lib/conditions"
 
 const STATIC_ROUTES: { path: string; priority: number; changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"] }[] = [
     { path: "/", priority: 1.0, changeFrequency: "weekly" },
@@ -25,5 +27,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
         changeFrequency: "monthly" as const,
         priority: 0.8,
     }))
-    return [...staticUrls, ...serviceUrls]
+    const serviceAreaUrls = SERVICE_AREAS.map((a) => ({
+        url: `${SITE.url}/service-areas/${a.slug}`,
+        lastModified: now,
+        changeFrequency: "monthly" as const,
+        priority: 0.7,
+    }))
+    const conditionUrls = CONDITIONS.map((c) => ({
+        url: `${SITE.url}/conditions/${c.slug}`,
+        lastModified: now,
+        changeFrequency: "monthly" as const,
+        priority: 0.7,
+    }))
+    return [...staticUrls, ...serviceUrls, ...serviceAreaUrls, ...conditionUrls]
 }

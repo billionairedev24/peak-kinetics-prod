@@ -6,6 +6,8 @@ import { Card } from "@/components/ui/card"
 import { ReviewDetailModal } from "./review-detail-modal"
 import { ReviewModal } from "./review-modal"
 import { API_ENDPOINTS } from "@/lib/api-config"
+import { useSiteSettings } from "./site-settings-provider"
+import { Star } from "lucide-react"
 
 export interface Review {
   id: string
@@ -23,6 +25,7 @@ export interface Review {
 }
 
 export function ReviewsSection() {
+  const settings = useSiteSettings()
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   const [selectedReview, setSelectedReview] = useState<Review | null>(null)
   const [reviews, setReviews] = useState<Review[]>([])
@@ -58,7 +61,9 @@ export function ReviewsSection() {
             name: review.name?.split(" ")[0] || "Patient",
             role: "Patient",
             image: review.authorPhotoUrl || "/patient-consultation.png",
-            rating: review.rating || 5,
+            // Never invent a rating: records without a numeric 1–5 rating
+            // render with no stars and stay out of the summary math.
+            rating: typeof review.rating === "number" && review.rating >= 1 && review.rating <= 5 ? review.rating : 0,
             text: (review.text || "").length > 120 ? review.text.substring(0, 120) + "..." : (review.text || ""),
             date: review.date || (review.createdAt ? new Date(review.createdAt).toLocaleDateString() : "Recently"),
             fullText: review.text || "",
@@ -107,9 +112,20 @@ export function ReviewsSection() {
     }
   }, [isPaused, reviews])
 
+  const ratedReviews = reviews.filter((r) => r.rating >= 1)
+
+  const googleReviewButton = settings.googleReviewUrl ? (
+    <a href={settings.googleReviewUrl} target="_blank" rel="noopener noreferrer">
+      <Button variant="outline" className="gap-2 h-12 px-6">
+        <Star className="h-4 w-4" aria-hidden="true" />
+        Review us on Google
+      </Button>
+    </a>
+  ) : null
+
   if (loading) {
     return (
-      <section className="py-24 bg-background">
+      <section id="reviews" className="py-24 bg-background">
         <div className="container mx-auto px-4 text-center">
           <div className="inline-block animate-spin rounded-full h-12 w-12 border-4 border-sky-200 border-t-sky-600 mb-4" />
           <p className="text-gray-500 text-lg">Loading reviews...</p>
@@ -120,15 +136,18 @@ export function ReviewsSection() {
 
   if (reviews.length === 0) {
     return (
-      <section className="py-24 bg-background">
+      <section id="reviews" className="py-24 bg-background">
         <div className="container mx-auto px-4">
           <div className="text-center py-20 max-w-md mx-auto">
             <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-4">Patient Reviews</h2>
             <p className="text-lg text-muted-foreground mb-8">Be the first to share your experience!</p>
-            <Button onClick={() => setReviewModalOpen(true)} className="gap-2 h-12 px-6">
-              <span>+</span>
-              Leave a Review
-            </Button>
+            <div className="flex flex-wrap gap-3 justify-center">
+              <Button onClick={() => setReviewModalOpen(true)} className="gap-2 h-12 px-6">
+                <span>+</span>
+                Leave a Review
+              </Button>
+              {googleReviewButton}
+            </div>
           </div>
         </div>
         <ReviewModal
@@ -141,7 +160,7 @@ export function ReviewsSection() {
   }
 
   return (
-    <section className="py-24 bg-background">
+    <section id="reviews" className="py-24 bg-background">
       <div className="container mx-auto px-4">
         <div className="flex items-end justify-between mb-16 gap-8 flex-col lg:flex-row">
           <div className="flex-1">
@@ -152,13 +171,16 @@ export function ReviewsSection() {
               Real stories from patients who've transformed their lives with PeakKinetics.
             </p>
           </div>
-          <Button
-            onClick={() => setReviewModalOpen(true)}
-            className="flex-shrink-0 gap-2 h-12 px-6"
-          >
-            <span>+</span>
-            Leave a Review
-          </Button>
+          <div className="flex flex-wrap gap-3 flex-shrink-0">
+            <Button
+              onClick={() => setReviewModalOpen(true)}
+              className="gap-2 h-12 px-6"
+            >
+              <span>+</span>
+              Leave a Review
+            </Button>
+            {googleReviewButton}
+          </div>
         </div>
 
         <div className="relative group">
@@ -243,28 +265,27 @@ export function ReviewsSection() {
           )}
         </div>
 
-        <div className="mt-16 grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
-          <div>
-            <div className="text-4xl font-bold text-primary mb-2">{reviews.length}+</div>
-            <div className="text-muted-foreground">Patient Reviews</div>
-          </div>
-          <div>
-            <div className="text-4xl font-bold text-primary mb-2">
-              {reviews.length > 0 ? (reviews.reduce((acc, r) => acc + r.rating, 0) / reviews.length).toFixed(1) : "0"}
-              /5
+        {ratedReviews.length > 0 && (
+          <div className="mt-16 grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+            <div>
+              <div className="text-4xl font-bold text-primary mb-2">{ratedReviews.length}</div>
+              <div className="text-muted-foreground">Patient Reviews Shown</div>
             </div>
-            <div className="text-muted-foreground">Average Rating</div>
-          </div>
-          <div>
-            <div className="text-4xl font-bold text-primary mb-2">
-              {reviews.length > 0
-                ? Math.round((reviews.filter((r) => r.rating >= 4).length / reviews.length) * 100)
-                : 0}
-              %
+            <div>
+              <div className="text-4xl font-bold text-primary mb-2">
+                {(ratedReviews.reduce((acc, r) => acc + r.rating, 0) / ratedReviews.length).toFixed(1)}
+                /5
+              </div>
+              <div className="text-muted-foreground">Average Rating</div>
             </div>
-            <div className="text-muted-foreground">Recommended</div>
+            <div>
+              <div className="text-4xl font-bold text-primary mb-2">
+                {Math.round((ratedReviews.filter((r) => r.rating >= 4).length / ratedReviews.length) * 100)}%
+              </div>
+              <div className="text-muted-foreground">Rated 4 Stars or Higher</div>
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
       {/* Modals */}

@@ -8,8 +8,13 @@ import { Target, ArrowLeft, CheckCircle, Calendar } from "lucide-react"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { useScheduling } from "@/components/scheduling-context"
+import { BookingCta } from "@/components/booking-cta"
+import { WhatsAppChat } from "@/components/whatsapp-chat"
+import { useSiteSettings } from "@/components/site-settings-provider"
+import { telHref } from "@/lib/site"
 
 export default function MovementScreeningPage() {
+  const settings = useSiteSettings()
   const { open: openScheduling } = useScheduling()
 
   const features = [
@@ -74,9 +79,9 @@ export default function MovementScreeningPage() {
                     <Calendar className="mr-2 h-5 w-5" />
                     Schedule Screening
                   </Button>
-                  <a href="tel:737-368-2653">
+                  <a href={telHref(settings)}>
                     <Button size="lg" variant="outline">
-                      Call: (737) 368-2653
+                      Call: {settings.phoneDisplay}
                     </Button>
                   </a>
                 </div>
@@ -140,33 +145,14 @@ export default function MovementScreeningPage() {
         </section>
 
         {/* CTA Section */}
-        <section className="py-20 bg-muted/30">
-          <div className="container mx-auto px-4">
-            <Card className="max-w-4xl mx-auto border-0 shadow-xl bg-gradient-to-br from-primary/10 via-background to-background">
-              <CardContent className="p-12 text-center">
-                <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-6">
-                  Invest in Your Future Performance
-                </h2>
-                <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
-                  Prevent injuries before they happen and optimize your movement patterns for peak performance.
-                </p>
-                <div className="flex flex-wrap gap-4 justify-center">
-                  <Button size="lg" className="group" onClick={openScheduling}>
-                    <Calendar className="mr-2 h-5 w-5" />
-                    Schedule Your Screening
-                  </Button>
-                  <Link href="/#services">
-                    <Button size="lg" variant="outline">
-                      View All Services
-                    </Button>
-                  </Link>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        </section>
+        <BookingCta
+          heading="Invest in Your Future Performance"
+          subtext="Prevent injuries before they happen and optimize your movement patterns for peak performance."
+          contextLabel="Movement Screening"
+        />
       </div>
       <Footer />
+      <WhatsAppChat />
     </>
   )
 }

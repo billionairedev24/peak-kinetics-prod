@@ -3,6 +3,10 @@ import type { Metadata } from "next"
 import { Playfair_Display, Source_Sans_3 } from "next/font/google"
 import { Suspense } from "react"
 import { SchedulingProvider } from "@/components/scheduling-context"
+import { SiteSettingsProvider } from "@/components/site-settings-provider"
+import { getSiteSettings } from "@/lib/site-settings-server"
+import { CLINIC_GEO, SERVICES, mapsSearchUrl, openingHoursSpecification, openingHoursString } from "@/lib/site"
+import { SERVICE_AREAS } from "@/lib/service-areas"
 import { WebAnalytics } from "@/components/web-analytics"
 import "./globals.css"
 
@@ -19,11 +23,11 @@ const sourceSans = Source_Sans_3({
 })
 
 export const metadata: Metadata = {
-  title: "Peak Kinetics - Physical Therapy & Movement Science in Austin, Texas",
+  title: "Peak Kinetics Physical Therapy — Round Rock, TX | Orthopedics, Vestibular & Sports Rehab",
   description:
-    "Award-winning physical therapy clinic in Austin, TX specializing in sports medicine, injury recovery, movement science, and biomechanics. Personalized rehabilitation with insurance and cash pay options. Expert therapists serving Austin and surrounding areas.",
+    "Peak Kinetics Physical Therapy at 2261 Gattis Rd, Suite 125, Round Rock, TX 78664. Personalized orthopedic, vestibular (dizziness & vertigo), and sports rehabilitation led by Dr. Kayode Ojetola, PT, DPT. Insurance and cash-pay options. Open Mon–Fri 9 AM–6 PM.",
   keywords:
-    "physical therapy Austin TX, sports medicine, injury recovery, movement science, rehabilitation, physical therapist, orthopedic therapy, biomechanics, pain management, performance training, athlete recovery, physical therapy near me, PT Austin, therapy services Texas",
+    "physical therapy Round Rock TX, physical therapist Round Rock, vestibular therapy Round Rock, vertigo treatment, BPPV, sports rehabilitation, orthopedic therapy, pain management, geriatric physical therapy, movement screening, physical therapy near me, PT Georgetown TX, PT Pflugerville TX, PT Austin TX",
   authors: [{ name: "Peak Kinetics", url: "https://peakkineticspt.com" }],
   creator: "Peak Kinetics",
   publisher: "Peak Kinetics",
@@ -41,9 +45,6 @@ export const metadata: Metadata = {
     "max-image-preview": "large",
     "max-video-preview": -1,
   },
-  verification: {
-    google: "your-google-verification-code",
-  },
   alternates: {
     canonical: "https://peakkineticspt.com",
   },
@@ -59,9 +60,9 @@ export const metadata: Metadata = {
     shortcut: "/favicon.ico",
   },
   openGraph: {
-    title: "Peak Kinetics - Leading Physical Therapy & Movement Science in Austin",
+    title: "Peak Kinetics Physical Therapy — Round Rock, TX",
     description:
-      "Transform your recovery with evidence-based physical therapy and cutting-edge movement science. Expert rehabilitation services in Austin, TX.",
+      "Orthopedic, vestibular, and sports rehabilitation at 2261 Gattis Rd, Suite 125, Round Rock, TX. Personalized care led by Dr. Kayode Ojetola, PT, DPT.",
     url: "https://peakkineticspt.com",
     type: "website",
     locale: "en_US",
@@ -71,7 +72,7 @@ export const metadata: Metadata = {
         url: "https://peakkineticspt.com/og-image-1200x630.jpg",
         width: 1200,
         height: 630,
-        alt: "Peak Kinetics Physical Therapy Austin",
+        alt: "Peak Kinetics Physical Therapy clinic exterior in Round Rock, Texas",
       },
       {
         url: "https://peakkineticspt.com/og-image-800x600.jpg",
@@ -85,19 +86,20 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     site: "@peakkinetics",
     creator: "@peakkinetics",
-    title: "Peak Kinetics - Physical Therapy & Movement Science in Austin, TX",
+    title: "Peak Kinetics Physical Therapy — Round Rock, TX",
     description:
-      "Expert physical therapy and rehabilitation services with personalized treatment plans. Insurance and cash pay options available.",
+      "Personalized physical therapy in Round Rock, TX — orthopedics, vestibular, and sports rehabilitation. Insurance and cash-pay options available.",
     images: ["https://peakkineticspt.com/twitter-image.jpg"],
   },
     generator: 'v0.app'
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  const settings = await getSiteSettings()
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -117,116 +119,43 @@ export default function RootLayout({
         <script type="application/ld+json">
           {JSON.stringify({
             "@context": "https://schema.org",
-            "@type": ["LocalBusiness", "HealthAndBeautyBusiness", "MedicalBusiness"],
-            "@id": "https://peakkineticspt.com",
-            name: "Peak Kinetics",
-            alternateName: ["Peak Kinetics Physical Therapy", "Peak Kinetics Rehabilitation"],
-            image: "https://peakkineticspt.com/logo.png",
-            logo: {
-              "@type": "ImageObject",
-              url: "https://peakkineticspt.com/logo.png",
-              width: 250,
-              height: 60,
-            },
-            description:
-              "Leading physical therapy and movement science clinic in Austin, TX specializing in sports medicine, injury recovery, and rehabilitation.",
+            "@type": ["PhysicalTherapy", "LocalBusiness", "MedicalBusiness"],
+            "@id": "https://peakkineticspt.com/#clinic",
+            name: settings.name,
+            alternateName: settings.shortName,
+            slogan: settings.tagline,
+            description: `Physical therapy clinic in ${settings.city}, ${settings.region} specializing in ${settings.specialties.join(", ").toLowerCase()} rehabilitation, led by ${settings.practitionerName}.`,
             url: "https://peakkineticspt.com",
-            telephone: "+1-737-368-2653",
-            email: "contact@peakkineticspt.com",
+            image: "https://peakkineticspt.com/og-image-1200x630.jpg",
+            logo: "https://peakkineticspt.com/logo.png",
+            telephone: settings.phoneE164,
+            email: settings.email,
             address: {
               "@type": "PostalAddress",
-              streetAddress: "Your Address Here",
-              addressLocality: "Austin",
-              addressRegion: "TX",
-              postalCode: "78704",
-              addressCountry: "US",
+              streetAddress: settings.streetAddress,
+              addressLocality: settings.city,
+              addressRegion: settings.region,
+              postalCode: settings.postalCode,
+              addressCountry: settings.country,
             },
-            areaServed: [
-              {
-                "@type": "State",
-                name: "Texas",
-              },
-              {
-                "@type": "City",
-                name: "Austin",
-              },
-              {
-                "@type": "City",
-                name: "Round Rock",
-              },
-              {
-                "@type": "City",
-                name: "Cedar Park",
-              },
-            ],
+            geo: {
+              "@type": "GeoCoordinates",
+              latitude: CLINIC_GEO.latitude,
+              longitude: CLINIC_GEO.longitude,
+            },
+            hasMap: mapsSearchUrl(settings),
+            openingHours: openingHoursString(settings),
+            openingHoursSpecification: openingHoursSpecification(settings),
+            areaServed: SERVICE_AREAS.map((area) => ({ "@type": "City", name: area.city })),
+            knowsAbout: SERVICES.map((service) => service.title),
             priceRange: "$$",
             sameAs: [
               "https://www.facebook.com/peakkinetics",
               "https://www.instagram.com/peakkinetics",
               "https://www.youtube.com/peakkinetics",
               "https://www.linkedin.com/company/peakkinetics",
+              ...(settings.googleBusinessUrl ? [settings.googleBusinessUrl] : []),
             ],
-            openingHoursSpecification: [
-              {
-                "@type": "OpeningHoursSpecification",
-                dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-                opens: "07:00",
-                closes: "19:00",
-              },
-              {
-                "@type": "OpeningHoursSpecification",
-                dayOfWeek: "Saturday",
-                opens: "08:00",
-                closes: "14:00",
-              },
-            ],
-            accepts_payment: ["Cash", "Credit Card", "Debit Card", "Insurance", "Apple Pay", "Google Pay"],
-            aggregateRating: {
-              "@type": "AggregateRating",
-              ratingValue: "4.9",
-              ratingCount: "127",
-              reviewCount: "127",
-            },
-          })}
-        </script>
-
-        <script type="application/ld+json">
-          {JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "HealthAndBeautyBusiness",
-            name: "Peak Kinetics",
-            businessFunction: "ServiceLocation",
-            knowsAbout: [
-              "Physical Therapy",
-              "Rehabilitation",
-              "Sports Medicine",
-              "Movement Science",
-              "Biomechanics",
-              "Injury Recovery",
-              "Pain Management",
-              "Athlete Performance",
-            ],
-            hasOfferCatalog: {
-              "@type": "OfferCatalog",
-              name: "Physical Therapy Services",
-              itemListElement: [
-                {
-                  "@type": "Offer",
-                  name: "Sports Medicine Therapy",
-                  description: "Specialized care for athletic injuries and performance enhancement",
-                },
-                {
-                  "@type": "Offer",
-                  name: "Injury Recovery",
-                  description: "Comprehensive rehabilitation following injuries",
-                },
-                {
-                  "@type": "Offer",
-                  name: "Movement Science Consultation",
-                  description: "Advanced movement analysis and optimization",
-                },
-              ],
-            },
           })}
         </script>
 
@@ -240,7 +169,7 @@ export default function RootLayout({
                 name: "What types of physical therapy services does Peak Kinetics offer?",
                 acceptedAnswer: {
                   "@type": "Answer",
-                  text: "Peak Kinetics offers sports medicine, injury recovery, movement science consultation, biomechanics analysis, pain management, and personalized rehabilitation services.",
+                  text: "Peak Kinetics offers orthopedic therapy, vestibular therapy for dizziness and vertigo, pain management, sports rehabilitation, geriatric physical therapy, wellness programs, and movement screening.",
                 },
               },
               {
@@ -248,7 +177,7 @@ export default function RootLayout({
                 name: "Does Peak Kinetics accept insurance?",
                 acceptedAnswer: {
                   "@type": "Answer",
-                  text: "Yes, Peak Kinetics accepts most major insurance plans in Texas. We also offer cash pay options for uninsured patients.",
+                  text: "Peak Kinetics accepts many major insurance plans, including Blue Cross Blue Shield, Aetna, Cigna, UnitedHealthcare, Medicare, and Tricare. Coverage varies by plan, so call the clinic to verify your benefits. Cash-pay options are also available.",
                 },
               },
               {
@@ -256,7 +185,7 @@ export default function RootLayout({
                 name: "Where is Peak Kinetics located?",
                 acceptedAnswer: {
                   "@type": "Answer",
-                  text: "Peak Kinetics is located in Austin, Texas, with services available throughout the Austin metropolitan area.",
+                  text: `Peak Kinetics Physical Therapy is located at ${settings.streetAddress}, ${settings.city}, ${settings.region} ${settings.postalCode}, serving Round Rock and the greater Austin area.`,
                 },
               },
               {
@@ -305,9 +234,11 @@ export default function RootLayout({
         </script>
       </head>
       <body className={`${playfair.variable} ${sourceSans.variable} font-sans antialiased`}>
-        <SchedulingProvider>
-          <Suspense fallback={<div>Loading...</div>}>{children}</Suspense>
-        </SchedulingProvider>
+        <SiteSettingsProvider settings={settings}>
+          <SchedulingProvider>
+            <Suspense fallback={<div>Loading...</div>}>{children}</Suspense>
+          </SchedulingProvider>
+        </SiteSettingsProvider>
         <WebAnalytics />
       </body>
     </html>

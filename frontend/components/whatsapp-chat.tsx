@@ -1,29 +1,60 @@
 "use client"
 
 import { useState } from "react"
+import { usePathname } from "next/navigation"
 import { MessageCircle, X, Send } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { useSiteSettings } from "./site-settings-provider"
+import { SERVICES, whatsappUrl } from "@/lib/site"
+import { SERVICE_AREAS } from "@/lib/service-areas"
+import { CONDITIONS } from "@/lib/conditions"
+
+/**
+ * Page-contextual WhatsApp greeting: on a service page the prefilled
+ * message names that service; on a service-area page it names the city.
+ * Returns null on pages without a specific context.
+ */
+function contextualGreeting(pathname: string | null): string | null {
+  if (!pathname) return null
+  const serviceMatch = pathname.match(/^\/services\/([^/]+)/)
+  if (serviceMatch) {
+    const service = SERVICES.find((s) => s.slug === serviceMatch[1])
+    if (service) return `Hi Peak Kinetics, I'd like to ask about ${service.title}.`
+  }
+  const conditionMatch = pathname.match(/^\/conditions\/([^/]+)/)
+  if (conditionMatch) {
+    const condition = CONDITIONS.find((c) => c.slug === conditionMatch[1])
+    if (condition) return `Hi Peak Kinetics, I'd like to ask about care for ${condition.name.toLowerCase()}.`
+  }
+  const areaMatch = pathname.match(/^\/service-areas\/([^/]+)/)
+  if (areaMatch) {
+    const area = SERVICE_AREAS.find((a) => a.slug === areaMatch[1])
+    if (area) return `Hi Peak Kinetics, I'm in ${area.city} and I'd like to ask about physical therapy.`
+  }
+  return null
+}
 
 export function WhatsAppChat() {
+  const settings = useSiteSettings()
+  const pathname = usePathname()
   const [isOpen, setIsOpen] = useState(false)
   const [message, setMessage] = useState("")
 
+  const greeting = contextualGreeting(pathname)
+
   const predefinedMessages = [
-    "I'd like to schedule an appointment",
+    ...(greeting ? [greeting] : []),
+    "Hi Peak Kinetics, I'd like to schedule an appointment.",
     "What are your hours?",
     "Do you accept my insurance?",
-    "I have a question about treatment",
-    "Emergency consultation needed",
+    "I have a question about treatment.",
   ]
 
   const handleSendMessage = (msg?: string) => {
     const messageToSend = msg || message
     if (!messageToSend.trim()) return
 
-    const phoneNumber = "17373682653" // PeakKinetics WhatsApp Business number
-    const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(messageToSend)}`
-
-    window.open(whatsappUrl, "_blank")
+    window.open(whatsappUrl(settings, messageToSend), "_blank")
     setMessage("")
     setIsOpen(false)
   }
@@ -31,7 +62,7 @@ export function WhatsAppChat() {
   return (
     <>
       {/* WhatsApp Chat Widget */}
-      <div className="fixed bottom-6 right-6 z-50">
+      <div className="fixed bottom-24 right-6 z-50 md:bottom-6">
         {isOpen && (
           <div className="mb-4 w-80 bg-white rounded-2xl shadow-2xl border border-gray-200 overflow-hidden animate-scale-in">
             {/* Header */}
@@ -56,7 +87,10 @@ export function WhatsAppChat() {
               <div className="mb-4">
                 <div className="bg-white rounded-lg p-3 shadow-sm">
                   <p className="text-sm text-gray-700">
-                    Hi! 👋 How can we help you today? Choose a quick option below or type your message.
+                    Hi! 👋{" "}
+                    {greeting
+                      ? "Tap the first option to start a WhatsApp chat about this page, or type your own message."
+                      : "How can we help you today? Choose a quick option below or type your message."}
                   </p>
                 </div>
               </div>

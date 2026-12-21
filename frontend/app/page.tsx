@@ -2,7 +2,12 @@ import dynamic from "next/dynamic"
 import { Header } from "@/components/header"
 import { HeroSection } from "@/components/hero-section"
 import { ServicesSection } from "@/components/services-section"
+import { ConditionsSection } from "@/components/conditions-section"
+import { ServiceAreaSection } from "@/components/service-area-section"
 import { AboutSection } from "@/components/about-section"
+import { TherapistSection } from "@/components/therapist-section"
+import { ClinicGallerySection } from "@/components/clinic-gallery-section"
+import { MobileActionBar } from "@/components/mobile-action-bar"
 import { Footer } from "@/components/footer"
 
 // Below-the-fold sections — defer their JS off the initial paint.
@@ -30,14 +35,19 @@ export default function HomePage() {
       <main>
         <HeroSection />
         <ServicesSection />
+        <ConditionsSection />
         <VideoSection />
         <AboutSection />
+        <TherapistSection />
+        <ClinicGallerySection />
         <InsuranceSection />
         <PatientCareSection />
         <ReviewsSection />
+        <ServiceAreaSection />
         <ContactSection />
       </main>
       <Footer />
+      <MobileActionBar />
       <WhatsAppChat />
     </div>
   )
