@@ -1,304 +1,143 @@
-name: Build and Deploy to GCP
+name: Deploy
 
-# GCP VM deploy is superseded by Fly.io for the backend and Cloudflare for the
-# frontend. Auto-triggers on push/PR are disabled; this workflow only runs when
-# explicitly invoked via the Actions tab (workflow_dispatch).
+# Production deployment pipeline (replaces the retired GCP workflow).
+#   backend  -> Fly.io app peak-kinetics-api (flyctl deploy, remote build)
+#   frontend -> Cloudflare Worker peak-kinetics-prod (OpenNext + wrangler)
+# Backend deploys first so Flyway migrations land before the frontend
+# that may depend on them.
+#
+# Required repository secrets (Settings -> Secrets and variables -> Actions):
+#   FLY_API_TOKEN          Fly.io deploy token (flyctl tokens create deploy)
+#   CLOUDFLARE_API_TOKEN   Cloudflare token: Workers Scripts edit + R2 edit
+#   CLOUDFLARE_ACCOUNT_ID  Cloudflare account ID
+# Required Fly secrets on the app BEFORE the first backend deploy
+# (the app refuses to start without them — see docs/runbooks/fly-backend.md):
+#   JWT_SECRET (>=64 chars), CLOUDFLARE_TURNSTILE_SECRET
+# The preflight step below fails the run with a clear message if they are
+# missing, instead of deploying a backend that crash-loops.
+
 on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - "frontend/**"
+      - "fly.toml"
+      - ".github/workflows/deploy.yml"
   workflow_dispatch:
     inputs:
-      action:
-        description: "Deployment action"
+      target:
+        description: "What to deploy"
         required: true
-        default: "deploy"
+        default: "both"
         type: choice
-        options:
-          - deploy
-          - restart
-          - stop
-          - start
-          - status
+        options: [both, backend, frontend]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
 
 jobs:
-  build:
+  backend:
+    name: Deploy backend to Fly.io
+    if: github.event_name == 'push' || inputs.target == 'both' || inputs.target == 'backend'
     runs-on: ubuntu-latest
-    if: github.event.inputs.action == 'deploy' || github.event.inputs.action == '' || github.event_name != 'workflow_dispatch'
-
+    environment: production
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Set up JDK 21
-        uses: actions/setup-java@v4
-        with:
-          java-version: "21"
-          distribution: "temurin"
-          cache: maven
+      - name: Install flyctl
+        uses: superfly/flyctl-actions/setup-flyctl@master
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - name: Preflight — required Fly secrets present
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+        run: |
+          names=$(flyctl secrets list --app peak-kinetics-api --json | jq -r '.[].Name')
+          missing=""
+          for required in JWT_SECRET CLOUDFLARE_TURNSTILE_SECRET; do
+            echo "$names" | grep -qx "$required" || missing="$missing $required"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Missing Fly secrets:$missing — set them first (docs/runbooks/fly-backend.md). Refusing to deploy a backend that would refuse to start."
+            exit 1
+          fi
+          echo "Required Fly secrets present."
+
+      - name: Deploy to Fly.io
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+        run: flyctl deploy --app peak-kinetics-api --remote-only --yes
+
+      - name: Smoke check — API health
+        run: |
+          for i in 1 2 3 4 5 6; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 https://peak-kinetics-api.fly.dev/actuator/health || true)
+            echo "attempt $i: HTTP $code"
+            [ "$code" = "200" ] && exit 0
+            sleep 15
+          done
+          echo "::error::API health check did not return 200 after deploy."
+          exit 1
+
+  frontend:
+    name: Deploy frontend to Cloudflare
+    needs: backend
+    if: >-
+      always() &&
+      (needs.backend.result == 'success' || needs.backend.result == 'skipped') &&
+      (github.event_name == 'push' || inputs.target == 'both' || inputs.target == 'frontend')
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
         with:
           node-version: "22"
 
-      - name: Install pnpm
-        uses: pnpm/action-setup@v2
+      - uses: pnpm/action-setup@v4
         with:
-          version: 9
+          version: 10
 
-      - name: Build with Maven (includes frontend)
+      - name: Install deps
+        working-directory: frontend
+        run: pnpm install --frozen-lockfile
+
+      - name: Ensure R2 incremental-cache bucket exists
+        working-directory: frontend
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          cd backend
-          chmod +x mvnw
-          ./mvnw clean package -DskipTests
+          pnpm exec wrangler r2 bucket create peak-kinetics-inc-cache \
+            || echo "Bucket already exists (or create not needed) — continuing."
 
-      - name: Upload artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: deployment-package
-          path: |
-            backend/target/*.jar
-            compose.yml
-            backend/logback-spring.xml
-          retention-days: 1
+      - name: Build (OpenNext)
+        working-directory: frontend
+        env:
+          NEXT_PUBLIC_API_URL: ${{ vars.NEXT_PUBLIC_API_URL }}
+          NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
+          NEXT_PUBLIC_CF_ANALYTICS_TOKEN: ${{ vars.NEXT_PUBLIC_CF_ANALYTICS_TOKEN }}
+        run: pnpm pages:build
 
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    if: |
-      (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')) ||
-      (github.event.inputs.action == 'deploy' || github.event.inputs.action == '')
+      - name: Deploy Worker
+        working-directory: frontend
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: pnpm exec wrangler deploy
 
-    steps:
-      - name: Download artifacts
-        uses: actions/download-artifact@v4
-        with:
-          name: deployment-package
-
-      - name: Setup SSH key
+      - name: Smoke check — site responds
         run: |
-          mkdir -p ~/.ssh
-          echo "${{ secrets.GCP_VM_SSH_KEY }}" > ~/.ssh/gcp_key
-          chmod 600 ~/.ssh/gcp_key
-          ssh-keyscan -H ${{ secrets.INSTANCE_IP }} >> ~/.ssh/known_hosts
-
-      - name: Copy files to VM
-        run: |
-          ssh -i ~/.ssh/gcp_key ${{ secrets.GCP_VM_USER }}@${{ secrets.INSTANCE_IP }} 'mkdir -p ~/deployment/backend/target ~/deployment/uploads/blog/images'
-          scp -i ~/.ssh/gcp_key backend/target/*.jar ${{ secrets.GCP_VM_USER }}@${{ secrets.INSTANCE_IP }}:~/deployment/backend/target/
-          scp -i ~/.ssh/gcp_key compose.yml ${{ secrets.GCP_VM_USER }}@${{ secrets.INSTANCE_IP }}:~/deployment/
-          scp -i ~/.ssh/gcp_key backend/logback-spring.xml ${{ secrets.GCP_VM_USER }}@${{ secrets.INSTANCE_IP }}:~/deployment/backend/
-
-      - name: Create environment file
-        run: |
-          cat > .env << 'EOF'
-          DATABASE_URL=${{ secrets.DATABASE_URL }}
-          DATABASE_USERNAME=${{ secrets.DATABASE_USERNAME }}
-          DATABASE_PASSWORD=${{ secrets.DATABASE_PASSWORD }}
-          JWT_SECRET=${{ secrets.JWT_SECRET }}
-          RESEND_API_KEY=${{ secrets.RESEND_API_KEY }}
-          GOOGLE_OAUTH_CLIENT_ID=${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}
-          GOOGLE_OAUTH_CLIENT_SECRET=${{ secrets.GOOGLE_OAUTH_CLIENT_SECRET }}
-          GOOGLE_OAUTH_REFRESH_TOKEN=${{ secrets.GOOGLE_OAUTH_REFRESH_TOKEN }}
-          GOOGLE_BUSINESS_ACCOUNT=${{ secrets.GOOGLE_BUSINESS_ACCOUNT }}
-          GOOGLE_BUSINESS_LOCATION=${{ secrets.GOOGLE_BUSINESS_LOCATION }}
-          VONAGE_API_KEY=${{ secrets.VONAGE_API_KEY }}
-          VONAGE_API_SECRET=${{ secrets.VONAGE_API_SECRET }}
-          VONAGE_FROM_NUMBER=${{ secrets.VONAGE_FROM_NUMBER }}
-          SPRING_PROFILES_ACTIVE=prod
-          EOF
-          scp -i ~/.ssh/gcp_key .env ${{ secrets.GCP_VM_USER }}@${{ secrets.INSTANCE_IP }}:~/deployment/.env
-          rm -f .env
-
-      - name: Deploy application
-        run: |
-          ssh -i ~/.ssh/gcp_key ${{ secrets.GCP_VM_USER }}@${{ secrets.INSTANCE_IP }} bash << 'ENDSSH'
-          set -e
-          cd ~/deployment
-
-          if [ -f app.pid ] && kill -0 $(cat app.pid) 2>/dev/null; then
-            echo "Stopping existing Spring Boot application..."
-            kill -TERM $(cat app.pid) || true
-            for i in {1..30}; do
-              if ! kill -0 $(cat app.pid) 2>/dev/null; then
-                echo "Application stopped gracefully"
-                break
-              fi
-              echo "Waiting for shutdown... ($i/30)"
-              sleep 1
-            done
-            if kill -0 $(cat app.pid) 2>/dev/null; then
-              echo "Force killing application..."
-              kill -KILL $(cat app.pid) || true
-            fi
-            rm -f app.pid
-          fi
-
-          echo "Starting LGTM observability stack..."
-          docker compose down || true
-          docker compose up -d
-
-          echo "Waiting for observability stack..."
-          sleep 10
-
-          echo "Starting Spring Boot application..."
-          cd backend/target
-          JAR_FILE=$(ls *.jar | head -n 1)
-
-          set -a
-          source <(grep -v '^#' ~/deployment/.env | grep -v '^$')
-          set +a
-
-          nohup java -Dspring.profiles.active=prod -jar "$JAR_FILE" > ~/deployment/app.log 2>&1 &
-          echo $! > ~/deployment/app.pid
-
-          echo "Application started with PID: $(cat ~/deployment/app.pid)"
-          echo "Logs: ~/deployment/app.log"
-          ENDSSH
-
-      - name: Health check
-        run: |
-          echo "Waiting for application to start..."
-          sleep 30
-
-          for i in {1..10}; do
-            if curl -f https://peakkineticspt.com/actuator/health; then
-              echo "✅ Deployment successful! Application is healthy."
-              echo "🌐 Application URL: https://peakkineticspt.com"
-              exit 0
-            fi
-            echo "Attempt $i failed, retrying in 10 seconds..."
-            sleep 10
+          for i in 1 2 3 4 5 6; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 https://peakkineticspt.com || true)
+            echo "attempt $i: HTTP $code"
+            [ "$code" = "200" ] && exit 0
+            sleep 15
           done
-
-          echo "❌ Health check failed after 10 attempts"
-
-          ssh -i ~/.ssh/gcp_key ${{ secrets.GCP_VM_USER }}@${{ secrets.INSTANCE_IP }} bash << 'ENDSSH'
-          echo "=== Last 50 lines of application logs ==="
-          tail -n 50 ~/deployment/app.log
-          echo ""
-          echo "=== Docker Compose Status ==="
-          cd ~/deployment && docker compose ps
-          echo ""
-          echo "=== Environment Check ==="
-          if [ -f ~/deployment/.env ]; then
-            echo "Environment file exists"
-            echo "Variables count: $(wc -l < ~/deployment/.env)"
-          else
-            echo "Environment file missing!"
-          fi
-          ENDSSH
+          echo "::error::Site did not return 200 after deploy."
           exit 1
-
-      - name: Cleanup
-        if: always()
-        run: |
-          rm -f ~/.ssh/gcp_key
-
-  control:
-    runs-on: ubuntu-latest
-    if: |
-      github.event_name == 'workflow_dispatch' && 
-      (github.event.inputs.action == 'restart' || 
-       github.event.inputs.action == 'stop' || 
-       github.event.inputs.action == 'start' ||
-       github.event.inputs.action == 'status')
-
-    steps:
-      - name: Setup SSH key
-        run: |
-          mkdir -p ~/.ssh
-          echo "${{ secrets.GCP_VM_SSH_KEY }}" > ~/.ssh/gcp_key
-          chmod 600 ~/.ssh/gcp_key
-          ssh-keyscan -H ${{ secrets.INSTANCE_IP }} >> ~/.ssh/known_hosts
-
-      - name: Execute action - ${{ github.event.inputs.action }}
-        run: |
-          ssh -i ~/.ssh/gcp_key ${{ secrets.GCP_VM_USER }}@${{ secrets.INSTANCE_IP }} bash << 'ENDSSH'
-          set -e
-          cd ~/deployment
-
-          ACTION="${{ github.event.inputs.action }}"
-
-          if [ "$ACTION" = "stop" ]; then
-            echo "🛑 Stopping application..."
-            if [ -f app.pid ] && kill -0 $(cat app.pid) 2>/dev/null; then
-              kill -TERM $(cat app.pid)
-              sleep 5
-              if kill -0 $(cat app.pid) 2>/dev/null; then
-                kill -KILL $(cat app.pid)
-              fi
-              rm -f app.pid
-              echo "✅ Application stopped"
-            else
-              echo "⚠️  Application is not running"
-            fi
-            echo "Stopping Docker Compose stack..."
-            docker compose down
-            echo "✅ Observability stack stopped"
-
-          elif [ "$ACTION" = "start" ]; then
-            echo "▶️  Starting observability stack..."
-            docker compose up -d
-            sleep 10
-            echo "▶️  Starting application..."
-            cd backend/target
-            JAR_FILE=$(ls *.jar | head -n 1)
-            set -a
-            source <(grep -v '^#' ~/deployment/.env | grep -v '^$')
-            set +a
-            nohup java -Dspring.profiles.active=prod -jar "$JAR_FILE" > ~/deployment/app.log 2>&1 &
-            echo $! > ~/deployment/app.pid
-            echo "✅ Application started with PID: $(cat ~/deployment/app.pid)"
-
-          elif [ "$ACTION" = "restart" ]; then
-            echo "🔄 Restarting application..."
-            if [ -f app.pid ] && kill -0 $(cat app.pid) 2>/dev/null; then
-              kill -TERM $(cat app.pid)
-              sleep 5
-              if kill -0 $(cat app.pid) 2>/dev/null; then
-                kill -KILL $(cat app.pid)
-              fi
-              rm -f app.pid
-            fi
-            docker compose restart
-            sleep 10
-            cd backend/target
-            JAR_FILE=$(ls *.jar | head -n 1)
-            set -a
-            source <(grep -v '^#' ~/deployment/.env | grep -v '^$')
-            set +a
-            nohup java -Dspring.profiles.active=prod -jar "$JAR_FILE" > ~/deployment/app.log 2>&1 &
-            echo $! > ~/deployment/app.pid
-            echo "✅ Application restarted with PID: $(cat ~/deployment/app.pid)"
-
-          elif [ "$ACTION" = "status" ]; then
-            echo "📊 Application Status"
-            echo "===================="
-            if [ -f app.pid ]; then
-              PID=$(cat app.pid)
-              if kill -0 $PID 2>/dev/null; then
-                echo "✅ Application is RUNNING (PID: $PID)"
-                echo ""
-                echo "Memory usage:"
-                ps -p $PID -o pid,ppid,%mem,%cpu,cmd
-              else
-                echo "❌ Application is STOPPED (stale PID file)"
-              fi
-            else
-              echo "❌ Application is STOPPED (no PID file)"
-            fi
-            echo ""
-            echo "📦 Docker Compose Status:"
-            docker compose ps
-            echo ""
-            echo "🌐 Health Check:"
-            curl -f https://peakkineticspt.com/actuator/health || echo "Health check failed"
-            echo ""
-            echo "📝 Recent Logs (last 20 lines):"
-            tail -n 20 ~/deployment/app.log
-          fi
-          ENDSSH
-
-      - name: Cleanup
-        if: always()
-        run: |
-          rm -f ~/.ssh/gcp_key
