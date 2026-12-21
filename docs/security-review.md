@@ -33,7 +33,7 @@ Branch: `release-2`. All fixes below are committed on that branch; items marked 
 - **Login timing** is equalized (dummy-hash compare); forgot-password returns a uniform response.
 - **Email HTML** escapes user content.
 - **Indexing:** robots disallows `/admin/` and `/api/`; admin layout is `noindex`.
-- **Dependencies:** Next.js 16.5.3 (past the Dec-2026 security release), React 19.2.9 (CVE-2026-126187 RCE and CVE-2026-130165 DoS fixed), Spring Boot 4.0.11 (includes the CVE-2026-59463 fix). `pnpm audit` could not run from the build VM (registry policy returned 403), so versions were verified manually against the published security releases.
+- **Dependencies:** Next.js 16.5.3 (past the Dec-2026 security release), React 19.2.9 (CVE-2026-126187 RCE and CVE-2026-130165 DoS fixed), Spring Boot **4.2.1** (upgraded from 4.0.11 on 2026-12-20; see the upgrade record below), Twilio SDK 13.3.0 (from 10.6.5), OpenTelemetry logback appender 2.34.0-alpha (aligned to the SDK 1.68.0 that Boot 4.2 manages). `pnpm audit` could not run from the build VM (registry policy returned 403), so versions were verified manually against the published security releases.
 
 ## Residual risks
 
@@ -42,7 +42,7 @@ Branch: `release-2`. All fixes below are committed on that branch; items marked 
 - **API origin is directly reachable** at its Fly hostname, bypassing Cloudflare. The app enforces auth on its own, so this is defense-in-depth, not an open door — but Authenticated Origin Pulls (or a shared-secret header check) would close the bypass.
 - **R2 presigned uploads** can only validate the *declared* type before upload (bytes go browser→R2). Type + size are bound into the signature; confirm the R2 bucket's public serving does not execute or sniff content (serve from a dedicated domain with `nosniff`).
 - **JWT lifetime is 24 h** with no refresh-token rotation. Acceptable for a single-clinic admin; password changes now invalidate outstanding tokens immediately.
-- **Spring Boot 4.0.x OSS support ends 2026-12-31** — plan the 4.1/4.2 upgrade promptly so security patches keep flowing. Twilio SDK 10.6.5 is held at a major-version upgrade; schedule it with the Boot upgrade.
+- **Spring Boot support:** ~~4.0.x OSS support ends 2026-12-31~~ — **resolved 2026-12-20** by the 4.2.1 upgrade (OSS support until 2027-12-31). Twilio SDK major upgrade (10.6.5 → 13.3.0) landed in the same change.
 - **PHI / BAA:** no low-cost hosting tier in the current stack includes a HIPAA BAA. Callback messages, reviews, and contact details are stored in Postgres. Keep form fields minimal (name/phone/short message), avoid collecting clinical detail through the site, and treat a BAA-capable tier as a deliberate future decision if the clinic's compliance posture requires it.
 
 ## Sam-action items
@@ -52,11 +52,107 @@ Branch: `release-2`. All fixes below are committed on that branch; items marked 
 3. **Origin lockdown:** enable Authenticated Origin Pulls for `api.peakkineticspt.com`, or restrict Fly ingress, so the API can't be reached around Cloudflare.
 4. **Account hygiene:** 2FA enforced on GitHub, Cloudflare, Fly.io, and Aiven; review who has access to each.
 5. **R2 bucket:** confirm public-access settings and that uploaded objects are served with safe content types / `nosniff`.
-6. **Upgrades:** Spring Boot 4.1/4.2 move before 4.0.x support ends (2026-12-31); Twilio SDK major upgrade alongside.
+6. **Upgrades:** ~~Spring Boot 4.1/4.2 move before 4.0.x support ends (2026-12-31); Twilio SDK major upgrade alongside.~~ **Done 2026-12-20** — Boot 4.2.1, Twilio 13.3.0 (see upgrade record below).
 7. **Compliance call:** decide whether the clinic needs BAA-covered hosting for the data the site collects (see residual risks).
 
 ## Verification performed
 
 - Frontend: `pnpm typecheck`, `pnpm build`, and `pnpm pages:build` pass with the new headers/CSP (see commit notes). Grep confirms every `dangerouslySetInnerHTML` / JSON-LD site uses the escaping helper.
 - Backend: no JDK on the build VM, so backend changes were pattern-matched against existing code; the CI `verify` job on `release-2` covers compile + Flyway migration on push. `LocalStorageServiceTest` was updated to the new validation contract (magic-byte fixtures, rejection cases).
-- Note: `frontend/app/conditions/[slug]/page.tsx` (in-flight from the UX/SEO pass, not part of this commit) contains a JSON-LD block that should adopt `lib/json-ld.ts` when it lands.
+- Note: `frontend/app/conditions/[slug]/page.tsx` (in-flight from the UX/SEO pass) contained a raw `JSON.stringify` JSON-LD block; it now uses `lib/json-ld.ts` (edited in place 2026-12-20; the file itself lands with the UX/SEO commit).
+
+## Spring Boot 4.2.1 upgrade record (2026-12-20)
+
+**Version chosen:** Spring Boot **4.2.1** (released 2026-12-17; OSS support until 2027-12-31), up from 4.0.11. Chosen over 4.1.4 for the longer support window (4.1 OSS support ends 2027-07-31). Brings Spring Framework 7.1.1, Spring Security 7.2.1, Spring Data 2026.1.1, Hibernate ORM 7.4.18, Flyway 12.11.0, OpenTelemetry 1.68.0, Jackson 3.1.8. Pinned deps moved with it: Twilio SDK 10.6.5 → **13.3.0** (API surface used — `Twilio.init`, `Message.creator`, `PhoneNumber` — is stable across majors; 12.0 added JDK 21 support and the app runs Java 21), OpenTelemetry logback appender 2.21.0-alpha → **2.34.0-alpha** (the instrumentation release built on OTel SDK 1.68.0, matching Boot 4.2's managed version).
+
+**Breaking-change review (4.0 → 4.1 → 4.2), against this codebase:**
+
+| Change | Applies here? | Action taken |
+|---|---|---|
+| APIs/properties deprecated in 4.0 removed (4.1, 4.2) | Partially | Grepped for known removals: no `HandlerMappingIntrospector`, no `@MockBean`, no Janino, no `management.metrics.observations.ignored-meters`, no Derby/jOOQ. CI `verify` is the compile gate for anything missed. |
+| `server.forward-headers-strategy` deprecated → `server.request.header.forwarded.strategy`; setting both fails startup (4.2) | **Yes** — set in `application.yml` and `application-prod.yml` | Migrated both to the new property (value `framework` unchanged). `X-Forwarded-Prefix` is now ignored by default — the app does not rely on it (no context-path prefixing behind Cloudflare/Fly). |
+| `RestTemplate` / Boot's RestTemplate support deprecated for removal (Framework 7.1 / Boot 4.2) | **Yes** — `RestConfig` defined a `RestTemplate` bean | The bean had no consumers (all HTTP calls already use `RestClient`); deleted `RestConfig`. `RestClientConfig` now builds from Boot's auto-configured `RestClient.Builder` (observation + 4.1 SSRF `InetAddressFilter` support) instead of `RestClient.create()`. |
+| `layertools` jar mode removed (4.1) | No | Dockerfile does not use `-Djarmode=layertools`. |
+| `-DskipTests` no longer skips AOT test processing (4.1) | Minor | `deploy.yml` packaging switched to `-Dmaven.test.skip=true` (skips test compile + AOT; deploy intent unchanged). |
+| Spring Data JPA deferred bootstrap throws without an `AsyncTaskExecutor` (4.1) | No | No `bootstrap-mode` is configured; default mode unaffected. |
+| Reactor client factory no longer applies system-proxy defaults (4.1) | No | No WebFlux/Reactor HTTP client usage. |
+| AMQP starter renamed (`spring-boot-starter-amqp` → AMQP 1.0; RabbitMQ → `spring-boot-rabbitmq`) (4.2) | No | No AMQP/RabbitMQ dependencies. |
+| Tomcat properties moved under `server.tomcat.servlet`; `use-relative-redirects` defaults `true` (4.2) | No | No `server.tomcat.*` properties set; the app issues no relative redirects of its own. |
+| WebFlux multipart limits (50 parts / 1 MB per part) (4.2) | No | App is WebMVC; upload limits remain the app's own (25 MB presign cap, servlet multipart config). |
+| Buildpacks default to Ubuntu 26.04; Spring Cloud Bindings incompatibility (4.2) | No | Deploys via Dockerfile on Fly, not buildpacks. |
+| Flyway 12.11 / Hibernate 7.4.18 managed bumps | Yes | Migrations are plain SQL (V1–V6); CI `verify` runs Flyway against the test DB. No Hibernate version overrides in the pom. |
+
+**Prod startup guardrails (added with this upgrade):** `ProdConfigGuard` (`@Profile("prod")`) refuses to start when `JWT_SECRET` is under 64 characters, and logs loud startup errors when `CLOUDFLARE_TURNSTILE_SECRET` is unset (forms fail closed), when Cloudflare Access is off or half-configured, or when `CORS_ALLOWED_ORIGIN_PATTERNS` looks re-widened. **Set a 64+ character `JWT_SECRET` before deploying this build** — see the checklist below.
+
+## Sam's one-time ops checklist
+
+Do these once, in order. Items marked **[terminal]** are paste-able commands; **[dashboard]** items are clicks in a web console. Nothing here needs code changes.
+
+### 1. Fly secrets — set before deploying release-2 **[terminal]**
+
+```bash
+# See what is currently set (names + digests only, never values):
+flyctl secrets list --app peak-kinetics-api
+
+# JWT secret — REQUIRED before this build deploys (prod now refuses to
+# start with < 64 chars). Rotating it invalidates existing admin sessions;
+# admins simply log in again.
+flyctl secrets set JWT_SECRET=$(openssl rand -base64 48) --app peak-kinetics-api
+
+# Turnstile — without it, public forms reject every submission (fail-closed).
+# Get the secret key from Cloudflare dashboard → Turnstile → your widget.
+flyctl secrets set CLOUDFLARE_TURNSTILE_SECRET=<paste-secret-key> --app peak-kinetics-api
+
+# Cloudflare Access (admin outer layer) — team domain looks like
+# yourteam.cloudflareaccess.com; audience is the AUD tag on the Access
+# application (Cloudflare Zero Trust → Access → Applications → your app).
+flyctl secrets set CLOUDFLARE_ACCESS_TEAM_DOMAIN=<yourteam>.cloudflareaccess.com \
+  CLOUDFLARE_ACCESS_AUDIENCE=<aud-tag> --app peak-kinetics-api
+
+# CORS — only if a CORS_ALLOWED_ORIGIN_PATTERNS secret exists above and is
+# wider than the pinned default; unset it to fall back to the safe default:
+flyctl secrets unset CORS_ALLOWED_ORIGIN_PATTERNS --app peak-kinetics-api
+```
+
+After setting secrets, Fly restarts the app; watch the boot log for `PROD CONFIG:` lines — none should appear:
+
+```bash
+flyctl logs --app peak-kinetics-api
+```
+
+### 2. Cloudflare WAF + rate limiting **[dashboard]**
+
+Cloudflare dashboard → peakkineticspt.com → Security → WAF:
+
+- **Managed rules:** enable the Cloudflare Managed Ruleset (free tier includes a core subset).
+- **Rate-limit rule 1 (login):** match `URI Path` contains `/api/admin/auth/login` → 10 requests per 5 minutes per IP → action **Block** for 10 minutes. (Mirrors the in-app limiter; WAF catches it before it reaches Fly.)
+- **Rate-limit rule 2 (forms):** match `URI Path` matches regex `^/api/(messages|reviews)$` with method POST → 20 requests per 5 minutes per IP → **Block** 10 minutes.
+- **Bot Fight Mode:** Security → Bots → enable (free tier). Turnstile already guards forms; this adds a cheap outer layer.
+- **HSTS preload — decision needed:** the app sends HSTS without `preload`. Submitting peakkineticspt.com to the preload list is effectively one-way (removal takes months). Recommendation: leave unsubmitted until the domain/subdomain layout is final; revisit deliberately.
+
+### 3. Lock the API origin to Cloudflare **[dashboard]**
+
+So `api.peakkineticspt.com` can't be reached around Cloudflare (bypassing WAF/Access):
+
+- Cloudflare dashboard → SSL/TLS → Origin Server → **Authenticated Origin Pulls** → enable for the zone, and configure Fly's proxy to require the Cloudflare client certificate — **or**, simpler on Fly: keep the app reachable only via its Fly hostname behind Cloudflare Access + the app's own auth (current state) and accept direct-hostname reachability as defense-in-depth debt. Authenticated Origin Pulls is the stronger option; it needs a Fly-side cert check, so schedule it as its own change rather than a toggle.
+
+### 4. Account 2FA **[dashboard]**
+
+Enable (and enforce where the plan allows) two-factor authentication on every account that can reach production:
+
+- **GitHub** (billionairedev24): Settings → Password and authentication → 2FA (authenticator app preferred over SMS).
+- **Cloudflare**: My Profile → Authentication → 2FA.
+- **Fly.io**: Account → Two-factor authentication.
+- **Aiven**: User settings → Two-factor authentication.
+- While there: review each account's member/API-token list and remove anything unrecognized.
+
+### 5. R2 bucket check **[dashboard]**
+
+Cloudflare dashboard → R2 → the uploads bucket:
+
+- Confirm **public access is off** unless objects are intentionally served publicly; if a public/custom domain serves uploads, confirm responses carry `Content-Security-Policy: sandbox` + `X-Content-Type-Options: nosniff` (the app sets these for `/uploads/**` on the Fly path; a direct R2 domain needs a Transform Rule or Worker to add them).
+- Confirm no bucket policy grants anonymous write — writes must go through the app's presigned URLs only.
+
+### 6. Compliance decision (no command — a decision)
+
+Callback messages, reviews, and contact details land in Postgres. No tier in the current stack (Fly, Cloudflare free/paid, Aiven entry) includes a HIPAA BAA. Decide whether the clinic's compliance posture requires BAA-covered hosting; until then, keep form fields minimal and never collect clinical detail through the site.

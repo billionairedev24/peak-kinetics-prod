@@ -49,7 +49,12 @@ twilio:
   phone-number: ${TWILIO_PHONE_NUMBER:+10000000000}
 
 server:
-  forward-headers-strategy: framework
+  # Boot 4.2: server.forward-headers-strategy moved to
+  # server.request.header.forwarded.strategy (setting both fails startup).
+  request:
+    header:
+      forwarded:
+        strategy: framework
   shutdown: graceful
   servlet:
     session:

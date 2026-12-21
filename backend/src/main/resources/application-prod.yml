@@ -50,7 +50,12 @@ resend:
   reply-to: ${RESEND_REPLY_TO:info@peakkineticspt.com}
 
 server:
-  forward-headers-strategy: framework
+  # Boot 4.2: server.forward-headers-strategy moved to
+  # server.request.header.forwarded.strategy (setting both fails startup).
+  request:
+    header:
+      forwarded:
+        strategy: framework
   shutdown: graceful
   servlet:
     session:
