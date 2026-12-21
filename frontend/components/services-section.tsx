@@ -2,7 +2,7 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Activity, Heart, Zap, Target, Users, Clock, ArrowRight } from "lucide-react"
+import { Activity, Heart, Zap, Target, Users, Clock, Ear, ArrowRight } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 import dynamic from "next/dynamic"
@@ -20,30 +20,35 @@ export function ServicesSection() {
       icon: Activity,
       title: "Sports Rehabilitation",
       description: "Get back in the game with specialized sports injury treatment and performance optimization.",
-      image: "/therapist-manual-therapy-session.jpg",
-      imagePosition: "center 30%", // Position to show faces
+      image: "/clinic/therapy-gym.webp",
       href: "/services/sports-rehabilitation",
     },
     {
       icon: Heart,
       title: "Orthopedic Therapy",
       description: "Comprehensive care for joint, muscle, and bone conditions to restore optimal function.",
-      image: "/orthopedic-therapy.jpg",
-      imagePosition: "center 20%", // Position to show faces
+      image: "/clinic/treatment-table.webp",
       href: "/services/orthopedic-therapy",
+    },
+    {
+      icon: Ear,
+      title: "Vestibular Therapy",
+      description: "Dizziness, vertigo, and balance rehabilitation — including BPPV treatment and gaze-stabilization training.",
+      image: "/clinic/window-signage.webp",
+      href: "/services/vestibular-therapy",
     },
     {
       icon: Zap,
       title: "Pain Management",
       description: "Advanced techniques to reduce chronic pain and improve your quality of life.",
-      image: "/pain-management.jpeg",
+      image: "/clinic/treatment-room.webp",
       href: "/services/pain-management",
     },
     {
       icon: Target,
       title: "Movement Screening",
       description: "Identify hidden limitations and unlock your full physical potential.",
-      image: "/professional-physical-therapist-consultation.jpg",
+      image: "/clinic/reception.webp",
       href: "/services/movement-screening",
     },
     {
@@ -57,7 +62,7 @@ export function ServicesSection() {
       icon: Clock,
       title: "Wellness Program",
       description: "Go beyond rehabilitation and build a body that lasts a lifetime.",
-      image: "/modern-physical-therapy-clinic-with-professional-e.jpg",
+      image: "/clinic/clinic-exterior.webp",
       href: "/services/wellness-program",
     },
   ]
@@ -86,10 +91,10 @@ export function ServicesSection() {
               <div className="relative h-48 w-full overflow-hidden">
                 <Image
                   src={service.image || "/placeholder.svg"}
-                  alt={service.title}
+                  alt={`${service.title} at Peak Kinetics Physical Therapy`}
                   fill
+                  sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
                   className="object-cover transition-transform duration-300 group-hover:scale-110"
-                  style={{ objectPosition: service.imagePosition || "center" }}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
                 <div className="absolute bottom-4 left-4">

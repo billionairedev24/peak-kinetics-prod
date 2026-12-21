@@ -1,7 +1,9 @@
 import { Heart, Clock, MapPin, Phone, Calendar, FileText, Users, Award } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { getSiteSettings } from "@/lib/site-settings-server"
 
-export function PatientCareSection() {
+export async function PatientCareSection() {
+  const settings = await getSiteSettings()
   const careFeatures = [
     {
       icon: Clock,
@@ -203,7 +205,7 @@ export function PatientCareSection() {
               className="border-primary text-primary hover:bg-primary hover:text-white bg-transparent"
             >
               <Phone className="h-5 w-5 mr-2" />
-              Call 737-368-2653
+              Call {settings.phoneDisplay}
             </Button>
           </div>
         </div>

@@ -11,6 +11,7 @@ import {
   Star,
   FileText,
   Video,
+  Settings,
   LogOut,
   Menu,
   X,
@@ -116,6 +117,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
     { href: "/admin/reviews", label: "Reviews", icon: Star },
     { href: "/admin/videos", label: "Videos", icon: Video },
     { href: "/admin/blog", label: "Blog Posts", icon: FileText },
+    { href: "/admin/settings", label: "Site Settings", icon: Settings },
   ]
 
   // ⏳ Prevent hydration mismatch
