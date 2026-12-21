@@ -48,6 +48,23 @@ jwt:
   secret: test-jwt-secret-must-be-long-enough-for-hmac-signing-32chars-min
   expiration: 86400000
 
+# Test-only values for every guardrail-adjacent property, so the test
+# context is self-contained. Prod guardrails (ProdConfigGuard,
+# TurnstileService fail-closed) key off the prod profile and must never
+# activate here; these values keep the context loadable even if profile
+# handling changes. Canonical env names: JWT_SECRET, CORS_ALLOWED_ORIGINS,
+# CORS_ALLOWED_ORIGIN_PATTERNS, CLOUDFLARE_TURNSTILE_SECRET (no PK_ prefix).
+cloudflare:
+  turnstile:
+    secret-key: test-turnstile-secret
+  access:
+    team-domain: ""
+    audience: ""
+
+cors:
+  allowed-origins: http://localhost:3000
+  allowed-origin-patterns: http://localhost:3000
+
 logging:
   level:
     root: INFO

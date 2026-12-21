@@ -21,7 +21,9 @@ import org.springframework.stereotype.Component;
  */
 @Slf4j
 @Component
-@Profile("prod")
+// Belt-and-braces: even if a CI/test environment ever activates prod
+// alongside test, the guardrail must never fire inside the test context.
+@Profile("prod & !test")
 public class ProdConfigGuard {
 
     /** Minimum JWT_SECRET length accepted in prod (HS256 key material). */
