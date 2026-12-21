@@ -11,6 +11,7 @@ import { useScheduling } from "@/components/scheduling-context"
 import { BookingCta } from "@/components/booking-cta"
 import { Breadcrumbs } from "@/components/breadcrumbs"
 import { RelatedCareLinks } from "@/components/related-care-links"
+import { VisitAvailability } from "@/components/visit-availability"
 import { WhatsAppChat } from "@/components/whatsapp-chat"
 import { useSiteSettings } from "@/components/site-settings-provider"
 import { telHref } from "@/lib/site"
@@ -148,11 +149,14 @@ export default function SportsRehabilitationPage() {
           </div>
         </section>
 
+
+        <VisitAvailability serviceSlug="sports-rehabilitation" />
+
         <RelatedCareLinks serviceSlug="sports-rehabilitation" />
 
         {/* CTA Section */}
         <BookingCta
-          heading="Ready to Start Your Recovery Journey?"
+          heading="Ready to Start Your Recovery?"
           subtext="Let's work together to get you back to the sport you love, stronger and more confident than ever."
           contextLabel="Sports Rehabilitation"
         />

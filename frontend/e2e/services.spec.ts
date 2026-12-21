@@ -16,3 +16,18 @@ for (const path of SERVICE_PAGES) {
     await expect(page.locator("h1, h2").first()).toBeVisible()
   })
 }
+
+test("mobile physical therapy page renders with home-visit content", async ({ page }) => {
+  const response = await page.goto("/mobile-physical-therapy")
+  expect(response?.status()).toBeLessThan(400)
+  await expect(page.locator("h1")).toContainText(/mobile physical therapy/i)
+  await expect(page.locator("body")).toContainText(/how home visits work/i)
+  await expect(page.locator("body")).toContainText(/home visit areas/i)
+})
+
+test("homepage presents both clinic and home-visit paths", async ({ page }) => {
+  await page.goto("/")
+  await expect(page.locator("body")).toContainText(/two ways to get care/i)
+  await expect(page.locator("body")).toContainText(/visit our round rock clinic/i)
+  await expect(page.locator("body")).toContainText(/we come to you/i)
+})

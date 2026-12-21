@@ -16,6 +16,12 @@ import { CONDITIONS } from "@/lib/conditions"
  */
 function contextualGreeting(pathname: string | null): string | null {
   if (!pathname) return null
+  if (pathname.startsWith("/mobile-physical-therapy")) {
+    return "Hi Peak Kinetics, I'd like to ask about a home visit for physical therapy."
+  }
+  if (pathname.startsWith("/prep-guide")) {
+    return "Hi Peak Kinetics, I have a question about preparing for my visit."
+  }
   const serviceMatch = pathname.match(/^\/services\/([^/]+)/)
   if (serviceMatch) {
     const service = SERVICES.find((s) => s.slug === serviceMatch[1])
@@ -45,6 +51,9 @@ export function WhatsAppChat() {
   const predefinedMessages = [
     ...(greeting ? [greeting] : []),
     "Hi Peak Kinetics, I'd like to schedule an appointment.",
+    ...(settings.mobile.enabled
+      ? ["Hi Peak Kinetics, I'd like to ask about a home visit."]
+      : []),
     "What are your hours?",
     "Do you accept my insurance?",
     "I have a question about treatment.",
@@ -66,17 +75,17 @@ export function WhatsAppChat() {
         {isOpen && (
           <div className="mb-4 w-80 bg-white rounded-2xl shadow-2xl border border-gray-200 overflow-hidden animate-scale-in">
             {/* Header */}
-            <div className="bg-[#25D366] text-white p-4 flex items-center justify-between">
+            <div className="bg-[#075E54] text-white p-4 flex items-center justify-between">
               <div className="flex items-center space-x-3">
-                <div className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
+                <div className="w-10 h-10 bg-white text-[#075E54] rounded-full flex items-center justify-center">
                   <MessageCircle className="h-5 w-5" />
                 </div>
                 <div>
                   <h3 className="font-semibold">PeakKinetics Support</h3>
-                  <p className="text-xs opacity-90">Typically replies instantly</p>
+                  <p className="text-xs text-white">Typically replies instantly</p>
                 </div>
               </div>
-              <button onClick={() => setIsOpen(false)} className="text-white/80 hover:text-white transition-colors">
+              <button onClick={() => setIsOpen(false)} className="text-white hover:text-slate-200 transition-colors">
                 <X className="h-5 w-5" />
               </button>
             </div>
@@ -115,13 +124,13 @@ export function WhatsAppChat() {
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Type your message..."
-                  className="flex-1 p-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#25D366] focus:border-transparent"
+                  className="flex-1 p-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#128C4B] focus:border-transparent"
                   onKeyPress={(e) => e.key === "Enter" && handleSendMessage()}
                 />
                 <Button
                   onClick={() => handleSendMessage()}
                   size="sm"
-                  className="bg-[#25D366] hover:bg-[#20B858] text-white px-3"
+                  className="bg-[#128C4B] hover:bg-[#075E54] text-white px-3"
                 >
                   <Send className="h-4 w-4" />
                 </Button>
@@ -138,7 +147,7 @@ export function WhatsAppChat() {
         {/* Floating Action Button */}
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className="w-14 h-14 bg-[#25D366] hover:bg-[#20B858] text-white rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-110 flex items-center justify-center group"
+          className="w-14 h-14 bg-[#128C4B] hover:bg-[#075E54] text-white rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-110 flex items-center justify-center group"
           aria-label="Open WhatsApp Chat"
         >
           {isOpen ? <X className="h-6 w-6" /> : <MessageCircle className="h-6 w-6 group-hover:animate-pulse" />}

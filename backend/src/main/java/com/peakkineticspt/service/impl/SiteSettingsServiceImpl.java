@@ -50,6 +50,16 @@ public class SiteSettingsServiceImpl implements ISiteSettingsService {
         settings.setHoursSunday(request.getHoursSunday());
         settings.setHoursWeekdayOpens(request.getHoursWeekdayOpens());
         settings.setHoursWeekdayCloses(request.getHoursWeekdayCloses());
+        // Mobile fields: null from an older client keeps the stored value.
+        if (request.getMobileEnabled() != null) {
+            settings.setMobileEnabled(request.getMobileEnabled());
+        }
+        if (request.getMobileServiceAreas() != null) {
+            settings.setMobileServiceAreas(joinSpecialties(request.getMobileServiceAreas()));
+        }
+        if (request.getMobileHomeVisitNote() != null) {
+            settings.setMobileHomeVisitNote(blankToNull(request.getMobileHomeVisitNote()));
+        }
         return toResponse(siteSettingsRepository.save(settings));
     }
 
@@ -81,6 +91,9 @@ public class SiteSettingsServiceImpl implements ISiteSettingsService {
                 .hoursSunday("Closed")
                 .hoursWeekdayOpens("09:00")
                 .hoursWeekdayCloses("18:00")
+                .mobileEnabled(true)
+                .mobileServiceAreas("Round Rock,Georgetown,Pflugerville,Cedar Park,Austin")
+                .mobileHomeVisitNote("Home visits bring the same evaluation-led care to your door — we bring the treatment table and equipment, you provide a clear, well-lit space.")
                 .build();
     }
 
@@ -108,6 +121,11 @@ public class SiteSettingsServiceImpl implements ISiteSettingsService {
                         .sunday(s.getHoursSunday())
                         .weekdayOpens(s.getHoursWeekdayOpens())
                         .weekdayCloses(s.getHoursWeekdayCloses())
+                        .build())
+                .mobile(SiteSettingsDTOs.Mobile.builder()
+                        .enabled(s.getMobileEnabled() == null || s.getMobileEnabled())
+                        .serviceAreas(splitSpecialties(s.getMobileServiceAreas()))
+                        .homeVisitNote(s.getMobileHomeVisitNote() == null ? "" : s.getMobileHomeVisitNote())
                         .build())
                 .build();
     }

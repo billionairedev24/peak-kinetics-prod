@@ -23,8 +23,10 @@ export async function ServiceAreaSection() {
             Physical Therapy Near You
           </h2>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-            Our clinic is at {addressLine1}, {addressLine2}. We welcome patients from across the
-            Round Rock and greater Austin area — find your community below.
+            Our clinic is at {addressLine1}, {addressLine2}
+            {settings.mobile.enabled
+              ? ", and our mobile service brings physical therapy to homes in the communities below — find yours to see both options."
+              : ". We welcome patients from across the Round Rock and greater Austin area — find your community below."}
           </p>
         </div>
 

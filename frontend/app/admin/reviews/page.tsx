@@ -427,7 +427,7 @@ export default function AdminReviewsPage(): ReactElement {
               onClick={() => setActiveTab("view")}
               className={`pb-3 px-1 border-b-2 font-medium text-sm transition-colors ${activeTab === "view"
                   ? "border-sky-600 text-sky-600"
-                  : "border-transparent text-gray-500 hover:text-gray-700"
+                  : "border-transparent text-slate-600 hover:text-slate-800"
                 }`}
             >
               View Reviews
@@ -436,7 +436,7 @@ export default function AdminReviewsPage(): ReactElement {
               onClick={() => setActiveTab("import")}
               className={`pb-3 px-1 border-b-2 font-medium text-sm transition-colors ${activeTab === "import"
                   ? "border-sky-600 text-sky-600"
-                  : "border-transparent text-gray-500 hover:text-gray-700"
+                  : "border-transparent text-slate-600 hover:text-slate-800"
                 }`}
             >
               <div className="flex items-center gap-2">
@@ -470,7 +470,7 @@ export default function AdminReviewsPage(): ReactElement {
                     {table.getHeaderGroups().map((headerGroup) => (
                       <tr key={headerGroup.id}>
                         {headerGroup.headers.map((header) => (
-                          <th key={header.id} className="px-6 py-3 text-left text-xs font-medium text-gray-500">
+                          <th key={header.id} className="px-6 py-3 text-left text-xs font-medium text-slate-600">
                             {header.isPlaceholder
                               ? null
                               : flexRender(header.column.columnDef.header, header.getContext())}
@@ -492,7 +492,7 @@ export default function AdminReviewsPage(): ReactElement {
                       ))
                     ) : (
                       <tr>
-                        <td colSpan={columns.length} className="px-6 py-12 text-center text-gray-500">
+                        <td colSpan={columns.length} className="px-6 py-12 text-center text-slate-600">
                           No reviews found
                         </td>
                       </tr>
@@ -541,7 +541,7 @@ export default function AdminReviewsPage(): ReactElement {
                   <h3 className="text-lg font-semibold text-gray-900 mb-4">Upload CSV or XLSX File</h3>
                   <div className="space-y-4">
                     <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-sky-400 transition-colors">
-                      <Upload className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                      <Upload className="h-12 w-12 text-slate-500 mx-auto mb-4" />
                       <Label
                         htmlFor="csv-file"
                         className="text-sm text-gray-600 mb-2 block cursor-pointer hover:text-sky-600"
@@ -556,7 +556,7 @@ export default function AdminReviewsPage(): ReactElement {
                         disabled={importLoading}
                         className="hidden"
                       />
-                      <p className="text-xs text-gray-500 mt-2">CSV or XLSX files only</p>
+                      <p className="text-xs text-slate-600 mt-2">CSV or XLSX files only</p>
                       {importLoading && (
                         <div className="flex items-center justify-center gap-2 mt-4">
                           <LoaderCircle className="h-5 w-5 text-sky-600 animate-spin" />
@@ -577,7 +577,7 @@ export default function AdminReviewsPage(): ReactElement {
                   <p className="text-sm text-blue-800 mb-3">
                     Your file should contain the following headers (system will extract Name, Comments, and Date):
                   </p>
-                  <div className="text-xs text-blue-800 space-y-1 font-mono bg-white/50 p-3 rounded">
+                  <div className="text-xs text-blue-800 space-y-1 font-mono bg-white p-3 rounded border border-blue-200">
                     <p>Patient Account Number, Patient First Name, Patient Last Name, Case Title,</p>
                     <p>Case Facility, Case Therapist, Case Status, Survey Sent Date, Response,</p>
                     <p>Clinic NPS, Provider NPS, Likelihood to Receive Specialist Care,</p>

@@ -27,7 +27,7 @@ export function BlogListClient({ posts }: { posts: BlogPost[] }) {
             {posts.length > 0 && (
                 <div className="max-w-2xl mx-auto mb-16">
                     <div className="relative">
-                        <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                        <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-slate-500" />
                         <Input
                             placeholder="Search articles, topics, or tags..."
                             value={searchQuery}
@@ -36,7 +36,7 @@ export function BlogListClient({ posts }: { posts: BlogPost[] }) {
                         />
                     </div>
                     {searchQuery && (
-                        <p className="text-center text-sm text-gray-500 mt-4">
+                        <p className="text-center text-sm text-slate-600 mt-4">
                             Found {filteredPosts.length} article{filteredPosts.length !== 1 ? "s" : ""}
                         </p>
                     )}
@@ -57,7 +57,7 @@ export function BlogListClient({ posts }: { posts: BlogPost[] }) {
             ) : filteredPosts.length === 0 ? (
                 <div className="text-center py-20 max-w-md mx-auto">
                     <div className="w-20 h-20 bg-gradient-to-br from-gray-100 to-gray-200 rounded-full flex items-center justify-center mx-auto mb-6">
-                        <Search className="h-10 w-10 text-gray-400" />
+                        <Search className="h-10 w-10 text-slate-500" />
                     </div>
                     <h3 className="text-2xl font-bold text-gray-900 mb-3">No Results Found</h3>
                     <p className="text-gray-600 text-lg">Try adjusting your search terms or browse all articles.</p>
@@ -88,7 +88,7 @@ export function BlogListClient({ posts }: { posts: BlogPost[] }) {
 
                                         <p className="text-gray-600 text-lg mb-6 leading-relaxed line-clamp-3">{post.excerpt}</p>
 
-                                        <div className="flex items-center gap-6 text-sm text-gray-500">
+                                        <div className="flex items-center gap-6 text-sm text-slate-600">
                                             <div className="flex items-center gap-2">
                                                 <User className="h-4 w-4 text-sky-500" />
                                                 <span className="font-medium">{post.author.name}</span>
@@ -120,7 +120,7 @@ export function BlogListClient({ posts }: { posts: BlogPost[] }) {
                                                 />
                                             ) : (
                                                 <div className="w-full h-full flex items-center justify-center">
-                                                    <BookOpen className="h-20 w-20 text-sky-300" />
+                                                    <BookOpen className="h-20 w-20 text-sky-600" />
                                                 </div>
                                             )}
                                         </div>

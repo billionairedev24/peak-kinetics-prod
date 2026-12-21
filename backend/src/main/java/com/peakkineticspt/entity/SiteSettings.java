@@ -99,6 +99,18 @@ public class SiteSettings {
     @Column(nullable = false, length = 5)
     private String hoursWeekdayCloses;
 
+    /** Mobile (home-visit) arm: when false the site hides all home-visit content. */
+    @Column(name = "mobile_enabled", nullable = false)
+    private Boolean mobileEnabled;
+
+    /** Comma-separated home-visit towns, e.g. "Round Rock,Georgetown,Austin". */
+    @Column(name = "mobile_service_areas", nullable = false, columnDefinition = "TEXT")
+    private String mobileServiceAreas;
+
+    /** Short patient-facing note shown with home-visit content. */
+    @Column(name = "mobile_home_visit_note", length = 500)
+    private String mobileHomeVisitNote;
+
     @UpdateTimestamp
     private LocalDateTime updatedAt;
 }

@@ -145,7 +145,7 @@ export default function AdminDashboard() {
                 </div>
                 <p className="text-sm font-medium text-gray-600 mb-1">{stat.label}</p>
                 <p className="text-3xl font-bold text-gray-900 mb-1">{stat.value}</p>
-                <p className="text-xs text-gray-500">{stat.subtext}</p>
+                <p className="text-xs text-slate-600">{stat.subtext}</p>
               </Card>
             </Link>
           )
@@ -185,7 +185,7 @@ export default function AdminDashboard() {
             </div>
             <div className="flex-1">
               <p className="text-sm font-medium text-gray-900">New message received</p>
-              <p className="text-xs text-gray-500">From John Smith • 10 minutes ago</p>
+              <p className="text-xs text-slate-600">From John Smith • 10 minutes ago</p>
             </div>
           </div>
           <div className="flex items-start gap-4 p-4 bg-gray-50 rounded-lg">
@@ -194,7 +194,7 @@ export default function AdminDashboard() {
             </div>
             <div className="flex-1">
               <p className="text-sm font-medium text-gray-900">New review received</p>
-              <p className="text-xs text-gray-500">5-star rating • 2 hours ago</p>
+              <p className="text-xs text-slate-600">5-star rating • 2 hours ago</p>
             </div>
           </div>
         </div>

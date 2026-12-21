@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { ArrowRight, Clock, MapPin, Phone, HelpCircle } from "lucide-react"
+import { ArrowRight, Clock, MapPin, Phone, HelpCircle, Building2, Home } from "lucide-react"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { BookingCta } from "@/components/booking-cta"
@@ -65,6 +65,17 @@ export default async function ServiceAreaPage({
 
   const settings = await getSiteSettings()
   const [addressLine1, addressLine2] = addressLines(settings)
+  const mobileEnabled = settings.mobile.enabled
+  const homeVisitsHere = mobileEnabled && settings.mobile.serviceAreas.includes(area.city)
+  const homeVisitFaq = homeVisitsHere
+    ? [
+        {
+          question: `Do you offer home visits in ${area.city}?`,
+          answer: `Yes — our mobile physical therapy service visits homes in ${area.city}. We bring the treatment table and equipment; you provide a clear, well-lit space of about 6 by 6 feet. Prefer the clinic? Our Round Rock office is at ${addressLine1}, ${addressLine2}. Call ${settings.phoneDisplay} and tell us which setting you prefer.`,
+        },
+      ]
+    : []
+  const allFaqs = [...area.faqs, ...homeVisitFaq]
   const highlighted = area.highlights
     .map((highlight) => ({
       ...highlight,
@@ -81,7 +92,7 @@ export default async function ServiceAreaPage({
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: jsonLd([
-              faqJsonLd(area.faqs),
+              faqJsonLd(allFaqs),
               breadcrumbJsonLd([
                 { name: "Home", path: "/" },
                 { name: "Service Areas", path: "/#service-areas" },
@@ -113,6 +124,57 @@ export default async function ServiceAreaPage({
                 {paragraph}
               </p>
             ))}
+          </div>
+        </section>
+
+        {/* Two ways to be seen */}
+        <section className="py-12">
+          <div className="container mx-auto px-4 max-w-6xl">
+            <h2 className="text-3xl font-bold text-foreground text-center mb-10">
+              Two Ways {area.city} Patients Can Be Seen
+            </h2>
+            <div className={`grid gap-6 ${homeVisitsHere ? "md:grid-cols-2" : "max-w-2xl mx-auto"}`}>
+              {homeVisitsHere && (
+                <Card className="border-0 shadow-lg">
+                  <CardContent className="flex h-full flex-col p-6 sm:p-8">
+                    <Home className="h-8 w-8 text-primary mb-3" aria-hidden="true" />
+                    <h3 className="text-xl font-bold text-foreground mb-2">Home Visits in {area.city}</h3>
+                    <p className="flex-1 leading-relaxed text-muted-foreground">
+                      Our mobile service brings physical therapy to your home in {area.city} — we bring the
+                      treatment table and equipment, and your care happens where you live. A good fit after
+                      surgery, with limited mobility, with dizziness that makes travel hard, or when your
+                      schedule is tight.
+                    </p>
+                    <Link
+                      href="/mobile-physical-therapy"
+                      className="mt-4 inline-flex min-h-11 items-center gap-1.5 font-semibold text-primary hover:underline"
+                    >
+                      How home visits work
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </Link>
+                  </CardContent>
+                </Card>
+              )}
+              <Card className="border-0 shadow-lg">
+                <CardContent className="flex h-full flex-col p-6 sm:p-8">
+                  <Building2 className="h-8 w-8 text-primary mb-3" aria-hidden="true" />
+                  <h3 className="text-xl font-bold text-foreground mb-2">Visit Our Round Rock Clinic</h3>
+                  <p className="flex-1 leading-relaxed text-muted-foreground">
+                    Our physical clinic at {addressLine1}, {addressLine2} has the full therapy gym and treatment
+                    rooms — the right setting for equipment-based training and return-to-sport testing.
+                  </p>
+                  <a
+                    href={mapsSearchUrl(settings)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-4 inline-flex min-h-11 items-center gap-1.5 font-semibold text-primary hover:underline"
+                  >
+                    Get directions
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </a>
+                </CardContent>
+              </Card>
+            </div>
           </div>
         </section>
 
@@ -211,7 +273,7 @@ export default async function ServiceAreaPage({
               Questions from {area.city} Patients
             </h2>
             <div className="space-y-4">
-              {area.faqs.map((faq) => (
+              {allFaqs.map((faq) => (
                 <Card key={faq.question} className="border-0 shadow-md">
                   <CardContent className="p-6">
                     <h3 className="font-bold text-foreground mb-2">{faq.question}</h3>
@@ -225,7 +287,11 @@ export default async function ServiceAreaPage({
 
         <BookingCta
           heading={`Ready to Start Your Recovery, ${area.city}?`}
-          subtext={`Book your evaluation at our ${settings.city} clinic, call ${settings.phoneDisplay}, or message us on WhatsApp — we will help you pick the right first step.`}
+          subtext={
+            homeVisitsHere
+              ? `Book a home visit in ${area.city} or an evaluation at our ${settings.city} clinic — call ${settings.phoneDisplay}, message us on WhatsApp, or request a callback and tell us which setting you prefer.`
+              : `Book your evaluation at our ${settings.city} clinic, call ${settings.phoneDisplay}, or message us on WhatsApp — we will help you pick the right first step.`
+          }
           contextLabel={`physical therapy for a patient from ${area.city}`}
           whatsappMessage={`Hi Peak Kinetics, I'm in ${area.city} and I'd like to ask about physical therapy.`}
           showAllServicesLink={false}

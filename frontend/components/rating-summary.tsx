@@ -41,14 +41,14 @@ export function RatingSummary({ variant = "hero" }: RatingSummaryProps) {
   return (
     <a
       href="#reviews"
-      className="inline-flex items-center gap-2 rounded-full bg-white/10 backdrop-blur-sm px-4 py-2 text-sm sm:text-base text-white hover:bg-white/20 transition-colors"
+      className="inline-flex items-center gap-2 rounded-full bg-slate-900/90 border border-white/40 px-4 py-2 text-sm sm:text-base text-white hover:bg-slate-900 transition-colors"
       aria-label={`${label} — read patient reviews`}
     >
       <span className="flex gap-0.5" aria-hidden="true">
         {[1, 2, 3, 4, 5].map((star) => (
           <Star
             key={star}
-            className={`h-4 w-4 ${star <= Math.round(summary.average) ? "fill-yellow-400 text-yellow-400" : "text-white/40"}`}
+            className={`h-4 w-4 ${star <= Math.round(summary.average) ? "fill-yellow-400 text-yellow-400" : "text-slate-300"}`}
           />
         ))}
       </span>

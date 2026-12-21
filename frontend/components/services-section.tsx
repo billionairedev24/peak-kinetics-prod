@@ -96,7 +96,7 @@ export function ServicesSection() {
                   sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
                   className="object-cover transition-transform duration-300 group-hover:scale-110"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
                 <div className="absolute bottom-4 left-4">
                   <service.icon className="h-8 w-8 text-white" />
                 </div>
@@ -111,7 +111,7 @@ export function ServicesSection() {
 
               <CardContent className="pt-0">
                 <Link href={service.href} aria-label={`Learn more about ${service.title}`}>
-                  <Button className="w-full group/btn bg-primary hover:bg-primary/90 text-white">
+                  <Button className="w-full group/btn bg-primary hover:bg-accent text-white">
                     Learn More
                     <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover/btn:translate-x-1" />
                   </Button>

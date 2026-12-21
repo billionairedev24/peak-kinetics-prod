@@ -4,6 +4,8 @@ import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
+import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Loader2, Save, Settings as SettingsIcon } from "lucide-react"
@@ -33,6 +35,9 @@ interface SettingsForm {
     hoursSunday: string
     hoursWeekdayOpens: string
     hoursWeekdayCloses: string
+    mobileEnabled: boolean
+    mobileServiceAreas: string
+    mobileHomeVisitNote: string
 }
 
 function toForm(settings: SiteSettings): SettingsForm {
@@ -58,6 +63,9 @@ function toForm(settings: SiteSettings): SettingsForm {
         hoursSunday: settings.hours.sunday,
         hoursWeekdayOpens: settings.hours.weekdayOpens,
         hoursWeekdayCloses: settings.hours.weekdayCloses,
+        mobileEnabled: settings.mobile?.enabled ?? true,
+        mobileServiceAreas: (settings.mobile?.serviceAreas ?? []).join(", "),
+        mobileHomeVisitNote: settings.mobile?.homeVisitNote ?? "",
     }
 }
 
@@ -112,6 +120,10 @@ export default function AdminSiteSettingsPage() {
                         .split(",")
                         .map((s) => s.trim())
                         .filter(Boolean),
+                    mobileServiceAreas: form.mobileServiceAreas
+                        .split(",")
+                        .map((s) => s.trim())
+                        .filter(Boolean),
                 }),
             })
 
@@ -151,8 +163,8 @@ export default function AdminSiteSettingsPage() {
                         Site Settings
                     </h1>
                     <p className="text-muted-foreground mt-1">
-                        Clinic facts shown across the website — address, phone, WhatsApp, email, and hours.
-                        Changes go live within a few minutes, no deploy needed.
+                        Clinic facts shown across the website — address, phone, WhatsApp, email, hours, and
+                        the mobile home-visit service. Changes go live within a few minutes, no deploy needed.
                     </p>
                 </div>
                 <Button onClick={handleSave} disabled={isSaving}>
@@ -292,6 +304,52 @@ export default function AdminSiteSettingsPage() {
                             <Label htmlFor="hoursWeekdayCloses">Closes (24h)</Label>
                             <Input id="hoursWeekdayCloses" value={form.hoursWeekdayCloses} onChange={update("hoursWeekdayCloses")} placeholder="18:00" />
                         </div>
+                    </div>
+                </CardContent>
+            </Card>
+
+
+            <Card>
+                <CardHeader>
+                    <CardTitle>Mobile Physical Therapy (Home Visits)</CardTitle>
+                    <CardDescription>
+                        The mobile arm of the clinic. When enabled, the website shows home-visit pages,
+                        sections, and booking options for the towns listed here. Turn it off to hide all
+                        home-visit content.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent className="grid gap-4">
+                    <div className="flex items-center gap-3">
+                        <Checkbox
+                            id="mobileEnabled"
+                            checked={form.mobileEnabled}
+                            onCheckedChange={(checked) =>
+                                setForm((prev) => ({ ...prev, mobileEnabled: checked === true }))
+                            }
+                        />
+                        <Label htmlFor="mobileEnabled">Home visits are offered</Label>
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="mobileServiceAreas">Home-visit towns (comma-separated)</Label>
+                        <Input
+                            id="mobileServiceAreas"
+                            value={form.mobileServiceAreas}
+                            onChange={update("mobileServiceAreas")}
+                            placeholder="Round Rock, Georgetown, Pflugerville, Cedar Park, Austin"
+                        />
+                        <p className="text-sm text-muted-foreground">
+                            Confirm this matches your real coverage — it is shown on the home-visit page,
+                            service-area pages, and search listings.
+                        </p>
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="mobileHomeVisitNote">Home-visit note (shown to patients)</Label>
+                        <Textarea
+                            id="mobileHomeVisitNote"
+                            value={form.mobileHomeVisitNote}
+                            onChange={(e) => setForm((prev) => ({ ...prev, mobileHomeVisitNote: e.target.value }))}
+                            placeholder="Home visits bring the same evaluation-led care to your door…"
+                        />
                     </div>
                 </CardContent>
             </Card>

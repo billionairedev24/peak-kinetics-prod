@@ -47,6 +47,17 @@ export interface SiteSettings {
         weekdayOpens: string
         weekdayCloses: string
     }
+    /**
+     * Mobile (home-visit) arm of the clinic. When `enabled` is false the
+     * site hides every home-visit section, link, and form option.
+     */
+    mobile: {
+        enabled: boolean
+        /** Towns where home visits are offered, e.g. ["Round Rock", ...]. */
+        serviceAreas: string[]
+        /** Short patient-facing note shown with home-visit content. */
+        homeVisitNote: string
+    }
 }
 
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
@@ -73,6 +84,14 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
         weekdayOpens: "09:00",
         weekdayCloses: "18:00",
     },
+    mobile: {
+        enabled: true,
+        // Current home-visit towns (mirrors the service-area pages).
+        // Sam confirms exact coverage in Admin → Site Settings.
+        serviceAreas: ["Round Rock", "Georgetown", "Pflugerville", "Cedar Park", "Austin"],
+        homeVisitNote:
+            "Home visits bring the same evaluation-led care to your door — we bring the treatment table and equipment, you provide a clear, well-lit space.",
+    },
 }
 
 /** Merge a (possibly partial) settings payload over the defaults. */
@@ -85,7 +104,38 @@ export function mergeSiteSettings(partial: Partial<SiteSettings> | null | undefi
         googleReviewUrl: partial.googleReviewUrl ?? DEFAULT_SITE_SETTINGS.googleReviewUrl,
         googleBusinessUrl: partial.googleBusinessUrl ?? DEFAULT_SITE_SETTINGS.googleBusinessUrl,
         hours: { ...DEFAULT_SITE_SETTINGS.hours, ...(partial.hours ?? {}) },
+        mobile: {
+            ...DEFAULT_SITE_SETTINGS.mobile,
+            ...(partial.mobile ?? {}),
+            // An older backend may omit these; never let null/empty reach the UI.
+            enabled: partial.mobile?.enabled ?? DEFAULT_SITE_SETTINGS.mobile.enabled,
+            serviceAreas:
+                partial.mobile?.serviceAreas && partial.mobile.serviceAreas.length > 0
+                    ? partial.mobile.serviceAreas
+                    : DEFAULT_SITE_SETTINGS.mobile.serviceAreas,
+            homeVisitNote: partial.mobile?.homeVisitNote ?? DEFAULT_SITE_SETTINGS.mobile.homeVisitNote,
+        },
     }
+}
+
+/** How a patient wants to be seen. Sent with callback/contact messages. */
+export type VisitType = "in-clinic" | "home-visit"
+
+export const VISIT_TYPE_LABELS: Record<VisitType, string> = {
+    "in-clinic": "In-clinic visit",
+    "home-visit": "Home visit",
+}
+
+/** Backend enum value for a visit type (messages.visit_type). */
+export function visitTypeApiValue(visitType: VisitType): string {
+    return visitType === "home-visit" ? "HOME_VISIT" : "IN_CLINIC"
+}
+
+/** "Round Rock, Georgetown, Pflugerville, Cedar Park, and Austin" */
+export function mobileAreasText(settings: SiteSettings): string {
+    const areas = settings.mobile.serviceAreas
+    if (areas.length <= 1) return areas[0] ?? settings.city
+    return `${areas.slice(0, -1).join(", ")}, and ${areas[areas.length - 1]}`
 }
 
 export function telHref(settings: SiteSettings): string {
@@ -168,42 +218,63 @@ export const SERVICES = [
         title: "Orthopedic Therapy",
         description:
             "Targeted rehabilitation for joint, ligament, and post-surgical recovery — from rotator cuff to ACL to hip replacement.",
+        visitAvailability: "both",
+        visitAvailabilityNote:
+            "Available at our Round Rock clinic and, for many post-surgical and mobility-limited patients, at home. Ask us which setting fits your stage of recovery.",
     },
     {
         slug: "vestibular-therapy",
         title: "Vestibular Therapy",
         description:
             "Specialized rehabilitation for dizziness, vertigo (including BPPV), and balance disorders — gaze-stabilization, habituation, and balance training.",
+        visitAvailability: "home-friendly",
+        visitAvailabilityNote:
+            "Available at our Round Rock clinic and at home — home visits can be especially helpful when dizziness makes traveling difficult.",
     },
     {
         slug: "pain-management",
         title: "Pain Management",
         description:
             "Evidence-based care for chronic pain conditions, headaches, neck and lumbar pain, and tendinopathy.",
+        visitAvailability: "both",
+        visitAvailabilityNote:
+            "Available at our Round Rock clinic and at home. Ask us which setting fits your condition and schedule.",
     },
     {
         slug: "sports-rehabilitation",
         title: "Sports Rehabilitation",
         description:
             "Return-to-sport programs, ACL reconstruction recovery, throwing rehab, and performance optimization for athletes.",
+        visitAvailability: "clinic-leaning",
+        visitAvailabilityNote:
+            "Most return-to-sport testing and training happens at our Round Rock clinic, where the full equipment is. Early-stage rehab can often start at home — ask us what fits your stage.",
     },
     {
         slug: "geriatric-care",
         title: "Geriatric Physical Therapy",
         description:
             "Mobility, balance, and fall-prevention programs designed for older adults — including post-fracture and post-surgical recovery.",
+        visitAvailability: "home-friendly",
+        visitAvailabilityNote:
+            "Available at home and at our Round Rock clinic. Home visits let us work on mobility and fall prevention in the environment where you actually live.",
     },
     {
         slug: "wellness-program",
         title: "Wellness Program",
         description:
             "Preventive care, biomechanics screening, and movement education for active adults who want to stay injury-free.",
+        visitAvailability: "both",
+        visitAvailabilityNote:
+            "Available at our Round Rock clinic and at home. Ask us which setting fits your goals.",
     },
     {
         slug: "movement-screening",
         title: "Movement Screening",
         description:
             "Comprehensive functional movement assessment to identify dysfunction before it becomes injury.",
+        visitAvailability: "clinic-leaning",
+        visitAvailabilityNote:
+            "Screening is usually done at our Round Rock clinic, where we have the space and equipment for a full assessment. Ask us if a home screening is possible for you.",
     },
 ] as const
 

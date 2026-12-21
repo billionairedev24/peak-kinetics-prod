@@ -5,12 +5,13 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
-import { MapPin, Phone, Mail, Clock, MessageSquare, AlertCircle, Map } from "lucide-react"
+import { MapPin, Phone, Mail, Clock, MessageSquare, AlertCircle, Map, Home } from "lucide-react"
 import { SuccessToast } from "@/components/ui/success-toast"
 import { API_ENDPOINTS } from "@/lib/api-config"
 import { Turnstile } from "@/components/turnstile"
 import { useSiteSettings } from "./site-settings-provider"
-import { addressLines, mapsEmbedUrl, mapsSearchUrl, telHref } from "@/lib/site"
+import { addressLines, mapsEmbedUrl, mapsSearchUrl, telHref, visitTypeApiValue, type VisitType } from "@/lib/site"
+import { VisitTypeSelector } from "@/components/visit-type-selector"
 
 interface FormData {
   firstName: string
@@ -32,6 +33,7 @@ interface FormErrors {
 
 export function ContactSection() {
   const settings = useSiteSettings()
+  const [visitType, setVisitType] = useState<VisitType>("in-clinic")
   const [formData, setFormData] = useState<FormData>({
     firstName: "",
     lastName: "",
@@ -104,6 +106,7 @@ export function ContactSection() {
         phone: formData.phone.trim() || null,
         address: formData.address.trim() || null,
         message: formData.message.trim(),
+        visitType: visitTypeApiValue(visitType),
       }
 
       const response = await fetch(API_ENDPOINTS.messages.create, {
@@ -165,6 +168,19 @@ export function ContactSection() {
       action: "Send Email",
       handler: handleSendEmail,
     },
+    ...(settings.mobile.enabled
+      ? [
+          {
+            icon: Home,
+            title: "Home Visits",
+            details: [`Mobile PT in ${settings.mobile.serviceAreas.join(", ")}`, "We bring the table & equipment"],
+            action: "How Home Visits Work",
+            handler: () => {
+              window.location.href = "/mobile-physical-therapy"
+            },
+          },
+        ]
+      : []),
   ]
 
   const hours = [
@@ -192,7 +208,7 @@ export function ContactSection() {
 
             <div className="space-y-12">
               {/* Quick Contact Cards */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className={`grid grid-cols-1 gap-6 md:grid-cols-2 ${settings.mobile.enabled ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
                 {contactInfo.map((info) => (
                     <Card
                         key={info.title}
@@ -212,7 +228,7 @@ export function ContactSection() {
                             ))}
                             <Button
                                 variant="link"
-                                className="p-0 h-auto text-primary hover:text-primary/80 text-sm mt-3 font-semibold"
+                                className="p-0 h-auto text-primary hover:text-accent text-sm mt-3 font-semibold"
                                 onClick={info.handler}
                             >
                               {info.action} →
@@ -235,6 +251,17 @@ export function ContactSection() {
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-6">
+                    {settings.mobile.enabled && (
+                      <div>
+                        <span className="text-sm font-medium text-foreground mb-2 block">How would you like to be seen?</span>
+                        <VisitTypeSelector value={visitType} onChange={setVisitType} idPrefix="contact-visit" />
+                        {visitType === "home-visit" && (
+                          <p className="mt-2 text-sm text-muted-foreground">
+                            For a home visit, please include your home address below so we can confirm coverage.
+                          </p>
+                        )}
+                      </div>
+                    )}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
                         <label htmlFor="contact-firstName" className="text-sm font-medium text-foreground mb-2 block">First Name</label>
@@ -328,7 +355,7 @@ export function ContactSection() {
 
                     <Button
                         size="lg"
-                        className="modern-button bg-primary hover:bg-primary/90 shadow-lg w-full"
+                        className="modern-button bg-primary hover:bg-accent shadow-lg w-full"
                         onClick={handleSendMessage}
                         disabled={isSubmitting}
                     >

@@ -28,7 +28,7 @@ export const SERVICE_AREAS: ServiceArea[] = [
     city: "Round Rock",
     headline: "Physical Therapy in Round Rock, TX",
     intro: [
-      "Peak Kinetics Physical Therapy is located right here in Round Rock, at 2261 Gattis Rd, Suite 125. If you live or work in Round Rock and pain, dizziness, or a recent injury is limiting what you can do, our clinic is your neighborhood option for a thorough evaluation and a plan built around your goals.",
+      "Peak Kinetics Physical Therapy is located right here in Round Rock, at 2261 Gattis Rd, Suite 125 — and our mobile service also brings physical therapy to homes across Round Rock. If pain, dizziness, or a recent injury is limiting what you can do, choose the clinic or your own living room; either way you get a thorough evaluation and a plan built around your goals.",
       "Care is led by Dr. Kayode Ojetola, PT, DPT, with specialty focus in orthopedics, vestibular rehabilitation, and sports rehabilitation. Your first visit starts with an evaluation — not a one-size-fits-all protocol — so treatment matches your condition, your history, and the activities you want to get back to.",
     ],
     highlights: [
@@ -57,9 +57,9 @@ export const SERVICE_AREAS: ServiceArea[] = [
   {
     slug: "georgetown",
     city: "Georgetown",
-    headline: "Physical Therapy for Georgetown Patients",
+    headline: "Physical Therapy in Georgetown, TX",
     intro: [
-      "We warmly welcome patients from Georgetown to our Round Rock clinic at 2261 Gattis Rd, Suite 125. Whether you are recovering from surgery, managing ongoing pain, or dealing with dizziness and balance problems, you will find specialty physical therapy with a personal, evaluation-first approach.",
+      "Georgetown patients can be seen two ways: at our Round Rock clinic, 2261 Gattis Rd, Suite 125, or at home through our mobile physical therapy service. Whether you are recovering from surgery, managing ongoing pain, or dealing with dizziness and balance problems, you will find specialty physical therapy with a personal, evaluation-first approach.",
       "Georgetown patients often come to us for vestibular rehabilitation — care for vertigo, BPPV, and balance disorders — alongside orthopedic and geriatric physical therapy focused on mobility, strength, and fall prevention. Every plan starts with a thorough evaluation led by Dr. Kayode Ojetola, PT, DPT.",
     ],
     highlights: [
@@ -71,7 +71,7 @@ export const SERVICE_AREAS: ServiceArea[] = [
       {
         question: "Do you accept patients from Georgetown?",
         answer:
-          "Yes — Georgetown patients are welcome at our Round Rock clinic, 2261 Gattis Rd, Suite 125, Round Rock, TX 78664. Call 737-368-2653 or book online to schedule your evaluation.",
+          "Yes — Georgetown patients can visit our Round Rock clinic at 2261 Gattis Rd, Suite 125, Round Rock, TX 78664, or book a home visit through our mobile service. Call 737-368-2653 or book online to schedule your evaluation.",
       },
       {
         question: "Can you help with vertigo or dizziness?",
@@ -88,9 +88,9 @@ export const SERVICE_AREAS: ServiceArea[] = [
   {
     slug: "pflugerville",
     city: "Pflugerville",
-    headline: "Physical Therapy for Pflugerville Patients",
+    headline: "Physical Therapy in Pflugerville, TX",
     intro: [
-      "Pflugerville patients are invited to Peak Kinetics Physical Therapy in Round Rock, at 2261 Gattis Rd, Suite 125. From sports injuries and post-surgical rehab to chronic pain and movement screening, our team builds your recovery plan around the activities you want to return to.",
+      "Pflugerville patients can visit Peak Kinetics Physical Therapy at our Round Rock clinic, 2261 Gattis Rd, Suite 125, or be seen at home through our mobile physical therapy service. From sports injuries and post-surgical rehab to chronic pain and movement screening, our team builds your recovery plan around the activities you want to return to.",
       "Athletes and active adults from Pflugerville can also use our movement screening and wellness services to identify movement dysfunction before it becomes an injury, while patients with neck, back, or joint pain get evidence-based care led by Dr. Kayode Ojetola, PT, DPT.",
     ],
     highlights: [
@@ -102,7 +102,7 @@ export const SERVICE_AREAS: ServiceArea[] = [
       {
         question: "I am in Pflugerville — how do I start care at Peak Kinetics?",
         answer:
-          "Book online, call 737-368-2653, send us a WhatsApp message, or request a callback from this page. Your first visit is a comprehensive evaluation at our Round Rock clinic.",
+          "Book online, call 737-368-2653, send us a WhatsApp message, or request a callback from this page, and tell us whether you prefer a home visit in Pflugerville or an appointment at our Round Rock clinic. Your first visit is a comprehensive evaluation either way.",
       },
       {
         question: "How should I prepare for my first visit?",
@@ -119,9 +119,9 @@ export const SERVICE_AREAS: ServiceArea[] = [
   {
     slug: "cedar-park",
     city: "Cedar Park",
-    headline: "Physical Therapy for Cedar Park Patients",
+    headline: "Physical Therapy in Cedar Park, TX",
     intro: [
-      "Cedar Park patients are invited to Peak Kinetics Physical Therapy in Round Rock, at 2261 Gattis Rd, Suite 125. If back or knee pain, a sports injury, or dizziness is keeping you from the activities you enjoy, our evaluation-first approach will identify what is driving your symptoms and build a plan around your goals.",
+      "Cedar Park patients can visit Peak Kinetics Physical Therapy at our Round Rock clinic, 2261 Gattis Rd, Suite 125, or be seen at home through our mobile physical therapy service. If back or knee pain, a sports injury, or dizziness is keeping you from the activities you enjoy, our evaluation-first approach will identify what is driving your symptoms and build a plan around your goals.",
       "Care is led by Dr. Kayode Ojetola, PT, DPT, with specialty focus in orthopedics, vestibular rehabilitation, and sports rehabilitation. From post-surgical recovery to balance and vertigo treatment, your program is progressed around your findings — not a generic protocol.",
     ],
     highlights: [
@@ -133,7 +133,7 @@ export const SERVICE_AREAS: ServiceArea[] = [
       {
         question: "I am in Cedar Park — where is the clinic and how do I book?",
         answer:
-          "Our clinic is at 2261 Gattis Rd, Suite 125, Round Rock, TX 78664. Book online from this page, call 737-368-2653, message us on WhatsApp, or request a callback and we will phone you at a time that suits you.",
+          "Our clinic is at 2261 Gattis Rd, Suite 125, Round Rock, TX 78664, and we also offer home visits in Cedar Park. Book online from this page, call 737-368-2653, message us on WhatsApp, or request a callback and tell us which setting you prefer.",
       },
       {
         question: "What are your hours?",
@@ -150,9 +150,9 @@ export const SERVICE_AREAS: ServiceArea[] = [
   {
     slug: "austin",
     city: "Austin",
-    headline: "Physical Therapy for Austin Patients",
+    headline: "Physical Therapy in Austin, TX",
     intro: [
-      "Austin patients are welcome at Peak Kinetics Physical Therapy, our Round Rock clinic at 2261 Gattis Rd, Suite 125. If you are looking for specialty care in orthopedics, vestibular rehabilitation, or sports rehabilitation, we would be glad to evaluate your condition and map out a plan with you.",
+      "Austin patients can visit Peak Kinetics Physical Therapy at our Round Rock clinic, 2261 Gattis Rd, Suite 125, or be seen at home through our mobile physical therapy service. If you are looking for specialty care in orthopedics, vestibular rehabilitation, or sports rehabilitation, we would be glad to evaluate your condition and map out a plan with you.",
       "Our approach is personal: a thorough first evaluation with Dr. Kayode Ojetola, PT, DPT, clear explanations of what we find, and treatment progressed around your goals — whether that is returning to sport, steadying your balance, or getting through the workday without pain.",
     ],
     highlights: [
@@ -164,7 +164,7 @@ export const SERVICE_AREAS: ServiceArea[] = [
       {
         question: "Where would Austin patients be seen?",
         answer:
-          "All care is provided at our clinic at 2261 Gattis Rd, Suite 125, Round Rock, TX 78664, open Monday through Friday, 9:00 AM to 6:00 PM, with Saturday visits by appointment.",
+          "Austin patients can be seen at our clinic at 2261 Gattis Rd, Suite 125, Round Rock, TX 78664 (Monday through Friday, 9:00 AM to 6:00 PM, Saturday by appointment), or at home through our mobile physical therapy service. Call 737-368-2653 and we will confirm what fits your situation.",
       },
       {
         question: "Which insurance plans do you accept?",

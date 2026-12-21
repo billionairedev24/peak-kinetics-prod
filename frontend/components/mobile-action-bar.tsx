@@ -17,7 +17,7 @@ export function MobileActionBar() {
   return (
     <>
       <div className="h-20 md:hidden" aria-hidden="true" />
-      <div className="fixed inset-x-0 bottom-0 z-40 md:hidden bg-background/95 backdrop-blur border-t shadow-[0_-4px_16px_rgba(0,0,0,0.08)]">
+      <div className="fixed inset-x-0 bottom-0 z-40 md:hidden bg-background border-t shadow-[0_-4px_16px_rgba(0,0,0,0.08)]">
         <div className="grid grid-cols-2 gap-3 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <a
             href={telHref(settings)}

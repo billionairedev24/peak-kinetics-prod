@@ -7,8 +7,9 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Calendar, MessageCircle, Phone, PhoneCall } from "lucide-react"
 import { useScheduling } from "./scheduling-context"
 import { useSiteSettings } from "./site-settings-provider"
-import { telHref, whatsappUrl } from "@/lib/site"
+import { telHref, whatsappUrl, VISIT_TYPE_LABELS, type VisitType } from "@/lib/site"
 import { CallbackForm } from "./callback-form"
+import { VisitTypeSelector } from "./visit-type-selector"
 
 /**
  * The consistent booking block used on every service and service-area
@@ -26,6 +27,8 @@ interface BookingCtaProps {
   whatsappMessage?: string
   /** Show the "View All Services" link (service pages). */
   showAllServicesLink?: boolean
+  /** Preselected visit type (home-visit pages pass "home-visit"). */
+  defaultVisitType?: VisitType
 }
 
 export function BookingCta({
@@ -34,16 +37,22 @@ export function BookingCta({
   contextLabel,
   whatsappMessage,
   showAllServicesLink = true,
+  defaultVisitType = "in-clinic",
 }: BookingCtaProps) {
   const settings = useSiteSettings()
   const { open: openScheduling } = useScheduling()
   const [callbackOpen, setCallbackOpen] = useState(false)
+  const mobileEnabled = settings.mobile.enabled
+  const [visitType, setVisitType] = useState<VisitType>(mobileEnabled ? defaultVisitType : "in-clinic")
 
-  const message =
+  const baseMessage =
     whatsappMessage ??
     (contextLabel
       ? `Hi Peak Kinetics, I'd like to ask about ${contextLabel}.`
       : "Hi Peak Kinetics, I'd like to ask about physical therapy.")
+  const message = mobileEnabled
+    ? `${baseMessage} I'd prefer a ${visitType === "home-visit" ? "home visit" : "in-clinic visit"}.`
+    : baseMessage
 
   return (
     <section className="py-20 bg-muted/30">
@@ -52,6 +61,15 @@ export function BookingCta({
           <CardContent className="p-8 sm:p-12 text-center">
             <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-6">{heading}</h2>
             <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">{subtext}</p>
+
+            {mobileEnabled && (
+              <div className="mx-auto mb-8 max-w-md text-left">
+                <p className="mb-2 text-center font-semibold text-foreground">
+                  {VISIT_TYPE_LABELS[visitType]} selected — switch anytime:
+                </p>
+                <VisitTypeSelector value={visitType} onChange={setVisitType} idPrefix="booking-visit" />
+              </div>
+            )}
 
             <div className="flex flex-wrap gap-4 justify-center">
               <Button size="lg" className="group" onClick={openScheduling}>
@@ -98,7 +116,7 @@ export function BookingCta({
               ) : (
                 <div className="max-w-xl mx-auto">
                   <h3 className="text-lg font-semibold text-foreground mb-4">Request a Callback</h3>
-                  <CallbackForm contextLabel={contextLabel} />
+                  <CallbackForm contextLabel={contextLabel} defaultVisitType={visitType} />
                 </div>
               )}
             </div>

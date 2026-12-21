@@ -204,7 +204,7 @@ export function InsuranceSection() {
               <p className="text-muted-foreground mb-4">Questions about cash pay pricing?</p>
               <a
                 href={telHref(settings)}
-                className="inline-block bg-primary hover:bg-primary/90 text-white font-semibold py-3 px-8 rounded-lg transition-colors duration-300"
+                className="inline-block bg-primary hover:bg-accent text-white font-semibold py-3 px-8 rounded-lg transition-colors duration-300"
               >
                 Call us at ({settings.phoneDisplay.slice(0, 3)}) {settings.phoneDisplay.slice(4)}
               </a>

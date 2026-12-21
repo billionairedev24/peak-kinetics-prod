@@ -186,14 +186,14 @@ export function AdminLayout({ children }: AdminLayoutProps) {
                 <p className="text-sm font-medium text-gray-900 truncate">
                   {user?.name || "Admin"}
                 </p>
-                <p className="text-xs text-gray-500 truncate">
+                <p className="text-xs text-slate-600 truncate">
                   {user?.role || "Administrator"}
                 </p>
               </div>
             </div>
 
             {user?.lastLogin && (
-              <p className="text-xs text-gray-500 px-4 mb-3">
+              <p className="text-xs text-slate-600 px-4 mb-3">
                 Last login: {formatLastLogin(user.lastLogin)}
               </p>
             )}

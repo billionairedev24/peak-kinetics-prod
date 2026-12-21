@@ -56,8 +56,8 @@ export function PasswordStrength({ password }: PasswordStrengthProps) {
 function StrengthItem({ met, text }: { met: boolean; text: string }) {
   return (
     <div className="flex items-center gap-2 text-xs">
-      {met ? <Check className="h-3 w-3 text-green-600" /> : <X className="h-3 w-3 text-gray-400" />}
-      <span className={met ? "text-green-700" : "text-gray-500"}>{text}</span>
+      {met ? <Check className="h-3 w-3 text-green-600" /> : <X className="h-3 w-3 text-slate-500" />}
+      <span className={met ? "text-green-700" : "text-slate-600"}>{text}</span>
     </div>
   )
 }

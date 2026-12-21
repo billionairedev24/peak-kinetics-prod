@@ -322,7 +322,7 @@ export function BodyMap() {
     }
 
     return (
-        <div className="relative rounded-3xl border border-border/60 bg-card/40 p-6 md:p-10 mb-20 shadow-lg">
+        <div className="relative rounded-3xl border border-border bg-card p-6 md:p-10 mb-20 shadow-lg">
             <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,420px)_1fr] gap-10 lg:gap-16 items-start">
                 {/* SVG column */}
                 <div className="space-y-4">
@@ -534,7 +534,7 @@ function RegionCard({ region }: { region: Region }) {
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.2 }}
         >
-            <Card className="border border-border/60 bg-card shadow-md">
+            <Card className="border border-border bg-card shadow-md">
                 <CardContent className="p-6 md:p-8 space-y-6">
                     <div className="flex items-start gap-4">
                         <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
@@ -599,9 +599,9 @@ function EmptyState() {
     return (
         <div className="h-full min-h-[260px] flex flex-col items-center justify-center p-10 border-2 border-dashed border-border rounded-2xl bg-muted/20 text-center">
             <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center mb-4">
-                <Activity className="w-7 h-7 text-primary/50" />
+                <Activity className="w-7 h-7 text-primary" />
             </div>
-            <h4 className="font-semibold text-foreground/80 mb-1">Hover a dot</h4>
+            <h4 className="font-semibold text-foreground mb-1">Hover a dot</h4>
             <p className="text-sm text-muted-foreground max-w-[260px]">
                 Tap or hover any blue dot on the body to see the matching program.
             </p>

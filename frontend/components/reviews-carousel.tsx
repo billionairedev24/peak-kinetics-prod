@@ -198,7 +198,7 @@ export function ReviewsCarousel({ initialReviews }: { initialReviews: Review[] }
                     </div>
 
                     {isPaused && (
-                        <div className="absolute top-4 right-4 bg-primary/90 text-white px-3 py-1 rounded-full text-sm font-medium">
+                        <div className="absolute top-4 right-4 bg-accent text-white px-3 py-1 rounded-full text-sm font-medium">
                             Paused
                         </div>
                     )}

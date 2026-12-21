@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     template: "%s | Peak Kinetics Physical Therapy",
   },
   description:
-    "Physical therapy in Round Rock, TX — orthopedics, vestibular, and sports rehab led by Dr. Kayode Ojetola, PT, DPT. Book online or call 737-368-2653.",
+    "Physical therapy in Round Rock, TX — in-clinic and home visits for orthopedics, vestibular, and sports rehab, led by Dr. Kayode Ojetola, PT, DPT. Call 737-368-2653.",
   authors: [{ name: "Peak Kinetics Physical Therapy", url: "https://peakkineticspt.com" }],
   creator: "Peak Kinetics Physical Therapy",
   publisher: "Peak Kinetics Physical Therapy",
@@ -67,7 +67,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Physical Therapy in Round Rock, TX | Peak Kinetics",
     description:
-      "Orthopedic, vestibular, and sports rehabilitation at 2261 Gattis Rd, Suite 125, Round Rock, TX. Personalized care led by Dr. Kayode Ojetola, PT, DPT.",
+      "Orthopedic, vestibular, and sports rehabilitation at 2261 Gattis Rd, Suite 125, Round Rock, TX — plus mobile home visits. Care led by Dr. Kayode Ojetola, PT, DPT.",
     url: "https://peakkineticspt.com",
     type: "website",
     locale: "en_US",
@@ -121,7 +121,7 @@ export default async function RootLayout({
             name: settings.name,
             alternateName: settings.shortName,
             slogan: settings.tagline,
-            description: `Physical therapy clinic in ${settings.city}, ${settings.region} specializing in ${settings.specialties.join(", ").toLowerCase()} rehabilitation, led by ${settings.practitionerName}.`,
+            description: `Physical therapy clinic in ${settings.city}, ${settings.region} specializing in ${settings.specialties.join(", ").toLowerCase()} rehabilitation, led by ${settings.practitionerName}.${settings.mobile.enabled ? ` Care is available at the clinic and through mobile home visits in ${settings.mobile.serviceAreas.join(", ")}.` : ""}`,
             url: "https://peakkineticspt.com",
             image: "https://peakkineticspt.com/og-image-1200x630.jpg",
             logo: "https://peakkineticspt.com/logo-pk-pt.jpg",
@@ -143,19 +143,36 @@ export default async function RootLayout({
             hasMap: mapsSearchUrl(settings),
             openingHours: openingHoursString(settings),
             openingHoursSpecification: openingHoursSpecification(settings),
-            areaServed: SERVICE_AREAS.map((area) => ({ "@type": "City", name: area.city })),
+            areaServed: (settings.mobile.enabled
+              ? settings.mobile.serviceAreas
+              : SERVICE_AREAS.map((area) => area.city)
+            ).map((city) => ({ "@type": "City", name: city })),
             knowsAbout: SERVICES.map((service) => service.title),
             hasOfferCatalog: {
               "@type": "OfferCatalog",
               name: "Physical Therapy Services",
-              itemListElement: SERVICES.map((service) => ({
-                "@type": "Offer",
-                itemOffered: {
-                  "@type": "MedicalTherapy",
-                  name: service.title,
-                  url: `https://peakkineticspt.com/services/${service.slug}`,
-                },
-              })),
+              itemListElement: [
+                ...SERVICES.map((service) => ({
+                  "@type": "Offer",
+                  itemOffered: {
+                    "@type": "MedicalTherapy",
+                    name: service.title,
+                    url: `https://peakkineticspt.com/services/${service.slug}`,
+                  },
+                })),
+                ...(settings.mobile.enabled
+                  ? [
+                      {
+                        "@type": "Offer",
+                        itemOffered: {
+                          "@type": "MedicalTherapy",
+                          name: "Mobile Physical Therapy (Home Visits)",
+                          url: "https://peakkineticspt.com/mobile-physical-therapy",
+                        },
+                      },
+                    ]
+                  : []),
+              ],
             },
             priceRange: "$$",
             // Only list profiles Sam has confirmed. The Google Business

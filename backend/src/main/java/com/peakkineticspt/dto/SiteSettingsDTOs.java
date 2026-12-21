@@ -27,6 +27,18 @@ public class SiteSettingsDTOs {
         private String weekdayCloses;
     }
 
+    /** Mobile (home-visit) arm settings, nested like Hours. */
+    @Getter
+    @Setter
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Builder
+    public static class Mobile {
+        private Boolean enabled;
+        private List<String> serviceAreas;
+        private String homeVisitNote;
+    }
+
     /** Public shape consumed by the frontend SiteSettings type. */
     @Getter
     @Setter
@@ -51,6 +63,7 @@ public class SiteSettingsDTOs {
         private String googleReviewUrl;
         private String googleBusinessUrl;
         private Hours hours;
+        private Mobile mobile;
     }
 
     @Getter
@@ -137,5 +150,14 @@ public class SiteSettingsDTOs {
 
         @Pattern(regexp = "^([01][0-9]|2[0-3]):[0-5][0-9]$", message = "Closing time must be HH:mm (24h)")
         private String hoursWeekdayCloses;
+
+        /** Mobile (home-visit) arm toggle; null from older clients means "keep current". */
+        private Boolean mobileEnabled;
+
+        /** Home-visit towns; joined comma-separated for storage. */
+        private List<String> mobileServiceAreas;
+
+        @Size(max = 500)
+        private String mobileHomeVisitNote;
     }
 }

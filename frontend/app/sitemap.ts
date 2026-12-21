@@ -5,8 +5,8 @@ import { CONDITIONS } from "@/lib/conditions"
 
 const STATIC_ROUTES: { path: string; priority: number; changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"] }[] = [
     { path: "/", priority: 1.0, changeFrequency: "weekly" },
+    { path: "/mobile-physical-therapy", priority: 0.9, changeFrequency: "monthly" },
     { path: "/blog", priority: 0.7, changeFrequency: "weekly" },
-    { path: "/journey", priority: 0.7, changeFrequency: "monthly" },
     { path: "/review", priority: 0.5, changeFrequency: "yearly" },
     { path: "/prep-guide", priority: 0.6, changeFrequency: "monthly" },
     { path: "/privacy-policy", priority: 0.3, changeFrequency: "yearly" },

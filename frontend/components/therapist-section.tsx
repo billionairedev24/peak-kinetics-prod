@@ -37,11 +37,11 @@ export function TherapistSection() {
           <CardContent className="p-0">
             <div className="grid sm:grid-cols-3">
               <div
-                className="flex items-center justify-center bg-gradient-to-br from-primary to-primary/70 min-h-[220px] sm:min-h-full"
+                className="flex items-center justify-center bg-gradient-to-br from-primary to-accent min-h-[220px] sm:min-h-full"
                 role="img"
                 aria-label={`Portrait placeholder for ${settings.practitionerName}`}
               >
-                <span className="text-6xl sm:text-7xl font-bold text-white/95 font-serif tracking-wide">
+                <span className="text-6xl sm:text-7xl font-bold text-white font-serif tracking-wide">
                   {initials}
                 </span>
               </div>

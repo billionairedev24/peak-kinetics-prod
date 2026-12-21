@@ -28,7 +28,7 @@ export const SERVICE_SEO: Record<ServiceSlug, ServiceSeo> = {
   "orthopedic-therapy": {
     title: "Orthopedic Therapy in Round Rock, TX | Peak Kinetics",
     description:
-      "Orthopedic physical therapy in Round Rock, TX for joint pain, injuries, and post-surgical recovery. Book an evaluation at Peak Kinetics — call 737-368-2653.",
+      "Orthopedic physical therapy in Round Rock, TX — in-clinic and home visits for joint pain and post-surgical recovery. Call Peak Kinetics: 737-368-2653.",
     h1: "Orthopedic Therapy in Round Rock, TX",
     conditionLinks: [
       { slug: "back-pain", label: "Back pain" },
@@ -38,7 +38,7 @@ export const SERVICE_SEO: Record<ServiceSlug, ServiceSeo> = {
   "vestibular-therapy": {
     title: "Vestibular Therapy in Round Rock, TX | Peak Kinetics",
     description:
-      "Vestibular therapy in Round Rock, TX for dizziness, vertigo, and BPPV. Balance and gaze-stabilization rehab at Peak Kinetics — call 737-368-2653 to book.",
+      "Vestibular therapy in Round Rock, TX for dizziness, vertigo, and BPPV — in-clinic and home visits. Call Peak Kinetics at 737-368-2653 to book.",
     h1: "Vestibular Therapy for Dizziness & Vertigo in Round Rock, TX",
     conditionLinks: [{ slug: "dizziness-and-vertigo", label: "Dizziness & vertigo" }],
   },
@@ -62,7 +62,7 @@ export const SERVICE_SEO: Record<ServiceSlug, ServiceSeo> = {
   "geriatric-care": {
     title: "Geriatric Physical Therapy, Round Rock | Peak Kinetics",
     description:
-      "Geriatric physical therapy in Round Rock, TX — balance, fall prevention, and post-fracture recovery for older adults. Call Peak Kinetics at 737-368-2653.",
+      "Geriatric physical therapy in Round Rock, TX — balance and fall prevention at home or in clinic. Call Peak Kinetics at 737-368-2653 to book.",
     h1: "Geriatric Physical Therapy in Round Rock, TX",
     conditionLinks: [{ slug: "dizziness-and-vertigo", label: "Dizziness & balance problems" }],
   },
@@ -142,7 +142,10 @@ export function serviceJsonLd(slug: ServiceSlug) {
     description: seo.description,
     url: `${SITE_URL}/services/${slug}`,
     provider: { "@id": `${SITE_URL}/#clinic` },
-    areaServed: { "@type": "City", name: "Round Rock" },
+    areaServed: ["Round Rock", "Georgetown", "Pflugerville", "Cedar Park", "Austin"].map((name) => ({
+      "@type": "City",
+      name,
+    })),
   }
 }
 
@@ -241,13 +244,13 @@ export const SERVICE_AREA_TITLES: Record<string, string> = {
 /** Per-city meta descriptions (≤155 chars) for service-area pages. */
 export const SERVICE_AREA_DESCRIPTIONS: Record<string, string> = {
   "round-rock":
-    "Physical therapy in Round Rock, TX at 2261 Gattis Rd — orthopedics, vestibular, and sports rehab led by Dr. Kayode Ojetola, PT, DPT. Call 737-368-2653.",
+    "Physical therapy in Round Rock, TX at 2261 Gattis Rd — clinic and home visits for orthopedics, vestibular, and sports rehab. Call 737-368-2653.",
   georgetown:
-    "Physical therapy for Georgetown, TX patients at our Round Rock clinic — vestibular, orthopedic, and geriatric care. Book an evaluation: 737-368-2653.",
+    "Physical therapy in Georgetown, TX — home visits and our Round Rock clinic for vestibular, orthopedic, and geriatric care. Book: 737-368-2653.",
   pflugerville:
-    "Physical therapy for Pflugerville, TX patients at our Round Rock clinic — sports rehab, movement screening, and pain care. Call 737-368-2653 to book.",
+    "Physical therapy in Pflugerville, TX — home visits and our Round Rock clinic for sports rehab and pain care. Call 737-368-2653 to book.",
   "cedar-park":
-    "Physical therapy for Cedar Park, TX patients at our Round Rock clinic — back and knee pain, sports injuries, and vertigo care. Call 737-368-2653.",
+    "Physical therapy in Cedar Park, TX — home visits and our Round Rock clinic for back, knee, sports, and vertigo care. Call 737-368-2653.",
   austin:
-    "Physical therapy for Austin, TX patients at our Round Rock clinic — orthopedics, vestibular, and sports rehabilitation. Book online or call 737-368-2653.",
+    "Physical therapy in Austin, TX — home visits and our Round Rock clinic for orthopedics, vestibular, and sports rehab. Call 737-368-2653.",
 }

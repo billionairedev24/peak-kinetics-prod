@@ -1,6 +1,7 @@
 import dynamic from "next/dynamic"
 import { Header } from "@/components/header"
 import { HeroSection } from "@/components/hero-section"
+import { VisitPathsSection } from "@/components/visit-paths-section"
 import { ServicesSection } from "@/components/services-section"
 import { ConditionsSection } from "@/components/conditions-section"
 import { ServiceAreaSection } from "@/components/service-area-section"
@@ -57,6 +58,7 @@ export default function HomePage() {
       <Header />
       <main>
         <HeroSection />
+        <VisitPathsSection />
         <ServicesSection />
         <ConditionsSection />
         <VideoSection />

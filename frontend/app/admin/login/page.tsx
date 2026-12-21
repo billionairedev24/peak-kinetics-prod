@@ -119,14 +119,14 @@ export default function AdminLoginPage() {
               <Button
                   type="submit"
                   disabled={submitting}
-                  className="w-full h-11 bg-sky-600 hover:bg-sky-700 disabled:opacity-60 text-white font-medium"
+                  className="w-full h-11 bg-sky-700 hover:bg-sky-800 disabled:opacity-60 text-white font-medium"
               >
                 {submitting ? "Signing in…" : "Sign In"}
               </Button>
             </form>
 
             {/* Links */}
-            <p className="mt-6 text-center text-sm text-gray-500">
+            <p className="mt-6 text-center text-sm text-slate-600">
               <Link
                   href="/admin/forgot-password"
                   className="text-sky-600 hover:text-sky-700 font-medium"

@@ -11,6 +11,7 @@ import { useScheduling } from "@/components/scheduling-context"
 import { BookingCta } from "@/components/booking-cta"
 import { Breadcrumbs } from "@/components/breadcrumbs"
 import { RelatedCareLinks } from "@/components/related-care-links"
+import { VisitAvailability } from "@/components/visit-availability"
 import { WhatsAppChat } from "@/components/whatsapp-chat"
 import { useSiteSettings } from "@/components/site-settings-provider"
 import { telHref } from "@/lib/site"
@@ -215,6 +216,9 @@ export default function VestibularTherapyPage() {
             </div>
           </div>
         </section>
+
+
+        <VisitAvailability serviceSlug="vestibular-therapy" />
 
         <RelatedCareLinks serviceSlug="vestibular-therapy" />
 

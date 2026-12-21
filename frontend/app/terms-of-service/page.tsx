@@ -14,7 +14,7 @@ export default async function TermsOfServicePage() {
         <div className="container mx-auto px-4 py-16 max-w-4xl">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-primary hover:text-primary/80 transition-colors mb-8"
+            className="inline-flex items-center gap-2 text-primary hover:text-accent transition-colors mb-8"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to Home

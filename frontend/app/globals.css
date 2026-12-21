@@ -223,11 +223,14 @@ html {
 }
 
 /* Enhanced glassmorphism and modern button styles */
+/* Solid dark card for text over photography. Was a translucent white
+   "glass" (rgba(255,255,255,0.1) + blur), which left white text washed
+   out over bright photo areas. Solid slate-900 keeps white text ≥12:1
+   regardless of the image behind it. */
 .glass-card {
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
 }
 
 .glass-card-dark {
@@ -340,8 +343,7 @@ html {
   }
 
   .glass-card {
-    background: rgba(255, 255, 255, 0.15);
-    backdrop-filter: blur(15px);
+    background: rgba(15, 23, 42, 0.95);
   }
 
   .service-card {

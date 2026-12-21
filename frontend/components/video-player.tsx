@@ -27,7 +27,7 @@ export function VideoPlayer({ onClose }: VideoPlayerProps) {
           {/* Close button */}
           <button
             onClick={onClose}
-            className="absolute top-4 right-4 w-10 h-10 bg-white/20 hover:bg-white/40 rounded-full flex items-center justify-center transition-colors text-white z-10"
+            className="absolute top-4 right-4 w-10 h-10 bg-white hover:bg-slate-200 rounded-full flex items-center justify-center transition-colors text-slate-900 z-10"
             aria-label="Close video"
           >
             <X className="w-6 h-6" />
@@ -39,7 +39,7 @@ export function VideoPlayer({ onClose }: VideoPlayerProps) {
           <button
             onClick={() => setActiveVideo(1)}
             className={`px-6 py-2 rounded-full font-semibold transition-all ${
-              activeVideo === 1 ? "bg-blue-600 text-white" : "bg-white/20 text-white hover:bg-white/30"
+              activeVideo === 1 ? "bg-blue-600 text-white" : "bg-slate-700 text-white hover:bg-slate-600"
             }`}
           >
             Video 1
@@ -47,7 +47,7 @@ export function VideoPlayer({ onClose }: VideoPlayerProps) {
           <button
             onClick={() => setActiveVideo(2)}
             className={`px-6 py-2 rounded-full font-semibold transition-all ${
-              activeVideo === 2 ? "bg-blue-600 text-white" : "bg-white/20 text-white hover:bg-white/30"
+              activeVideo === 2 ? "bg-blue-600 text-white" : "bg-slate-700 text-white hover:bg-slate-600"
             }`}
           >
             Video 2

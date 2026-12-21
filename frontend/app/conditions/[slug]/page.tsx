@@ -142,7 +142,7 @@ export default async function ConditionPage({
             <Card className="border border-amber-300 bg-amber-50 dark:bg-amber-950/30 shadow-md">
               <CardContent className="p-6 sm:p-8">
                 <h2 className="text-xl font-bold text-foreground mb-3 flex items-center gap-3">
-                  <AlertTriangle className="h-6 w-6 text-amber-600" aria-hidden="true" />
+                  <AlertTriangle className="h-6 w-6 text-amber-700" aria-hidden="true" />
                   When to Seek Urgent Care First
                 </h2>
                 <p className="text-muted-foreground leading-relaxed">{condition.redFlags}</p>

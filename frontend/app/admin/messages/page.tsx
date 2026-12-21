@@ -30,6 +30,7 @@ interface MessageResponse {
   phone: string | null
   address: string | null
   message: string
+  visitType?: "IN_CLINIC" | "HOME_VISIT" | null
   read: boolean
   createdAt: string
   updatedAt: string | null
@@ -311,7 +312,7 @@ export default function MessagesPage() {
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-3xl font-bold bg-gradient-to-r from-sky-600 to-sky-800 bg-clip-text text-transparent">
+            <h2 className="text-3xl font-bold text-sky-800">
               Messages
             </h2>
             <p className="text-sm text-gray-600 mt-1 flex items-center gap-2">
@@ -335,7 +336,7 @@ export default function MessagesPage() {
             <div className="space-y-4">
               <div className="flex gap-2">
                 <div className="relative flex-1">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-500" />
                   <Input
                       placeholder="Search messages..."
                       value={searchQuery}
@@ -345,7 +346,7 @@ export default function MessagesPage() {
                   {searchQuery && (
                       <button
                           onClick={() => setSearchQuery("")}
-                          className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                          className="absolute right-3 top-1/2 transform -translate-y-1/2 text-slate-500 hover:text-slate-800"
                       >
                         <X className="h-4 w-4" />
                       </button>
@@ -394,7 +395,7 @@ export default function MessagesPage() {
                 {filteredThreads.length === 0 ? (
                     <div className="text-center py-12">
                       <Mail className="h-12 w-12 text-gray-300 mx-auto mb-3" />
-                      <p className="text-sm text-gray-500">
+                      <p className="text-sm text-slate-600">
                         {searchQuery ? "No messages match your search" : "No messages found"}
                       </p>
                     </div>
@@ -419,7 +420,7 @@ export default function MessagesPage() {
                                 {thread.hasUnreadMessages ? (
                                     <Mail className="h-4 w-4 text-sky-600 flex-shrink-0" />
                                 ) : (
-                                    <MailOpen className="h-4 w-4 text-gray-400 flex-shrink-0" />
+                                    <MailOpen className="h-4 w-4 text-slate-500 flex-shrink-0" />
                                 )}
                                 <p className="font-semibold text-sm truncate">
                                   {msg.firstName} {msg.lastName}
@@ -434,11 +435,21 @@ export default function MessagesPage() {
                                       {thread.totalMessages}
                                     </Badge>
                                 )}
+                                {msg.visitType === "HOME_VISIT" && (
+                                    <Badge variant="secondary" className="text-xs px-2 bg-emerald-100 text-emerald-700">
+                                      Home visit
+                                    </Badge>
+                                )}
+                                {msg.visitType === "IN_CLINIC" && (
+                                    <Badge variant="secondary" className="text-xs px-2">
+                                      In-clinic
+                                    </Badge>
+                                )}
                               </div>
                             </div>
                             <p className="text-xs text-gray-600 mb-2 truncate">{msg.email}</p>
                             <p className="text-sm text-gray-700 line-clamp-2 mb-2">{msg.message}</p>
-                            <p className="text-xs text-gray-500">
+                            <p className="text-xs text-slate-600">
                               {new Date(thread.lastActivityAt).toLocaleDateString("en-US", {
                                 month: "short",
                                 day: "numeric",
@@ -459,7 +470,7 @@ export default function MessagesPage() {
                 <div className="space-y-6">
                   <div className="flex items-start justify-between pb-4 border-b-2 border-gray-200">
                     <div className="flex items-center gap-4">
-                      <div className="bg-gradient-to-br from-sky-400 via-sky-500 to-sky-600 text-white p-3 rounded-full shadow-lg">
+                      <div className="bg-gradient-to-br from-sky-600 via-sky-700 to-sky-800 text-white p-3 rounded-full shadow-lg">
                         <Mail className="h-6 w-6" />
                       </div>
                       <div>
@@ -470,10 +481,26 @@ export default function MessagesPage() {
                         {selectedThread.originalMessage.phone && (
                             <p className="text-sm text-gray-600">{selectedThread.originalMessage.phone}</p>
                         )}
-                        <p className="text-xs text-gray-500 mt-1 flex items-center gap-2">
+                        <p className="text-xs text-slate-600 mt-1 flex items-center gap-2">
                           <span className="inline-block w-2 h-2 bg-sky-500 rounded-full"></span>
                           {selectedThread.totalMessages} message{selectedThread.totalMessages !== 1 ? "s" : ""} in thread
                         </p>
+                        {selectedThread.originalMessage.visitType && (
+                          <p className="mt-2">
+                            <Badge
+                              variant="secondary"
+                              className={
+                                selectedThread.originalMessage.visitType === "HOME_VISIT"
+                                  ? "bg-emerald-100 text-emerald-700"
+                                  : ""
+                              }
+                            >
+                              {selectedThread.originalMessage.visitType === "HOME_VISIT"
+                                ? "Prefers a home visit"
+                                : "Prefers an in-clinic visit"}
+                            </Badge>
+                          </p>
+                        )}
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
@@ -498,7 +525,7 @@ export default function MessagesPage() {
                       <Button
                           onClick={() => setReplyDialogOpen(true)}
                           size="sm"
-                          className="bg-gradient-to-r from-sky-500 to-sky-600 hover:from-sky-600 hover:to-sky-700 shadow-md"
+                          className="bg-gradient-to-r from-sky-700 to-sky-800 hover:from-sky-800 hover:to-sky-900 shadow-md"
                       >
                         <ReplyIcon className="h-4 w-4 mr-2" />
                         Reply
@@ -510,12 +537,12 @@ export default function MessagesPage() {
                       <div className="grid grid-cols-2 gap-4 pb-4 bg-gray-50 p-4 rounded-lg">
                         {selectedThread.originalMessage.address && (
                             <div>
-                              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Address</p>
+                              <p className="text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1">Address</p>
                               <p className="text-sm text-gray-900">{selectedThread.originalMessage.address}</p>
                             </div>
                         )}
                         <div>
-                          <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">First Contact</p>
+                          <p className="text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1">First Contact</p>
                           <p className="text-sm text-gray-900">
                             {new Date(selectedThread.originalMessage.createdAt).toLocaleString("en-US", {
                               month: "short",
@@ -530,7 +557,7 @@ export default function MessagesPage() {
                   )}
 
                   <div>
-                    <h4 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-4">Conversation</h4>
+                    <h4 className="text-sm font-semibold text-slate-600 uppercase tracking-wide mb-4">Conversation</h4>
                     <div className="space-y-4 max-h-[calc(100vh-500px)] overflow-y-auto pr-2">
                       {getAllMessages(selectedThread).map((msg) => (
                           <div
@@ -551,12 +578,12 @@ export default function MessagesPage() {
                                 ? getAdminDisplayName(msg.firstName)
                                 : `${msg.firstName} ${msg.lastName}`}
                           </span>
-                                <span className="text-xs text-gray-500">
+                                <span className="text-xs text-slate-600">
                             {msg.senderType === "CUSTOMER" ? msg.email : ""}
                           </span>
                               </div>
                               <div className="flex items-center gap-2">
-                                <span className="text-xs text-gray-500">{new Date(msg.createdAt).toLocaleString()}</span>
+                                <span className="text-xs text-slate-600">{new Date(msg.createdAt).toLocaleString()}</span>
                                 {!msg.read && (
                                     <Button
                                         size="sm"
@@ -600,7 +627,7 @@ export default function MessagesPage() {
             {selectedThread && (
                 <div className="space-y-4 py-4">
                   <div className="bg-gray-50 p-4 rounded-lg border">
-                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Original Message</p>
+                    <p className="text-xs font-semibold text-slate-600 uppercase tracking-wide mb-2">Original Message</p>
                     <p className="text-sm text-gray-900 line-clamp-3">{selectedThread.originalMessage.message}</p>
                   </div>
 
@@ -627,7 +654,7 @@ export default function MessagesPage() {
               <Button
                   onClick={handleSendReply}
                   disabled={!replyText.trim() || isSubmitting}
-                  className="bg-gradient-to-r from-sky-500 to-sky-600 hover:from-sky-600 hover:to-sky-700"
+                  className="bg-gradient-to-r from-sky-700 to-sky-800 hover:from-sky-800 hover:to-sky-900"
               >
                 {isSubmitting ? (
                     <>

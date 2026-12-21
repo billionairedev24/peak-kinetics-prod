@@ -11,6 +11,7 @@ import { useScheduling } from "@/components/scheduling-context"
 import { BookingCta } from "@/components/booking-cta"
 import { Breadcrumbs } from "@/components/breadcrumbs"
 import { RelatedCareLinks } from "@/components/related-care-links"
+import { VisitAvailability } from "@/components/visit-availability"
 import { WhatsAppChat } from "@/components/whatsapp-chat"
 import { useSiteSettings } from "@/components/site-settings-provider"
 import { telHref } from "@/lib/site"
@@ -23,7 +24,7 @@ export default function WellnessProgramPage() {
     {
       title: "Post-Rehab Maintenance",
       description:
-        "Once you've graduated from injury rehab, insurance often stops coverage, but your fitness journey isn't over. This program provides ongoing access to our facility and expertise to maintain the gains you've made.",
+        "Once you've graduated from injury rehab, insurance often stops coverage, but your fitness progress doesn't have to stop. This program provides ongoing access to our facility and expertise to maintain the gains you've made.",
       why: "Stopping exercise abruptly after rehab often leads to regression. This maintenance phase ensures you don't lose your progress and solidifies your recovery, preventing old injuries from creeping back.",
     },
     {
@@ -148,6 +149,9 @@ export default function WellnessProgramPage() {
             </div>
           </div>
         </section>
+
+
+        <VisitAvailability serviceSlug="wellness-program" />
 
         <RelatedCareLinks serviceSlug="wellness-program" />
 

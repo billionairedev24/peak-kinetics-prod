@@ -46,7 +46,7 @@ export function VideoSectionClient({ videos }: { videos: ClinicVideo[] }) {
                                         <Play className="w-10 h-10 text-white ml-1" fill="white" />
                                     </button>
                                 </div>
-                                <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-6">
+                                <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent p-6">
                                     <h3 className="text-white text-2xl font-bold">{currentVideo.title}</h3>
                                 </div>
                             </>

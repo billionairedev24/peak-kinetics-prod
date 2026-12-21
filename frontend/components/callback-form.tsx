@@ -15,6 +15,9 @@ import {
 import { AlertCircle, CheckCircle2, PhoneCall } from "lucide-react"
 import { API_ENDPOINTS } from "@/lib/api-config"
 import { Turnstile } from "@/components/turnstile"
+import { VisitTypeSelector } from "@/components/visit-type-selector"
+import { useSiteSettings } from "@/components/site-settings-provider"
+import { VISIT_TYPE_LABELS, visitTypeApiValue, type VisitType } from "@/lib/site"
 
 /**
  * "Request a callback" fallback for visitors who would rather not book
@@ -38,6 +41,8 @@ const PREFERRED_TIMES = [
 interface CallbackFormProps {
   /** Context named in the message, e.g. "Vestibular Therapy" or "Georgetown". */
   contextLabel?: string
+  /** Preselected visit type, e.g. from the homepage path chooser. */
+  defaultVisitType?: VisitType
 }
 
 interface FieldErrors {
@@ -54,7 +59,10 @@ function normalizePhone(raw: string): string | null {
   return null
 }
 
-export function CallbackForm({ contextLabel }: CallbackFormProps) {
+export function CallbackForm({ contextLabel, defaultVisitType = "in-clinic" }: CallbackFormProps) {
+  const settings = useSiteSettings()
+  const mobileEnabled = settings.mobile.enabled
+  const [visitType, setVisitType] = useState<VisitType>(mobileEnabled ? defaultVisitType : "in-clinic")
   const [name, setName] = useState("")
   const [phone, setPhone] = useState("")
   const [email, setEmail] = useState("")
@@ -91,6 +99,7 @@ export function CallbackForm({ contextLabel }: CallbackFormProps) {
     const [firstName, ...rest] = name.trim().split(/\s+/)
     const message = [
       `Callback request from the website${contextLabel ? ` (${contextLabel})` : ""}.`,
+      `Visit preference: ${VISIT_TYPE_LABELS[visitType]}.`,
       `Preferred time: ${preferredTime}.`,
       note.trim() ? `Note: ${note.trim()}` : "",
     ]
@@ -113,6 +122,7 @@ export function CallbackForm({ contextLabel }: CallbackFormProps) {
           phone: e164,
           address: null,
           message,
+          visitType: visitTypeApiValue(visitType),
         }),
       })
       const result = await response.json().catch(() => null)
@@ -153,6 +163,12 @@ export function CallbackForm({ contextLabel }: CallbackFormProps) {
 
   return (
     <div className="text-left space-y-4">
+      {mobileEnabled && (
+        <div>
+          <Label className="mb-2 block">How would you like to be seen?</Label>
+          <VisitTypeSelector value={visitType} onChange={setVisitType} idPrefix="callback-visit" />
+        </div>
+      )}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <Label htmlFor="callback-name" className="mb-2 block">

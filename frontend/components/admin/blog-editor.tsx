@@ -282,7 +282,7 @@ export function BlogEditor({ postId }: BlogEditorProps) {
                       rows={16}
                       className="font-mono text-sm"
                   />
-                  <p className="text-xs text-gray-500">Supports basic markdown formatting</p>
+                  <p className="text-xs text-slate-600">Supports basic markdown formatting</p>
                 </div>
               </div>
             </Card>
@@ -320,7 +320,7 @@ export function BlogEditor({ postId }: BlogEditorProps) {
                     </div>
                 ) : (
                     <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-sky-400 transition-colors cursor-pointer">
-                      <Upload className="h-6 w-6 text-gray-400 mx-auto mb-2" />
+                      <Upload className="h-6 w-6 text-slate-500 mx-auto mb-2" />
                       <Label
                           htmlFor="image-upload"
                           className="text-xs text-gray-600 cursor-pointer hover:text-sky-600 block"
@@ -369,7 +369,7 @@ export function BlogEditor({ postId }: BlogEditorProps) {
                       placeholder="health, therapy, wellness"
                       className="text-sm"
                   />
-                  <p className="text-xs text-gray-500">Separate with commas</p>
+                  <p className="text-xs text-slate-600">Separate with commas</p>
                 </div>
               </div>
             </Card>

@@ -7,6 +7,15 @@ const nextConfig = {
     formats: ["image/avif", "image/webp"],
   },
 
+  async redirects() {
+    // The old /journey demo page was removed (Dec 20, 2026): there is no
+    // patient portal. Send any stale links/bookmarks to the first-visit
+    // guide, which covers what to expect instead.
+    return [
+      { source: "/journey", destination: "/prep-guide", permanent: true },
+    ]
+  },
+
   async headers() {
     // Content-Security-Policy. Allowlisted third parties, each verified in
     // the codebase: Cloudflare Turnstile (challenges.cloudflare.com),

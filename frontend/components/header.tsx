@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react"
 import { Button } from "@/components/ui/button"
-import { Menu, X, Calendar, Phone, ChevronDown, Activity, Heart, Target, Zap, Ear, MapPin, Clock } from "lucide-react"
+import { Menu, X, Calendar, Phone, ChevronDown, Activity, Heart, Target, Zap, Ear, MapPin, Clock, Home } from "lucide-react"
 import { motion, AnimatePresence } from "framer-motion"
 import { cn } from "@/lib/utils"
 import { SchedulingIframeModal } from "./scheduling-iframe-modal"
@@ -29,6 +29,12 @@ const CONDITION_LINKS = [
 
 export function Header() {
   const settings = useSiteSettings()
+  const servicesList = [
+    ...SERVICES_LIST,
+    ...(settings.mobile.enabled
+      ? [{ name: "Mobile Physical Therapy", detail: "Home visits — we come to you", href: "/mobile-physical-therapy", icon: Home }]
+      : []),
+  ]
   const [addressLine1, addressLine2] = addressLines(settings)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isScrolled, setIsScrolled] = useState(false)
@@ -67,7 +73,7 @@ export function Header() {
   }, [])
 
   const navLinkClass =
-    "flex items-center gap-1.5 min-h-11 px-2 text-[15px] font-bold text-[#1a1a1a]/70 hover:text-[#2b59e1] transition-colors rounded-lg"
+    "flex items-center gap-1.5 min-h-11 px-2 text-[15px] font-bold text-[#1a1a1a] hover:text-[#2b59e1] transition-colors rounded-lg"
 
   return (
     <>
@@ -75,7 +81,7 @@ export function Header() {
         className={cn(
           "fixed top-0 left-0 right-0 z-50 transition-all duration-300 w-full",
           isScrolled
-            ? "bg-white/90 backdrop-blur-xl border-b border-black/5 shadow-sm"
+            ? "bg-white border-b border-slate-200 shadow-sm"
             : "bg-white border-b border-transparent"
         )}
       >
@@ -104,7 +110,7 @@ export function Header() {
                   onClick={() => setIsServicesOpen((v) => !v)}
                 >
                   Services
-                  <ChevronDown className={cn("w-4 h-4 transition-transform duration-300 opacity-60", isServicesOpen && "rotate-180")} aria-hidden="true" />
+                  <ChevronDown className={cn("w-4 h-4 transition-transform duration-300", isServicesOpen && "rotate-180")} aria-hidden="true" />
                 </button>
                 <AnimatePresence>
                   {isServicesOpen && (
@@ -114,7 +120,7 @@ export function Header() {
                       exit={{ opacity: 0, y: 5 }}
                       className="absolute top-full left-1/2 -translate-x-1/2 mt-1 w-80 bg-white border border-[#eee] rounded-2xl shadow-[0_20px_40px_rgba(0,0,0,0.08)] p-3 grid gap-1 z-[60]"
                     >
-                      {SERVICES_LIST.map((service) => (
+                      {servicesList.map((service) => (
                         <Link
                           key={service.name}
                           href={service.href}
@@ -145,7 +151,7 @@ export function Header() {
                   onClick={() => setIsConditionsOpen((v) => !v)}
                 >
                   Conditions
-                  <ChevronDown className={cn("w-4 h-4 transition-transform duration-300 opacity-60", isConditionsOpen && "rotate-180")} aria-hidden="true" />
+                  <ChevronDown className={cn("w-4 h-4 transition-transform duration-300", isConditionsOpen && "rotate-180")} aria-hidden="true" />
                 </button>
                 <AnimatePresence>
                   {isConditionsOpen && (
@@ -233,7 +239,7 @@ export function Header() {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: "100%" }}
             transition={{ type: "spring", damping: 25, stiffness: 200 }}
-            className="fixed inset-0 z-40 bg-background/98 backdrop-blur-2xl lg:hidden flex flex-col pt-24 overflow-y-auto"
+            className="fixed inset-0 z-40 bg-background lg:hidden flex flex-col pt-24 overflow-y-auto"
           >
             <div className="px-6 pb-10 flex flex-col">
               <button
@@ -247,12 +253,12 @@ export function Header() {
               </button>
               {mobileServicesOpen && (
                 <ul className="pl-2 pb-2 space-y-1">
-                  {SERVICES_LIST.map((service) => (
+                  {servicesList.map((service) => (
                     <li key={service.href}>
                       <Link
                         href={service.href}
                         onClick={() => setIsMenuOpen(false)}
-                        className="flex items-center gap-3 min-h-12 px-3 py-2 rounded-xl text-[17px] font-bold text-foreground/80 hover:bg-primary/5 hover:text-primary"
+                        className="flex items-center gap-3 min-h-12 px-3 py-2 rounded-xl text-[17px] font-bold text-foreground hover:bg-primary/5 hover:text-primary"
                       >
                         <service.icon className="w-5 h-5 text-primary shrink-0" aria-hidden="true" />
                         {service.name}
@@ -269,7 +275,7 @@ export function Header() {
                     <Link
                       href={condition.href}
                       onClick={() => setIsMenuOpen(false)}
-                      className="flex items-center min-h-12 px-3 py-2 rounded-xl text-[17px] font-bold text-foreground/80 hover:bg-primary/5 hover:text-primary"
+                      className="flex items-center min-h-12 px-3 py-2 rounded-xl text-[17px] font-bold text-foreground hover:bg-primary/5 hover:text-primary"
                     >
                       {condition.name}
                     </Link>

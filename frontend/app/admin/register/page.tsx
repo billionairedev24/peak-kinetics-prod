@@ -92,7 +92,7 @@ export default function AdminRegisterPage() {
           <div className="text-center mb-8">
             <h1 className="text-3xl font-bold text-gray-900 mb-2">Create Admin Account</h1>
             <p className="text-gray-600">Register as a new administrator</p>
-            <p className="text-sm text-gray-500 mt-2">
+            <p className="text-sm text-slate-600 mt-2">
               Admin accounts are invite-only. Registration works for the first account, or while
               signed in as an existing administrator.
             </p>
