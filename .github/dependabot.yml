@@ -1,15 +1,18 @@
-# Dependabot: weekly dependency update PRs.
+# Dependabot: monthly dependency update PRs (Sam, Dec 20, 2026:
+# only deployment pipelines run automatically — CI no longer runs
+# on PRs, so these PRs sit quietly until reviewed).
 # Minor/patch updates are grouped per ecosystem to keep PR noise low;
 # major updates arrive as individual PRs for deliberate review.
+# To verify a Dependabot PR before merging: Actions -> CI -> Run
+# workflow on its branch.
 version: 2
 updates:
   # Frontend (Next.js app)
   - package-ecosystem: "npm"
     directory: "/frontend"
     schedule:
-      interval: "weekly"
-      day: "monday"
-    open-pull-requests-limit: 5
+      interval: "monthly"
+    open-pull-requests-limit: 3
     groups:
       frontend-minor-patch:
         update-types:
@@ -20,9 +23,8 @@ updates:
   - package-ecosystem: "maven"
     directory: "/backend"
     schedule:
-      interval: "weekly"
-      day: "monday"
-    open-pull-requests-limit: 5
+      interval: "monthly"
+    open-pull-requests-limit: 3
     groups:
       backend-minor-patch:
         update-types:
@@ -33,6 +35,5 @@ updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "weekly"
-      day: "monday"
-    open-pull-requests-limit: 3
+      interval: "monthly"
+    open-pull-requests-limit: 2
