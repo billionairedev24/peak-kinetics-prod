@@ -1,9 +1,14 @@
 name: CI
 
+# Sam's rule (Dec 20, 2026): only deployment pipelines run automatically.
+# CI therefore does NOT run on pull requests (including Dependabot PRs).
+# It runs on pushes to main (alongside Deploy) and on demand:
+# Actions -> CI -> Run workflow. Use the manual run to verify a PR
+# branch before merging it.
 on:
   push:
-    branches: [main, master, release-2]
-  pull_request:
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
