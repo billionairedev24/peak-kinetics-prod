@@ -75,6 +75,14 @@ public class SiteSettings {
     @Column(nullable = false, length = 150)
     private String email;
 
+    /** Google "write a review" link; null until set in Admin → Site Settings. */
+    @Column(length = 500)
+    private String googleReviewUrl;
+
+    /** Google Business Profile / Maps listing link; null until set in admin. */
+    @Column(length = 500)
+    private String googleBusinessUrl;
+
     @Column(nullable = false, length = 100)
     private String hoursWeekday;
 

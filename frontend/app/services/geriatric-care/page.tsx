@@ -8,6 +8,8 @@ import { Users, ArrowLeft, CheckCircle, Calendar } from "lucide-react"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { useScheduling } from "@/components/scheduling-context"
+import { BookingCta } from "@/components/booking-cta"
+import { WhatsAppChat } from "@/components/whatsapp-chat"
 import { useSiteSettings } from "@/components/site-settings-provider"
 import { telHref } from "@/lib/site"
 
@@ -143,33 +145,14 @@ export default function GeriatricCarePage() {
         </section>
 
         {/* CTA Section */}
-        <section className="py-20 bg-muted/30">
-          <div className="container mx-auto px-4">
-            <Card className="max-w-4xl mx-auto border-0 shadow-xl bg-gradient-to-br from-primary/10 via-background to-background">
-              <CardContent className="p-12 text-center">
-                <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-6">
-                  Maintain Your Independence and Vitality
-                </h2>
-                <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
-                  Let's work together to keep you active, confident, and independent for years to come.
-                </p>
-                <div className="flex flex-wrap gap-4 justify-center">
-                  <Button size="lg" className="group" onClick={openScheduling}>
-                    <Calendar className="mr-2 h-5 w-5" />
-                    Schedule Your Consultation
-                  </Button>
-                  <Link href="/#services">
-                    <Button size="lg" variant="outline">
-                      View All Services
-                    </Button>
-                  </Link>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        </section>
+        <BookingCta
+          heading="Maintain Your Independence and Vitality"
+          subtext="Let's work together to keep you active, confident, and independent for years to come."
+          contextLabel="Geriatric Physical Therapy"
+        />
       </div>
       <Footer />
+      <WhatsAppChat />
     </>
   )
 }

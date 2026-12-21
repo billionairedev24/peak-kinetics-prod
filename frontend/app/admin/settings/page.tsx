@@ -26,6 +26,8 @@ interface SettingsForm {
     phoneE164: string
     whatsappNumber: string
     email: string
+    googleReviewUrl: string
+    googleBusinessUrl: string
     hoursWeekday: string
     hoursSaturday: string
     hoursSunday: string
@@ -49,6 +51,8 @@ function toForm(settings: SiteSettings): SettingsForm {
         phoneE164: settings.phoneE164,
         whatsappNumber: settings.whatsappNumber,
         email: settings.email,
+        googleReviewUrl: settings.googleReviewUrl ?? "",
+        googleBusinessUrl: settings.googleBusinessUrl ?? "",
         hoursWeekday: settings.hours.weekday,
         hoursSaturday: settings.hours.saturday,
         hoursSunday: settings.hours.sunday,
@@ -236,6 +240,27 @@ export default function AdminSiteSettingsPage() {
                     <div className="space-y-2">
                         <Label htmlFor="email">Email</Label>
                         <Input id="email" type="email" value={form.email} onChange={update("email")} />
+                    </div>
+                </CardContent>
+            </Card>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle>Google Links</CardTitle>
+                    <CardDescription>
+                        Optional. Paste the links from your Google Business Profile — the site shows
+                        &quot;Review us on Google&quot; and &quot;Find us on Google&quot; only while these are filled in.
+                        Leave blank to hide them.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent className="grid gap-4 md:grid-cols-2">
+                    <div className="space-y-2">
+                        <Label htmlFor="googleReviewUrl">Google Review Link (write-a-review URL)</Label>
+                        <Input id="googleReviewUrl" type="url" value={form.googleReviewUrl} onChange={update("googleReviewUrl")} placeholder="https://g.page/r/…/review" />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="googleBusinessUrl">Google Business Profile / Maps Link</Label>
+                        <Input id="googleBusinessUrl" type="url" value={form.googleBusinessUrl} onChange={update("googleBusinessUrl")} placeholder="https://maps.google.com/…" />
                     </div>
                 </CardContent>
             </Card>

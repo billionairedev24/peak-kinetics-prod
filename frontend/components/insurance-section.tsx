@@ -1,45 +1,38 @@
 "use client"
 
-import { Shield, CheckCircle, Clock, Users, DollarSign } from "lucide-react"
-import { useState, useEffect } from "react"
+import { Shield, CheckCircle, Clock, Users, DollarSign, Search, X, SearchX } from "lucide-react"
+import { useMemo, useState } from "react"
+import { Input } from "@/components/ui/input"
+import { Button } from "@/components/ui/button"
 import { useSiteSettings } from "./site-settings-provider"
 import { telHref } from "@/lib/site"
 
-const fetchInsuranceData = async () => {
-  // Simulate API call
-  await new Promise((resolve) => setTimeout(resolve, 800))
-  return [
-    { name: "Blue Cross Blue Shield", accepted: true },
-    { name: "Aetna", accepted: true },
-    { name: "Cigna", accepted: true },
-    { name: "UnitedHealthcare", accepted: true },
-    { name: "Medicare", accepted: true },
-    { name: "Medicaid", accepted: true },
-    { name: "Anthem", accepted: true },
-    { name: "Tricare", accepted: true },
-    { name: "Workers' Compensation", accepted: true },
-    { name: "WellCare", accepted: true },
-  ]
-}
+/**
+ * Accepted-insurance list shown on the site. Kept exactly as the clinic
+ * published it — confirm with the clinic before adding or removing a plan.
+ */
+const INSURANCE_PROVIDERS = [
+  "Blue Cross Blue Shield",
+  "Aetna",
+  "Cigna",
+  "UnitedHealthcare",
+  "Medicare",
+  "Medicaid",
+  "Anthem",
+  "Tricare",
+  "Workers' Compensation",
+  "WellCare",
+] as const
 
 export function InsuranceSection() {
   const settings = useSiteSettings()
-  const [insuranceProviders, setInsuranceProviders] = useState([
-    { name: "Blue Cross Blue Shield", accepted: true },
-    { name: "Aetna", accepted: true },
-    { name: "Cigna", accepted: true },
-    { name: "UnitedHealthcare", accepted: true },
-    { name: "Medicare", accepted: true },
-    { name: "Medicaid", accepted: true },
-    { name: "Anthem", accepted: true },
-    { name: "Tricare", accepted: true },
-    { name: "Workers' Compensation", accepted: true },
-    { name: "WellCare", accepted: true },
-  ])
+  const [query, setQuery] = useState("")
 
-  useEffect(() => {
-    fetchInsuranceData().then(setInsuranceProviders)
-  }, [])
+  const filteredProviders = useMemo(() => {
+    const needle = query.trim().toLowerCase()
+    if (!needle) return [...INSURANCE_PROVIDERS]
+    return INSURANCE_PROVIDERS.filter((name) => name.toLowerCase().includes(needle))
+  }, [query])
 
   const keyFeatures = [
     {
@@ -94,21 +87,79 @@ export function InsuranceSection() {
           ))}
         </div>
 
-        {/* Insurance Providers Grid */}
+        {/* Insurance Checker */}
         <div className="bg-white rounded-3xl p-8 md:p-12 shadow-2xl border border-border/50 mb-8">
-          <h3 className="text-2xl md:text-3xl font-bold text-center text-foreground mb-8">Accepted Insurance Plans</h3>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            {insuranceProviders.map((provider, index) => (
-              <div
-                key={index}
-                className="flex items-center space-x-3 p-4 rounded-xl hover:bg-muted/50 transition-all duration-300 animate-slide-in-left"
-                style={{ animationDelay: `${index * 0.05}s` }}
-              >
-                <CheckCircle className="h-5 w-5 text-primary flex-shrink-0" />
-                <span className="text-foreground font-medium text-sm">{provider.name}</span>
-              </div>
-            ))}
+          <h3 className="text-2xl md:text-3xl font-bold text-center text-foreground mb-4">Accepted Insurance Plans</h3>
+          <p className="text-center text-muted-foreground max-w-2xl mx-auto mb-8">
+            Search the list below for your insurer. Coverage varies by plan, so call the clinic to verify your
+            benefits before your first visit.
+          </p>
+
+          <div className="max-w-xl mx-auto mb-8">
+            <label htmlFor="insurance-search" className="sr-only">
+              Search accepted insurance plans
+            </label>
+            <div className="relative">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" aria-hidden="true" />
+              <Input
+                id="insurance-search"
+                type="search"
+                placeholder="Type your insurance — e.g. Aetna, Medicare, Tricare…"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                className="h-12 pl-12 pr-12 text-base rounded-full"
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => setQuery("")}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+                  aria-label="Clear insurance search"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+            <p className="text-sm text-muted-foreground text-center mt-3" role="status">
+              {query.trim()
+                ? filteredProviders.length === 1
+                  ? "1 matching plan"
+                  : `${filteredProviders.length} matching plans`
+                : `Showing all ${INSURANCE_PROVIDERS.length} plans`}
+            </p>
           </div>
+
+          {filteredProviders.length > 0 ? (
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+              {filteredProviders.map((name, index) => (
+                <div
+                  key={name}
+                  className="flex items-center space-x-3 p-4 rounded-xl hover:bg-muted/50 transition-all duration-300 animate-slide-in-left"
+                  style={{ animationDelay: `${index * 0.05}s` }}
+                >
+                  <CheckCircle className="h-5 w-5 text-primary flex-shrink-0" />
+                  <span className="text-foreground font-medium text-sm">{name}</span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-10 max-w-md mx-auto">
+              <SearchX className="h-10 w-10 text-muted-foreground mx-auto mb-4" aria-hidden="true" />
+              <p className="text-lg font-semibold text-foreground mb-2">No match for “{query.trim()}”</p>
+              <p className="text-muted-foreground mb-6">
+                That plan is not on our published list, but coverage varies by plan — call us and we will check
+                your benefits directly.
+              </p>
+              <div className="flex flex-wrap gap-3 justify-center">
+                <a href={telHref(settings)}>
+                  <Button>Call {settings.phoneDisplay}</Button>
+                </a>
+                <Button variant="outline" onClick={() => setQuery("")}>
+                  Show All Plans
+                </Button>
+              </div>
+            </div>
+          )}
 
           <div className="mt-8 p-6 bg-primary/5 rounded-2xl border border-primary/20">
             <p className="text-center text-muted-foreground">
