@@ -29,7 +29,8 @@ public class JwtService {
                       @Value("${jwt.expiration:86400000}") long expirationMs) {
         if (secret == null || secret.length() < 32) {
             throw new IllegalStateException(
-                    "JWT_SECRET must be at least 32 characters; current length: "
+                    "JWT_SECRET must be at least 32 characters (prod requires 64; "
+                            + "enforced by ProdConfigGuard); current length: "
                             + (secret == null ? 0 : secret.length()));
         }
         this.algorithm = Algorithm.HMAC256(secret);

@@ -2,6 +2,7 @@ package com.peakkineticspt.security;
 
 import com.auth0.jwt.exceptions.JWTVerificationException;
 import com.auth0.jwt.interfaces.DecodedJWT;
+import com.peakkineticspt.repository.UserRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.Cookie;
@@ -43,6 +44,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private static final String BEARER_PREFIX = "Bearer ";
 
     private final JwtService jwtService;
+    private final UserRepository userRepository;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
@@ -64,6 +66,25 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         try {
             DecodedJWT decoded = jwtService.verify(token);
             String email = decoded.getSubject();
+
+            // Session invalidation: a token is only honored while its user
+            // still exists and the password has not changed since the token
+            // was issued (5s leeway absorbs iat's second precision).
+            var user = userRepository.findByEmail(email);
+            if (user.isEmpty()) {
+                log.debug("JWT rejected: user no longer exists");
+                chain.doFilter(request, response);
+                return;
+            }
+            var passwordChangedAt = user.get().getPasswordChangedAt();
+            if (passwordChangedAt != null && decoded.getIssuedAt() != null
+                    && decoded.getIssuedAt().toInstant()
+                            .isBefore(passwordChangedAt.atZone(java.time.ZoneOffset.UTC).toInstant().minusSeconds(5))) {
+                log.debug("JWT rejected: issued before last password change");
+                chain.doFilter(request, response);
+                return;
+            }
+
             String role = decoded.getClaim("role").asString();
             List<SimpleGrantedAuthority> authorities = role != null && !role.isBlank()
                     ? Collections.singletonList(new SimpleGrantedAuthority(

@@ -2,7 +2,9 @@ package com.peakkineticspt.config;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.web.filter.ShallowEtagHeaderFilter;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
@@ -13,6 +15,16 @@ import java.util.List;
 @Configuration
 @Slf4j
 public class WebConfig implements WebMvcConfigurer {
+
+    /**
+     * ETag support (Phase 5): repeat GETs revalidate with If-None-Match and
+     * return 304 instead of a full body, cutting bandwidth and origin work
+     * for the edge cache and the frontend's ISR fetches.
+     */
+    @Bean
+    public ShallowEtagHeaderFilter shallowEtagHeaderFilter() {
+        return new ShallowEtagHeaderFilter();
+    }
 
     @Value("${cors.allowed-origins:https://peakkineticspt.com,https://www.peakkineticspt.com}")
     private String allowedOriginsCsv;

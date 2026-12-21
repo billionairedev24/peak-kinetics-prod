@@ -45,7 +45,7 @@ export default function ForgotPasswordPage() {
             <p className="text-gray-600 mb-6">
               We've sent password reset instructions to <strong>{email}</strong>
             </p>
-            <p className="text-sm text-gray-500 mb-6">
+            <p className="text-sm text-slate-600 mb-6">
               If you don't see the email, check your spam folder or try again.
             </p>
             <Link href="/admin/login">

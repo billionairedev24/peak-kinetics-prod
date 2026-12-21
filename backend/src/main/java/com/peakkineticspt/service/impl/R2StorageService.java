@@ -81,18 +81,24 @@ public class R2StorageService {
     }
 
     public boolean isConfigured() {
+        // All five settings are required: a blank secret fails credential
+        // creation at upload time, and a blank public base URL would mint
+        // broken file URLs. Partial config must fall back to local storage.
         return endpoint != null && !endpoint.isBlank()
                 && accessKeyId != null && !accessKeyId.isBlank()
-                && bucket != null && !bucket.isBlank();
+                && secretAccessKey != null && !secretAccessKey.isBlank()
+                && bucket != null && !bucket.isBlank()
+                && publicBaseUrl != null && !publicBaseUrl.isBlank();
     }
 
     /** Direct upload from server (small admin uploads). Returns the public URL. */
     public String storeFile(MultipartFile file) throws IOException {
-        String key = generateKey(file.getOriginalFilename());
+        UploadValidator.ValidatedUpload validated = UploadValidator.validate(file, false);
+        String key = UUID.randomUUID() + "." + validated.extension();
         PutObjectRequest req = PutObjectRequest.builder()
                 .bucket(bucket)
                 .key(key)
-                .contentType(file.getContentType() != null ? file.getContentType() : "application/octet-stream")
+                .contentType(validated.contentType())
                 .build();
         client.putObject(req, RequestBody.fromInputStream(file.getInputStream(), file.getSize()));
         return toPublicUrl(key);
@@ -101,14 +107,28 @@ public class R2StorageService {
     /**
      * Issue a presigned PUT URL the browser can upload to directly.
      * Returns { uploadUrl, publicUrl, key }.
+     *
+     * <p>The declared type must be on the upload allowlist and consistent
+     * with the filename extension; the object is stored under a UUID key
+     * with the allowlisted content type. When the client declares a size,
+     * it is bound into the signature so R2 rejects larger bodies.
      */
-    public Map<String, String> presignPut(String filename, String contentType, Duration ttl) {
-        String key = generateKey(filename);
-        PutObjectRequest req = PutObjectRequest.builder()
+    public Map<String, String> presignPut(String filename, String contentType, Long sizeBytes, Duration ttl) {
+        UploadValidator.ValidatedUpload validated = UploadValidator.validateDeclared(filename, contentType, false);
+        if (sizeBytes != null && (sizeBytes <= 0 || sizeBytes > MAX_PRESIGN_BYTES)) {
+            throw new com.peakkineticspt.exception.ApiException(
+                    org.springframework.http.HttpStatus.PAYLOAD_TOO_LARGE,
+                    "File exceeds the 25MB upload limit");
+        }
+        String key = UUID.randomUUID() + "." + validated.extension();
+        PutObjectRequest.Builder reqBuilder = PutObjectRequest.builder()
                 .bucket(bucket)
                 .key(key)
-                .contentType(contentType != null ? contentType : "application/octet-stream")
-                .build();
+                .contentType(validated.contentType());
+        if (sizeBytes != null) {
+            reqBuilder.contentLength(sizeBytes);
+        }
+        PutObjectRequest req = reqBuilder.build();
         PresignedPutObjectRequest signed = presigner.presignPutObject(b -> b
                 .signatureDuration(ttl)
                 .putObjectRequest(req));
@@ -118,15 +138,12 @@ public class R2StorageService {
                 "key", key);
     }
 
+    private static final long MAX_PRESIGN_BYTES = 25L * 1024 * 1024;
+
     private String toPublicUrl(String key) {
         if (publicBaseUrl != null && !publicBaseUrl.isBlank()) {
             return publicBaseUrl.replaceAll("/$", "") + "/" + key;
         }
         return endpoint + "/" + bucket + "/" + key;
-    }
-
-    private static String generateKey(String originalName) {
-        String safe = originalName == null ? "upload" : originalName.replaceAll("[^a-zA-Z0-9.-]", "_");
-        return UUID.randomUUID() + "-" + safe;
     }
 }

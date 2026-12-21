@@ -149,7 +149,7 @@ export function ReviewForm({
                                     activeStars >= 4
                                         ? "text-primary"
                                         : activeStars > 0
-                                          ? "text-foreground/70"
+                                          ? "text-foreground"
                                           : "text-muted-foreground"
                                 }`}
                             >
@@ -179,7 +179,7 @@ export function ReviewForm({
                                             className={`${comfy ? "w-10 h-10" : "w-8 h-8"} transition-colors ${
                                                 filled
                                                     ? "fill-yellow-400 stroke-yellow-500"
-                                                    : "fill-transparent stroke-muted-foreground/40"
+                                                    : "fill-transparent stroke-slate-500"
                                             }`}
                                         />
                                     </button>
@@ -243,7 +243,7 @@ export function ReviewForm({
                     <Turnstile onToken={onTurnstile} />
 
                     {error && (
-                        <div className="rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+                        <div className="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700">
                             {error}
                         </div>
                     )}
@@ -296,7 +296,7 @@ function Field({
 }) {
     return (
         <label className="block">
-            <span className="block text-xs font-bold uppercase tracking-wider text-foreground/70 mb-2">
+            <span className="block text-xs font-bold uppercase tracking-wider text-foreground mb-2">
                 {label}
                 {required && <span className="text-primary ml-1">*</span>}
             </span>

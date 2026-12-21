@@ -1,23 +1,26 @@
-import { MapPin, Phone, Mail } from "lucide-react"
+import { MapPin, Phone, Mail, Star, MapPinned } from "lucide-react"
 import Link from "next/link"
+import { getSiteSettings } from "@/lib/site-settings-server"
+import { RatingSummary } from "./rating-summary"
+import { SERVICE_AREAS } from "@/lib/service-areas"
+import { SERVICES, addressLines, telHref } from "@/lib/site"
 
-export function Footer() {
+export async function Footer() {
+  const settings = await getSiteSettings()
+  const [addressLine1, addressLine2] = addressLines(settings)
   const quickLinks = [
-    { href: "#home", label: "Home" },
-    { href: "#services", label: "Services" },
-    { href: "#about", label: "About" },
-    { href: "#testimonials", label: "Testimonials" },
-    { href: "#contact", label: "Contact" },
+    { href: "/#services", label: "Services" },
+    ...(settings.mobile.enabled ? [{ href: "/mobile-physical-therapy", label: "Mobile Physical Therapy" }] : []),
+    { href: "/#conditions", label: "Conditions We Treat" },
+    { href: "/#insurance", label: "Insurance" },
+    { href: "/#about", label: "About Us" },
+    { href: "/#reviews", label: "Patient Reviews" },
+    { href: "/prep-guide", label: "First Visit Guide" },
+    { href: "/blog", label: "Blog" },
+    { href: "/#contact", label: "Contact & Directions" },
   ]
 
-  const services = [
-    "Sports Rehabilitation",
-    "Orthopedic Therapy",
-    "Pain Management",
-    "Movement Screening",
-    "Geriatric Care",
-    "Wellness Programs",
-  ]
+  const services = SERVICES
 
   const socialLinks = [
     {
@@ -56,8 +59,8 @@ export function Footer() {
     {
       name: "Twitter",
       href: "https://twitter.com/peakkinetics",
-      bgColor: "bg-[#1DA1F2]",
-      hoverColor: "hover:bg-[#1a91da]",
+      bgColor: "bg-[#1273B8]",
+      hoverColor: "hover:bg-[#0e5f96]",
       icon: (
         <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
           <path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z" />
@@ -69,7 +72,7 @@ export function Footer() {
   return (
     <footer className="bg-card border-t border-border">
       <div className="container mx-auto px-4 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8">
           {/* Company Info */}
           <div className="lg:col-span-1">
             <div className="flex items-center space-x-2 mb-4">
@@ -93,7 +96,7 @@ export function Footer() {
                   href={social.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`w-10 h-10 ${social.bgColor} ${social.hoverColor} text-white rounded-lg flex items-center justify-center transition-all duration-300 transform hover:scale-110`}
+                  className={`w-11 h-11 ${social.bgColor} ${social.hoverColor} text-white rounded-lg flex items-center justify-center transition-all duration-300 transform hover:scale-110`}
                   aria-label={`Follow us on ${social.name}`}
                 >
                   {social.icon}
@@ -105,12 +108,15 @@ export function Footer() {
           {/* Quick Links */}
           <div>
             <h4 className="font-semibold text-foreground mb-4">Quick Links</h4>
-            <ul className="space-y-3">
+            <ul className="space-y-1">
               {quickLinks.map((link) => (
                 <li key={link.href}>
-                  <a href={link.href} className="text-muted-foreground hover:text-primary transition-colors">
+                  <Link
+                    href={link.href}
+                    className="flex items-center min-h-11 text-muted-foreground hover:text-primary transition-colors"
+                  >
                     {link.label}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -119,12 +125,42 @@ export function Footer() {
           {/* Services */}
           <div>
             <h4 className="font-semibold text-foreground mb-4">Our Services</h4>
-            <ul className="space-y-3">
+            <ul className="space-y-1">
               {services.map((service) => (
-                <li key={service}>
-                  <a href="#services" className="text-muted-foreground hover:text-primary transition-colors">
-                    {service}
-                  </a>
+                <li key={service.slug}>
+                  <Link
+                    href={`/services/${service.slug}`}
+                    className="flex items-center min-h-11 text-muted-foreground hover:text-primary transition-colors"
+                  >
+                    {service.title}
+                  </Link>
+                </li>
+              ))}
+              {settings.mobile.enabled && (
+                <li>
+                  <Link
+                    href="/mobile-physical-therapy"
+                    className="flex items-center min-h-11 text-muted-foreground hover:text-primary transition-colors"
+                  >
+                    Mobile Physical Therapy
+                  </Link>
+                </li>
+              )}
+            </ul>
+          </div>
+
+          {/* Service Areas */}
+          <div>
+            <h4 className="font-semibold text-foreground mb-4">Service Areas</h4>
+            <ul className="space-y-1">
+              {SERVICE_AREAS.map((area) => (
+                <li key={area.slug}>
+                  <Link
+                    href={`/service-areas/${area.slug}`}
+                    className="flex items-center min-h-11 text-muted-foreground hover:text-primary transition-colors"
+                  >
+                    Physical Therapy in {area.city}
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -137,30 +173,64 @@ export function Footer() {
               <div className="flex items-start gap-3">
                 <MapPin className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
                 <div className="text-muted-foreground">
-                  <div className="font-bold text-foreground">Mobile Service</div>
-                  <div>Serving Round Rock &</div>
-                  <div>Surrounding Areas</div>
+                  <div>{addressLine1}</div>
+                  <div>{addressLine2}</div>
                 </div>
               </div>
 
               <div className="flex items-center gap-3">
                 <Phone className="h-5 w-5 text-primary flex-shrink-0" />
-                <div className="text-muted-foreground">737-368-2653</div>
+                <a href={telHref(settings)} className="text-muted-foreground hover:text-primary transition-colors">
+                  {settings.phoneDisplay}
+                </a>
               </div>
 
               <div className="flex items-center gap-3">
                 <Mail className="h-5 w-5 text-primary flex-shrink-0" />
-                <div className="text-muted-foreground">info@peakkineticspt.com</div>
+                <a href={`mailto:${settings.email}`} className="text-muted-foreground hover:text-primary transition-colors">
+                  {settings.email}
+                </a>
               </div>
             </div>
+
+            <div className="mt-6">
+              <RatingSummary variant="footer" />
+            </div>
+
+            {(settings.googleReviewUrl || settings.googleBusinessUrl) && (
+              <div className="mt-4 space-y-2">
+                {settings.googleReviewUrl && (
+                  <a
+                    href={settings.googleReviewUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors"
+                  >
+                    <Star className="h-4 w-4 text-primary" aria-hidden="true" />
+                    Review us on Google
+                  </a>
+                )}
+                {settings.googleBusinessUrl && (
+                  <a
+                    href={settings.googleBusinessUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors"
+                  >
+                    <MapPinned className="h-4 w-4 text-primary" aria-hidden="true" />
+                    Find us on Google
+                  </a>
+                )}
+              </div>
+            )}
 
             {/* Hours */}
             <div className="mt-6">
               <h5 className="font-medium text-foreground mb-2">Hours</h5>
               <div className="text-sm text-muted-foreground space-y-1">
-                <div>Mon-Fri: 7AM-7PM</div>
-                <div>Sat: 8AM-2PM</div>
-                <div>Sun: Closed</div>
+                <div>Mon-Fri: {settings.hours.weekday}</div>
+                <div>Sat: {settings.hours.saturday}</div>
+                <div>Sun: {settings.hours.sunday}</div>
               </div>
             </div>
           </div>
@@ -170,17 +240,17 @@ export function Footer() {
         <div className="border-t border-border mt-12 pt-8">
           <div className="flex flex-col md:flex-row justify-between items-center gap-4">
             <div className="text-muted-foreground text-sm">
-              © 2025 PeakKinetics Physical Therapy. All rights reserved.
+              © {new Date().getFullYear()} Peak Kinetics Physical Therapy. All rights reserved.
             </div>
-            <div className="flex gap-6 text-sm">
-              <Link href="/privacy-policy" className="text-muted-foreground hover:text-primary transition-colors">
+            <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+              <Link href="/privacy-policy" className="flex items-center min-h-11 text-muted-foreground hover:text-primary transition-colors">
                 Privacy Policy
               </Link>
-              <Link href="/terms-of-service" className="text-muted-foreground hover:text-primary transition-colors">
+              <Link href="/terms-of-service" className="flex items-center min-h-11 text-muted-foreground hover:text-primary transition-colors">
                 Terms of Service
               </Link>
-              <Link href="/privacy-policy" className="text-muted-foreground hover:text-primary transition-colors">
-                HIPAA Notice
+              <Link href="/admin" className="flex items-center min-h-11 text-muted-foreground hover:text-primary transition-colors">
+                Staff Login
               </Link>
             </div>
           </div>

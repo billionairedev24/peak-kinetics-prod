@@ -4,12 +4,20 @@ import Image from "next/image"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import { Zap, ArrowLeft, CheckCircle, Calendar } from "lucide-react"
+import { Zap, CheckCircle, Calendar } from "lucide-react"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { useScheduling } from "@/components/scheduling-context"
+import { BookingCta } from "@/components/booking-cta"
+import { Breadcrumbs } from "@/components/breadcrumbs"
+import { RelatedCareLinks } from "@/components/related-care-links"
+import { VisitAvailability } from "@/components/visit-availability"
+import { WhatsAppChat } from "@/components/whatsapp-chat"
+import { useSiteSettings } from "@/components/site-settings-provider"
+import { telHref } from "@/lib/site"
 
 export default function PainManagementPage() {
+  const settings = useSiteSettings()
   const { open: openScheduling } = useScheduling()
 
   const features = [
@@ -47,12 +55,14 @@ export default function PainManagementPage() {
         <section className="relative pt-32 pb-20 overflow-hidden">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_20%,rgba(168,85,247,0.1),transparent_50%)]" />
           <div className="container mx-auto px-4 relative z-10">
-            <Link href="/#services">
-              <Button variant="ghost" className="mb-8 group">
-                <ArrowLeft className="mr-2 h-4 w-4 transition-transform group-hover:-translate-x-1" />
-                Back to Services
-              </Button>
-            </Link>
+            <Breadcrumbs
+              className="mb-8"
+              crumbs={[
+                { name: "Home", path: "/" },
+                { name: "Services", path: "/#services" },
+                { name: "Pain Management", path: "/services/pain-management" },
+              ]}
+            />
 
             <div className="grid lg:grid-cols-2 gap-12 items-center">
               <div>
@@ -61,7 +71,7 @@ export default function PainManagementPage() {
                   <span className="font-semibold">Pain Management</span>
                 </div>
                 <h1 className="text-5xl md:text-6xl font-bold text-foreground mb-6 text-balance">
-                  Advanced <span className="text-primary">Pain Relief</span>
+                  Pain Management Physical Therapy in <span className="text-primary">Round Rock, TX</span>
                 </h1>
                 <p className="text-xl text-muted-foreground mb-8 leading-relaxed text-pretty">
                   Living with pain can feel overwhelming, but it doesn't have to dictate your life. Our approach goes
@@ -74,11 +84,11 @@ export default function PainManagementPage() {
                     <Calendar className="mr-2 h-5 w-5" />
                     Schedule Evaluation
                   </Button>
-                  <a href="tel:737-368-2653">
-                    <Button size="lg" variant="outline">
-                      Call: (737) 368-2653
-                    </Button>
-                  </a>
+                  <Button asChild size="lg" variant="outline">
+<a href={telHref(settings)} aria-label={`Call ${settings.name} at ${settings.phoneDisplay}`}>
+                      Call: {settings.phoneDisplay}
+                    </a>
+</Button>
                 </div>
               </div>
 
@@ -86,9 +96,10 @@ export default function PainManagementPage() {
                 <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-transparent rounded-3xl blur-3xl" />
                 <Image
                   src="/pain-management.jpeg"
-                  alt="Pain management therapy session"
+                  alt="Physical therapist providing hands-on pain management treatment at Peak Kinetics in Round Rock, TX"
                   width={600}
                   height={700}
+                  sizes="(max-width: 1024px) 100vw, 50vw"
                   className="relative rounded-3xl shadow-2xl object-cover w-full h-[500px]"
                 />
               </div>
@@ -139,32 +150,20 @@ export default function PainManagementPage() {
           </div>
         </section>
 
+
+        <VisitAvailability serviceSlug="pain-management" />
+
+        <RelatedCareLinks serviceSlug="pain-management" />
+
         {/* CTA Section */}
-        <section className="py-20 bg-muted/30">
-          <div className="container mx-auto px-4">
-            <Card className="max-w-4xl mx-auto border-0 shadow-xl bg-gradient-to-br from-primary/10 via-background to-background">
-              <CardContent className="p-12 text-center">
-                <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-6">Take Control of Your Pain</h2>
-                <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
-                  Don't let chronic pain hold you back. Let's create a personalized plan to help you live pain-free.
-                </p>
-                <div className="flex flex-wrap gap-4 justify-center">
-                  <Button size="lg" className="group" onClick={openScheduling}>
-                    <Calendar className="mr-2 h-5 w-5" />
-                    Schedule Your Evaluation
-                  </Button>
-                  <Link href="/#services">
-                    <Button size="lg" variant="outline">
-                      View All Services
-                    </Button>
-                  </Link>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        </section>
+        <BookingCta
+          heading="Take Control of Your Pain"
+          subtext="Don't let chronic pain hold you back. Let's create a personalized plan to help you live pain-free."
+          contextLabel="Pain Management"
+        />
       </div>
       <Footer />
+      <WhatsAppChat />
     </>
   )
 }

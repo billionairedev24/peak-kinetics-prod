@@ -96,6 +96,11 @@ public class Message {
     @Column(nullable = false, columnDefinition = "TEXT")
     private String message;
 
+    /** How the patient wants to be seen: IN_CLINIC or HOME_VISIT; null if not stated. */
+    @Pattern(regexp = "^(IN_CLINIC|HOME_VISIT)$", message = "Visit type must be IN_CLINIC or HOME_VISIT")
+    @Column(name = "visit_type", length = 20)
+    private String visitType;
+
     @Column(name = "read", nullable = false)
     @Builder.Default
     private Boolean read = false;

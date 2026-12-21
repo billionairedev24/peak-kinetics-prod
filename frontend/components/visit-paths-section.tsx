@@ -1,0 +1,180 @@
+"use client"
+
+import { useState } from "react"
+import Link from "next/link"
+import { ArrowRight, Building2, Calendar, CheckCircle2, Home, MessageCircle, PhoneCall } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent } from "@/components/ui/card"
+import { useScheduling } from "./scheduling-context"
+import { useSiteSettings } from "./site-settings-provider"
+import { CallbackForm } from "./callback-form"
+import {
+  MOBILE_COVERAGE_SHORT,
+  VISIT_TYPE_LABELS,
+  addressLines,
+  telHref,
+  whatsappUrl,
+  type VisitType,
+} from "@/lib/site"
+
+/**
+ * Homepage dual-path section: the clinic has two arms — the physical
+ * Round Rock office and a mobile home-visit service. Patients pick a
+ * path here, and the choice carries into the WhatsApp message and the
+ * callback form below. When the mobile arm is disabled in settings,
+ * only the clinic path renders.
+ */
+export function VisitPathsSection() {
+  const settings = useSiteSettings()
+  const { open: openScheduling } = useScheduling()
+  const [visitType, setVisitType] = useState<VisitType>("in-clinic")
+  const [callbackOpen, setCallbackOpen] = useState(false)
+  const [line1, line2] = addressLines(settings)
+  const mobileEnabled = settings.mobile.enabled
+
+  const paths: {
+    type: VisitType
+    icon: typeof Building2
+    title: string
+    summary: string
+    suits: string[]
+  }[] = [
+    {
+      type: "in-clinic",
+      icon: Building2,
+      title: "Visit Our Round Rock Clinic",
+      summary: `${line1}, ${line2}. Full therapy gym and treatment rooms, Mon–Fri ${settings.hours.weekday}.`,
+      suits: [
+        "You want the full clinic setup — therapy gym, treatment tables, and equipment",
+        "Your care involves return-to-sport testing or hands-on techniques best done in clinic",
+        "You prefer to keep treatment separate from home",
+      ],
+    },
+    ...(mobileEnabled
+      ? [
+          {
+            type: "home-visit" as VisitType,
+            icon: Home,
+            title: "We Come to You",
+            summary: `Mobile physical therapy at your home across ${MOBILE_COVERAGE_SHORT}. We bring the treatment table and equipment — contact us to confirm coverage at your address.`,
+            suits: [
+              "Driving or traveling is hard right now — after surgery, with limited mobility, or with dizziness",
+              "You want to practice mobility and balance in your own home, where it matters most",
+              "Your schedule makes getting to the clinic difficult",
+            ],
+          },
+        ]
+      : []),
+  ]
+
+  const whatsappMessage =
+    visitType === "home-visit"
+      ? "Hi Peak Kinetics, I'd like to ask about a home visit for physical therapy."
+      : "Hi Peak Kinetics, I'd like to ask about an in-clinic physical therapy visit."
+
+  return (
+    <section id="visit-options" className="py-20">
+      <div className="container mx-auto px-4">
+        <div className="mx-auto mb-12 max-w-3xl text-center">
+          <h2 className="mb-4 text-4xl font-bold text-foreground md:text-5xl">
+            Two Ways to <span className="text-primary">Get Care</span>
+          </h2>
+          <p className="text-xl text-muted-foreground">
+            {mobileEnabled
+              ? "Come to our Round Rock clinic, or have physical therapy come to your home. Pick the path that fits your life — we will help you confirm what is right for your condition."
+              : `Visit us at our Round Rock clinic at ${line1}, ${line2}.`}
+          </p>
+        </div>
+
+        <div className={`mx-auto grid max-w-5xl gap-6 ${mobileEnabled ? "md:grid-cols-2" : "max-w-2xl"}`}>
+          {paths.map((path) => {
+            const selected = visitType === path.type
+            return (
+              <Card
+                key={path.type}
+                className={`border-2 shadow-lg transition-all ${selected ? "border-primary" : "border-transparent"}`}
+              >
+                <CardContent className="flex h-full flex-col p-8">
+                  <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
+                    <path.icon className="h-6 w-6 text-primary" aria-hidden="true" />
+                  </div>
+                  <h3 className="mb-3 text-2xl font-bold text-foreground">{path.title}</h3>
+                  <p className="mb-5 leading-relaxed text-muted-foreground">{path.summary}</p>
+                  <ul className="mb-8 flex-1 space-y-3">
+                    {path.suits.map((item) => (
+                      <li key={item} className="flex items-start gap-2 text-muted-foreground">
+                        <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <Button
+                      variant={selected ? "default" : "outline"}
+                      aria-pressed={selected}
+                      onClick={() => setVisitType(path.type)}
+                    >
+                      {selected ? "Selected" : `Choose ${VISIT_TYPE_LABELS[path.type].toLowerCase()}`}
+                    </Button>
+                    {path.type === "home-visit" && (
+                      <Link
+                        href="/mobile-physical-therapy"
+                        className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-primary hover:underline"
+                      >
+                        How home visits work
+                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      </Link>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+            )
+          })}
+        </div>
+
+        <div className="mx-auto mt-10 max-w-3xl text-center">
+          <p className="mb-5 text-muted-foreground">
+            You chose: <strong className="text-foreground">{VISIT_TYPE_LABELS[visitType]}</strong>. Book now, or
+            message us and we will confirm the details with you.
+          </p>
+          <div className="flex flex-wrap justify-center gap-4">
+            <Button size="lg" onClick={openScheduling}>
+              <Calendar className="mr-2 h-5 w-5" aria-hidden="true" />
+              Book Online
+            </Button>
+            <Button asChild size="lg" variant="outline">
+              <a href={whatsappUrl(settings, whatsappMessage)} target="_blank" rel="noopener noreferrer">
+                <MessageCircle className="mr-2 h-5 w-5" aria-hidden="true" />
+                WhatsApp Us
+              </a>
+            </Button>
+            <Button asChild size="lg" variant="outline">
+              <a href={telHref(settings)} aria-label={`Call ${settings.name} at ${settings.phoneDisplay}`}>
+                Call {settings.phoneDisplay}
+              </a>
+            </Button>
+          </div>
+
+          <div className="mt-8 border-t border-border/60 pt-6">
+            {!callbackOpen ? (
+              <button
+                type="button"
+                onClick={() => setCallbackOpen(true)}
+                className="inline-flex min-h-11 items-center gap-2 px-2 font-semibold text-primary hover:underline"
+                aria-expanded={false}
+              >
+                <PhoneCall className="h-4 w-4" aria-hidden="true" />
+                Prefer we call you? Request a callback
+              </button>
+            ) : (
+              <div className="mx-auto max-w-xl text-left">
+                <h3 className="mb-4 text-lg font-semibold text-foreground">Request a Callback</h3>
+                <CallbackForm contextLabel="homepage visit options" defaultVisitType={visitType} />
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}

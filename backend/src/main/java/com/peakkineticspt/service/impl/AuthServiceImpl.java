@@ -3,6 +3,7 @@ package com.peakkineticspt.service.impl;
 import com.peakkineticspt.dto.AuthDTOs;
 import com.peakkineticspt.entity.PasswordResetToken;
 import com.peakkineticspt.entity.User;
+import com.peakkineticspt.exception.ApiException;
 import com.peakkineticspt.repository.PasswordResetTokenRepository;
 import com.peakkineticspt.repository.UserRepository;
 import com.peakkineticspt.service.IAuthService;
@@ -12,12 +13,19 @@ import io.opentelemetry.api.trace.Tracer;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.HexFormat;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -37,8 +45,19 @@ public class AuthServiceImpl implements IAuthService {
     public AuthDTOs.RegisterResponse register(AuthDTOs.RegisterRequest request) {
         Span span = tracer.spanBuilder("auth.register").startSpan();
         try {
+            // Registration creates an Administrator account, so it is NOT
+            // open to the public: allowed only for the very first account
+            // (bootstrap) or when an already-authenticated admin creates
+            // another admin. Everyone else gets a 403.
+            boolean bootstrap = userRepository.count() == 0;
+            if (!bootstrap && !callerIsAuthenticated()) {
+                span.setAttribute("register.outcome", "closed");
+                throw new ApiException(HttpStatus.FORBIDDEN,
+                        "Registration is closed. Ask an existing administrator to create your account.");
+            }
+
             if (userRepository.existsByEmail(request.getEmail())) {
-                throw new RuntimeException("Email already exists");
+                throw new ApiException(HttpStatus.CONFLICT, "Email already exists");
             }
 
             User admin = User.builder()
@@ -47,6 +66,7 @@ public class AuthServiceImpl implements IAuthService {
                     .lastName(request.getLastName())
                     .email(request.getEmail())
                     .passwordHash(passwordEncoder.encode(request.getPassword()))
+                    .passwordChangedAt(LocalDateTime.now())
                     .role("Administrator")
                     .build();
 
@@ -104,8 +124,11 @@ public class AuthServiceImpl implements IAuthService {
             userRepository.findByEmail(request.getEmail()).ifPresent(admin -> {
                 String token = UUID.randomUUID().toString();
 
+                // Store only the SHA-256 hash: a database leak must not
+                // hand out usable reset tokens. The raw token exists only
+                // in the email we send.
                 PasswordResetToken resetToken = PasswordResetToken.builder()
-                        .token(token)
+                        .token(sha256Hex(token))
                         .user(admin)
                         .expiresAt(LocalDateTime.now().plusHours(1))
                         .used(false)
@@ -126,19 +149,24 @@ public class AuthServiceImpl implements IAuthService {
     public void resetPassword(AuthDTOs.ResetPasswordRequest request) {
         Span span = tracer.spanBuilder("auth.resetPassword").startSpan();
         try {
-            PasswordResetToken resetToken = tokenRepository.findByToken(request.getToken())
-                    .orElseThrow(() -> new RuntimeException("Invalid or expired reset token"));
+            PasswordResetToken resetToken = tokenRepository.findByToken(sha256Hex(request.getToken()))
+                    .orElseThrow(() -> new ApiException("Invalid or expired reset token"));
 
             if (resetToken.getUsed() || resetToken.getExpiresAt().isBefore(LocalDateTime.now())) {
-                throw new RuntimeException("Invalid or expired reset token");
+                throw new ApiException("Invalid or expired reset token");
             }
 
             User admin = resetToken.getUser();
             admin.setPasswordHash(passwordEncoder.encode(request.getNewPassword()));
+            // Kills every JWT issued before now (see JwtAuthenticationFilter).
+            admin.setPasswordChangedAt(LocalDateTime.now());
             userRepository.save(admin);
 
-            resetToken.setUsed(true);
-            tokenRepository.save(resetToken);
+            // Burn this token and every other outstanding token for the user.
+            tokenRepository.findByUserAndUsedFalse(admin).forEach(t -> {
+                t.setUsed(true);
+                tokenRepository.save(t);
+            });
 
             emailService.sendPasswordChangedEmail(admin.getEmail(), admin.getFullName());
 
@@ -164,5 +192,21 @@ public class AuthServiceImpl implements IAuthService {
 
     private String formatDateTime(LocalDateTime dateTime) {
         return dateTime != null ? dateTime.format(DateTimeFormatter.ISO_DATE_TIME) : null;
+    }
+
+    private boolean callerIsAuthenticated() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        return auth != null && auth.isAuthenticated()
+                && !"anonymousUser".equals(auth.getPrincipal());
+    }
+
+    private static String sha256Hex(String value) {
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256")
+                    .digest(value.getBytes(StandardCharsets.UTF_8));
+            return HexFormat.of().formatHex(digest);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 unavailable", e);
+        }
     }
 }

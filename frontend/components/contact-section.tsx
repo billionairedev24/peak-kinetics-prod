@@ -5,10 +5,13 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
-import { MapPin, Phone, Mail, Clock, MessageSquare, AlertCircle, Map } from "lucide-react"
+import { MapPin, Phone, Mail, Clock, MessageSquare, AlertCircle, Map, Home } from "lucide-react"
 import { SuccessToast } from "@/components/ui/success-toast"
 import { API_ENDPOINTS } from "@/lib/api-config"
 import { Turnstile } from "@/components/turnstile"
+import { useSiteSettings } from "./site-settings-provider"
+import { addressLines, mapsEmbedUrl, mapsSearchUrl, telHref, visitTypeApiValue, type VisitType } from "@/lib/site"
+import { VisitTypeSelector } from "@/components/visit-type-selector"
 
 interface FormData {
   firstName: string
@@ -29,6 +32,8 @@ interface FormErrors {
 }
 
 export function ContactSection() {
+  const settings = useSiteSettings()
+  const [visitType, setVisitType] = useState<VisitType>("in-clinic")
   const [formData, setFormData] = useState<FormData>({
     firstName: "",
     lastName: "",
@@ -47,19 +52,17 @@ export function ContactSection() {
   const handleTurnstile = useCallback((token: string) => setTurnstileToken(token), [])
 
   const handleGetDirections = () => {
-    const address = "1 Chisholm Trail, Suite 450, Round Rock, TX 78681"
-    const googleMapsUrl = `https://www.google.com/maps/search/${encodeURIComponent(address)}`
-    window.open(googleMapsUrl, "_blank")
+    window.open(mapsSearchUrl(settings), "_blank")
   }
 
   const handleCallNow = () => {
-    window.location.href = "tel:+17373682653"
+    window.location.href = telHref(settings)
   }
 
   const handleSendEmail = () => {
     const subject = encodeURIComponent("Inquiry from Peak Kinetics Website")
     const body = encodeURIComponent("Hello Peak Kinetics team,\n\nI would like to inquire about...")
-    window.location.href = `mailto:info@peakkineticspt.com?subject=${subject}&body=${body}`
+    window.location.href = `mailto:${settings.email}?subject=${subject}&body=${body}`
   }
 
   const validateForm = (): boolean => {
@@ -76,6 +79,8 @@ export function ContactSection() {
     }
 
     setErrors(newErrors)
+    const firstInvalid = (["email", "message"] as const).find((f) => newErrors[f])
+    if (firstInvalid) document.getElementById(`contact-${firstInvalid}`)?.focus()
     return Object.keys(newErrors).length === 0
   }
 
@@ -101,9 +106,8 @@ export function ContactSection() {
         phone: formData.phone.trim() || null,
         address: formData.address.trim() || null,
         message: formData.message.trim(),
+        visitType: visitTypeApiValue(visitType),
       }
-
-      console.log("[v0] Sending message with data:", requestData)
 
       const response = await fetch(API_ENDPOINTS.messages.create, {
         method: "POST",
@@ -133,8 +137,8 @@ export function ContactSection() {
         setToastMessage(result.error || "Error sending message. Please try again.")
         setShowError(true)
       }
-    } catch (error) {
-      console.error("[v0] Error sending message:", error)
+    } catch {
+      console.error("Error sending message")
       setToastMessage("Error sending message. Please try again.")
       setShowError(true)
     } finally {
@@ -146,30 +150,43 @@ export function ContactSection() {
     {
       icon: MapPin,
       title: "Visit Us",
-      details: ["1 Chisholm Trail, Suite 450", "Round Rock, TX 78681"],
+      details: addressLines(settings),
       action: "Get Directions",
       handler: handleGetDirections,
     },
     {
       icon: Phone,
       title: "Call Us",
-      details: ["737-368-2653", "Available 24/7"],
+      details: [settings.phoneDisplay, `Mon–Fri ${settings.hours.weekday}`],
       action: "Call Now",
       handler: handleCallNow,
     },
     {
       icon: Mail,
       title: "Email Us",
-      details: ["info@peakkineticspt.com", "We respond within 2 hours"],
+      details: [settings.email, "We respond within 2 hours"],
       action: "Send Email",
       handler: handleSendEmail,
     },
+    ...(settings.mobile.enabled
+      ? [
+          {
+            icon: Home,
+            title: "Home Visits",
+            details: ["Across the greater Round Rock & Austin area", "We bring the table & equipment"],
+            action: "How Home Visits Work",
+            handler: () => {
+              window.location.href = "/mobile-physical-therapy"
+            },
+          },
+        ]
+      : []),
   ]
 
   const hours = [
-    { day: "Monday - Friday", time: "7:00 AM - 7:00 PM" },
-    { day: "Saturday", time: "8:00 AM - 2:00 PM" },
-    { day: "Sunday", time: "Closed" },
+    { day: "Monday - Friday", time: settings.hours.weekday },
+    { day: "Saturday", time: settings.hours.saturday },
+    { day: "Sunday", time: settings.hours.sunday },
   ]
 
   return (
@@ -191,7 +208,7 @@ export function ContactSection() {
 
             <div className="space-y-12">
               {/* Quick Contact Cards */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className={`grid grid-cols-1 gap-6 md:grid-cols-2 ${settings.mobile.enabled ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
                 {contactInfo.map((info) => (
                     <Card
                         key={info.title}
@@ -211,7 +228,7 @@ export function ContactSection() {
                             ))}
                             <Button
                                 variant="link"
-                                className="p-0 h-auto text-primary hover:text-primary/80 text-sm mt-3 font-semibold"
+                                className="p-0 h-auto text-primary hover:text-accent text-sm mt-3 font-semibold"
                                 onClick={info.handler}
                             >
                               {info.action} →
@@ -234,82 +251,103 @@ export function ContactSection() {
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-6">
+                    {settings.mobile.enabled && (
+                      <div>
+                        <span className="text-sm font-medium text-foreground mb-2 block">How would you like to be seen?</span>
+                        <VisitTypeSelector value={visitType} onChange={setVisitType} idPrefix="contact-visit" />
+                        {visitType === "home-visit" && (
+                          <p className="mt-2 text-sm text-muted-foreground">
+                            For a home visit, please include your home address below so we can confirm coverage.
+                          </p>
+                        )}
+                      </div>
+                    )}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
-                        <label className="text-sm font-medium text-foreground mb-2 block">First Name</label>
+                        <label htmlFor="contact-firstName" className="text-sm font-medium text-foreground mb-2 block">First Name</label>
                         <Input
                             placeholder="John"
                             className="bg-background"
                             value={formData.firstName}
-                            onChange={(e) => handleInputChange("firstName", e.target.value)}
+                            id="contact-firstName" autoComplete="given-name" onChange={(e) => handleInputChange("firstName", e.target.value)}
                         />
                       </div>
                       <div>
-                        <label className="text-sm font-medium text-foreground mb-2 block">Last Name</label>
+                        <label htmlFor="contact-lastName" className="text-sm font-medium text-foreground mb-2 block">Last Name</label>
                         <Input
                             placeholder="Doe"
                             className="bg-background"
                             value={formData.lastName}
-                            onChange={(e) => handleInputChange("lastName", e.target.value)}
+                            id="contact-lastName" autoComplete="family-name" onChange={(e) => handleInputChange("lastName", e.target.value)}
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="text-sm font-medium text-foreground mb-2 block">Phone</label>
+                      <label htmlFor="contact-phone" className="text-sm font-medium text-foreground mb-2 block">Phone</label>
                       <Input
                           type="tel"
-                          placeholder="737-368-2653"
+                          placeholder={settings.phoneDisplay}
                           className="bg-background"
                           value={formData.phone}
-                          onChange={(e) => handleInputChange("phone", e.target.value)}
+                          id="contact-phone" autoComplete="tel" inputMode="tel" onChange={(e) => handleInputChange("phone", e.target.value)}
                       />
                     </div>
 
                     <div>
-                      <label className="text-sm font-medium text-foreground mb-2 block">Address</label>
+                      <label htmlFor="contact-address" className="text-sm font-medium text-foreground mb-2 block">Address</label>
                       <Input
                           placeholder="123 Main Street, City, State 12345"
                           className="bg-background"
                           value={formData.address}
-                          onChange={(e) => handleInputChange("address", e.target.value)}
+                          id="contact-address" autoComplete="street-address" onChange={(e) => handleInputChange("address", e.target.value)}
                       />
                     </div>
 
                     <div>
-                      <label className="text-sm font-medium text-foreground mb-2 block">
-                        Email <span className="text-red-500">*</span>
+                      <label htmlFor="contact-email" className="text-sm font-medium text-foreground mb-2 block">
+                        Email <span className="text-red-600" aria-hidden="true">*</span>
                       </label>
                       <Input
+                          id="contact-email"
                           type="email"
+                          autoComplete="email"
+                          inputMode="email"
+                          aria-required="true"
+                          aria-invalid={Boolean(errors.email)}
+                          aria-describedby={errors.email ? "contact-email-error" : undefined}
                           placeholder="john.doe@example.com"
                           className={`bg-background ${errors.email ? "border-red-500" : ""}`}
                           value={formData.email}
                           onChange={(e) => handleInputChange("email", e.target.value)}
                       />
                       {errors.email && (
-                          <div className="flex items-center gap-1 mt-1 text-red-500 text-sm">
-                            <AlertCircle className="h-3 w-3" />
+                          <p id="contact-email-error" role="alert" className="flex items-center gap-1 mt-1 text-red-600 text-sm font-medium">
+                            <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                             {errors.email}
-                          </div>
+                          </p>
                       )}
                     </div>
 
                     <div>
-                      <label className="text-sm font-medium text-foreground mb-2 block">
-                        Message <span className="text-red-500">*</span>
+                      <label htmlFor="contact-message" className="text-sm font-medium text-foreground mb-2 block">
+                        Message <span className="text-red-600" aria-hidden="true">*</span>
                       </label>
                       <Textarea
+                          id="contact-message"
+                          aria-required="true"
+                          aria-invalid={Boolean(errors.message)}
+                          aria-describedby={errors.message ? "contact-message-error" : undefined}
                           placeholder="Tell us about your condition, goals, or any questions you have..."
                           className={`bg-background min-h-[100px] ${errors.message ? "border-red-500" : ""}`}
                           value={formData.message}
                           onChange={(e) => handleInputChange("message", e.target.value)}
                       />
                       {errors.message && (
-                          <div className="flex items-center gap-1 mt-1 text-red-500 text-sm">
-                            <AlertCircle className="h-3 w-3" />
+                          <p id="contact-message-error" role="alert" className="flex items-center gap-1 mt-1 text-red-600 text-sm font-medium">
+                            <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                             {errors.message}
-                          </div>
+                          </p>
                       )}
                     </div>
 
@@ -317,7 +355,7 @@ export function ContactSection() {
 
                     <Button
                         size="lg"
-                        className="modern-button bg-primary hover:bg-primary/90 shadow-lg w-full"
+                        className="modern-button bg-primary hover:bg-accent shadow-lg w-full"
                         onClick={handleSendMessage}
                         disabled={isSubmitting}
                     >
@@ -345,7 +383,7 @@ export function ContactSection() {
                       <div className="w-full h-80 rounded-b-lg overflow-hidden">
                         <iframe
                             title="Peak Kinetics location on Google Maps"
-                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3429.7891234567!2d-97.7299!3d30.4969!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8644b3b3b3b3b3b3%3A0x1234567890abcdef!2s1%20Chisholm%20Trail%2C%20Suite%20450%2C%20Round%20Rock%2C%20TX%2078681!5e0!3m2!1sen!2sus!4v1234567890"
+                            src={mapsEmbedUrl(settings)}
                             width="100%"
                             height="100%"
                             style={{ border: 0 }}

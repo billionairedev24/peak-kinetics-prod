@@ -1,16 +1,42 @@
 # Cloudflare Workers + Static Assets config for the Next.js frontend.
-# Built via `pnpm run pages:build` (next-on-pages), which writes:
-#   .vercel/output/static/_worker.js/index.js   ← runtime Worker (dynamic routes)
-#   .vercel/output/static/                       ← static files (served by [assets])
+# Built via `pnpm run pages:build` (OpenNext Cloudflare adapter), which writes:
+#   .open-next/worker.js   <- runtime Worker (Next.js Node.js runtime)
+#   .open-next/assets/     <- static files (served by [assets])
 # Deployed via `wrangler deploy` from the Cloudflare dashboard's git integration.
+# See docs/opennext-migration.md for the one-time setup steps.
 name = "peak-kinetics-prod"
-main = ".vercel/output/static/_worker.js/index.js"
+main = ".open-next/worker.js"
 compatibility_date = "2025-04-01"
 compatibility_flags = ["nodejs_compat"]
 
 [assets]
-directory = ".vercel/output/static"
+directory = ".open-next/assets"
 binding = "ASSETS"
+
+# Lets the Worker invoke itself; OpenNext uses this for ISR revalidation.
+[[services]]
+binding = "WORKER_SELF_REFERENCE"
+service = "peak-kinetics-prod"
+
+# ISR / data-cache storage (writable incremental cache).
+# Create the bucket once before the first deploy:
+#   wrangler r2 bucket create peak-kinetics-inc-cache
+[[r2_buckets]]
+binding = "NEXT_INC_CACHE_R2_BUCKET"
+bucket_name = "peak-kinetics-inc-cache"
+
+# Durable Object queue that de-duplicates ISR revalidations.
+[[durable_objects.bindings]]
+name = "NEXT_CACHE_DO_QUEUE"
+class_name = "DOQueueHandler"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["DOQueueHandler"]
+
+# Enables next/image optimization via Cloudflare Images.
+[images]
+binding = "IMAGES"
 
 # Environment variables for production builds.
 # NEXT_PUBLIC_* values must be set at build time, not at runtime — define them
@@ -19,3 +45,5 @@ binding = "ASSETS"
 [vars]
 NEXT_PUBLIC_API_URL = "https://api.peakkineticspt.com"
 # NEXT_PUBLIC_TURNSTILE_SITE_KEY is set in dashboard (per-environment).
+# NEXT_PUBLIC_CF_ANALYTICS_TOKEN is set in dashboard (per-environment);
+# Cloudflare Web Analytics stays off until it is set.

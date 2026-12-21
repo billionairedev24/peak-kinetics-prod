@@ -41,6 +41,10 @@ public class MessageDTOs {
         @NotBlank(message = "Message is required")
         @Size(min = 10, max = 2000, message = "Message must be between 10 and 2000 characters")
         private String message;
+
+        /** IN_CLINIC or HOME_VISIT; optional for older clients. */
+        @Pattern(regexp = "^(IN_CLINIC|HOME_VISIT)$", message = "Visit type must be IN_CLINIC or HOME_VISIT")
+        private String visitType;
     }
 
     /**
@@ -62,6 +66,7 @@ public class MessageDTOs {
         private String phone;
         private String address;
         private String message;
+        private String visitType;
         private Boolean read;
         private LocalDateTime createdAt;
         private LocalDateTime updatedAt;

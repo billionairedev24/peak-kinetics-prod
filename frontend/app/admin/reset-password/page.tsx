@@ -80,7 +80,7 @@ export default function ResetPasswordPage() {
             </div>
             <h1 className="text-2xl font-bold text-gray-900 mb-2">Password Reset Successful</h1>
             <p className="text-gray-600 mb-6">Your password has been updated successfully.</p>
-            <p className="text-sm text-gray-500">Redirecting to sign in...</p>
+            <p className="text-sm text-slate-600">Redirecting to sign in...</p>
           </div>
         </div>
       </div>

@@ -2,8 +2,11 @@ name: CI
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, release-2]
   pull_request:
+
+permissions:
+  contents: read
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -19,9 +22,11 @@ jobs:
           java-version: "21"
           distribution: temurin
           cache: maven
-      - name: Test backend
+      - name: Build and test backend
         working-directory: backend
-        run: ./mvnw -B test
+        # verify = compile + tests + packaging; exercises the Flyway
+        # migrations against the test database.
+        run: ./mvnw -B verify
 
   frontend-build:
     runs-on: ubuntu-latest
@@ -39,9 +44,11 @@ jobs:
       - name: Typecheck
         working-directory: frontend
         run: pnpm typecheck
-      - name: Build
+      - name: Build (OpenNext / Cloudflare)
         working-directory: frontend
-        run: pnpm build
+        # pages:build runs the Next.js build and bundles the Worker,
+        # so this verifies the deployable artifact end to end.
+        run: pnpm pages:build
 
   e2e:
     runs-on: ubuntu-latest

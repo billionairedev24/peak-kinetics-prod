@@ -1,5 +1,6 @@
 package com.peakkineticspt.controller;
 
+import com.peakkineticspt.config.PublicCacheControl;
 import com.peakkineticspt.dto.BlogDTOs;
 import com.peakkineticspt.service.IBlogService;
 import jakarta.validation.Valid;
@@ -39,20 +40,35 @@ public class BlogController {
             @RequestParam(required = false) String tags) {
 
         Page<BlogDTOs.BlogResponse> posts = blogService.getAllPosts(status, slug, limit, offset, tags);
-        return ResponseEntity.ok(Map.of(
+        Map<String, Object> body = Map.of(
                 "success", true,
                 "data", posts.getContent(),
                 "total", posts.getTotalElements(),
                 "page", posts.getNumber(),
-                "pageSize", posts.getSize()));
+                "pageSize", posts.getSize());
+        // Only published listings are publicly cacheable; any other status
+        // filter (e.g. admin draft views) must stay dynamic.
+        if (status == null || "published".equalsIgnoreCase(status)) {
+            return ResponseEntity.ok()
+                    .cacheControl(PublicCacheControl.publicContent())
+                    .body(body);
+        }
+        return ResponseEntity.ok(body);
     }
 
     @GetMapping("/{postId}")
     public ResponseEntity<Map<String, Object>> getPost(@PathVariable long postId) {
         BlogDTOs.BlogResponse post = blogService.getPostById(postId);
-        return ResponseEntity.ok(Map.of(
+        Map<String, Object> body = Map.of(
                 "success", true,
-                "data", post));
+                "data", post);
+        // Drafts stay dynamic; published posts are publicly cacheable.
+        if ("published".equalsIgnoreCase(post.getStatus())) {
+            return ResponseEntity.ok()
+                    .cacheControl(PublicCacheControl.publicContent())
+                    .body(body);
+        }
+        return ResponseEntity.ok(body);
     }
 
     @PostMapping("/admin/{authorId}")

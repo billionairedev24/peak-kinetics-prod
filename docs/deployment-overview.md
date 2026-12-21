@@ -61,7 +61,7 @@ The biggest source of confusion in this stack is that **the frontend and backend
 | **Raw platform URL** | `peak-kinetics-frontend.pages.dev` | `peak-kinetics-api.fly.dev` |
 | **Production hostname** | `peakkineticspt.com` + `www.peakkineticspt.com` | `api.peakkineticspt.com` |
 | **TLS cert** | Issued by Cloudflare automatically when you attach the custom domain | Issued by Let's Encrypt via `flyctl certs add` |
-| **Build** | `next build && next-on-pages` (run by Cloudflare on git push) | `mvn package` then Docker, run by Fly's remote builder on `flyctl deploy` |
+| **Build** | `pnpm pages:build` (OpenNext adapter; run by Cloudflare on git push) | `mvn package` then Docker, run by Fly's remote builder on `flyctl deploy` |
 | **Deploy trigger** | git push to `main` (Pages reads the GitHub repo) | `flyctl deploy` from your laptop, or a GitHub Action |
 | **Secrets / env vars** | Cloudflare Pages dashboard → project → Settings → Environment Variables, OR `wrangler.toml` `[vars]` block | `flyctl secrets set --app peak-kinetics-api ...` |
 | **Database access** | **Never.** Frontend never touches the DB directly | Yes — connects to Aiven Postgres |
@@ -110,7 +110,7 @@ This is the order that *makes sense* — each step depends on the previous one. 
    - **Production branch**: `main`
    - **Framework preset**: Next.js
    - **Build command**: `pnpm install && pnpm pages:build`
-   - **Build output directory**: `.vercel/output/static`
+   - **Deploy command**: `npx wrangler deploy` (deployment is driven by `frontend/wrangler.toml`; see `docs/opennext-migration.md`)
    - **Root directory**: `frontend`
 8. In the project's **Settings → Environment Variables**, add `NEXT_PUBLIC_API_URL=https://api.peakkineticspt.com` for **Production** (and for **Preview** if you want previews to hit prod, otherwise point them at a staging API). Add `NEXT_PUBLIC_TURNSTILE_SITE_KEY` once you have it.
 9. Trigger a build (push to `main` or click **Retry deployment**). After it succeeds, the site is live at `peak-kinetics-frontend.pages.dev`.
@@ -148,8 +148,7 @@ flyctl deploy --remote-only --app peak-kinetics-api
 **Manual override (rare — for one-off testing):**
 ```bash
 cd frontend
-pnpm pages:build
-npx wrangler pages deploy .vercel/output/static --project-name peak-kinetics-frontend
+pnpm deploy
 ```
 
 **Preview deploys:** every non-`main` branch and every PR gets its own auto-deployed preview URL like `<commit-sha>.peak-kinetics-frontend.pages.dev`. Useful for review without touching prod.

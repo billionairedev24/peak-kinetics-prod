@@ -1,7 +1,9 @@
 import { Heart, Clock, MapPin, Phone, Calendar, FileText, Users, Award } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { getSiteSettings } from "@/lib/site-settings-server"
 
-export function PatientCareSection() {
+export async function PatientCareSection() {
+  const settings = await getSiteSettings()
   const careFeatures = [
     {
       icon: Clock,
@@ -80,13 +82,13 @@ export function PatientCareSection() {
           <div
             className="h-96 bg-cover bg-center relative"
             style={{
-              backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.4)), url('/therapist-home-visit-welcoming-patient.jpg')`,
+              backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.78), rgba(0, 0, 0, 0.68)), url('/therapist-home-visit-welcoming-patient.jpg')`,
             }}
           >
             <div className="absolute inset-0 flex items-center justify-center">
               <div className="text-center text-white p-6">
                 <h3 className="text-3xl md:text-5xl font-black mb-6 tracking-tight">Professional Care, Anywhere</h3>
-                <p className="text-xl opacity-95 max-w-2xl mx-auto font-medium leading-relaxed">
+                <p className="text-xl max-w-2xl mx-auto font-medium leading-relaxed">
                   We bring elite-level equipment and expert clinical knowledge to your front door, providing a premium recovery experience in your own space.
                 </p>
               </div>
@@ -188,7 +190,7 @@ export function PatientCareSection() {
 
         {/* Contact Information */}
         <div className="text-center bg-gradient-to-r from-primary/5 to-accent/5 rounded-3xl p-8 md:p-12 border border-primary/20">
-          <h3 className="text-2xl md:text-3xl font-bold text-foreground mb-6">Ready to Start Your Recovery Journey?</h3>
+          <h3 className="text-2xl md:text-3xl font-bold text-foreground mb-6">Ready to Start Your Recovery?</h3>
           <p className="text-muted-foreground mb-8 max-w-2xl mx-auto text-pretty">
             Contact us today to schedule your comprehensive evaluation and take the first step toward better health and
             mobility.
@@ -203,7 +205,7 @@ export function PatientCareSection() {
               className="border-primary text-primary hover:bg-primary hover:text-white bg-transparent"
             >
               <Phone className="h-5 w-5 mr-2" />
-              Call 737-368-2653
+              Call {settings.phoneDisplay}
             </Button>
           </div>
         </div>

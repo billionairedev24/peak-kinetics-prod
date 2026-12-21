@@ -201,7 +201,7 @@ export default function AdminVideosPage() {
                             </div>
                         </div>
 
-                        <Button className="w-full mt-4 bg-primary hover:bg-primary/90" onClick={handleSaveVideo} disabled={!videoUrl || !title}>
+                        <Button className="w-full mt-4 bg-primary hover:bg-accent" onClick={handleSaveVideo} disabled={!videoUrl || !title}>
                             <Plus className="w-4 h-4 mr-2" /> Save Video Entry
                         </Button>
                     </CardContent>
@@ -237,12 +237,12 @@ export default function AdminVideosPage() {
                                     />
                                 ) : (
                                     <div className="flex flex-col items-center gap-2">
-                                        <VideoIcon className="w-10 h-10 text-white/20" />
-                                        <span className="text-[10px] text-white/30 font-medium">NO THUMBNAIL</span>
+                                        <VideoIcon className="w-10 h-10 text-slate-300" />
+                                        <span className="text-[10px] text-white font-semibold">NO THUMBNAIL</span>
                                     </div>
                                 )}
                                 <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                                    <div className="w-12 h-12 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center border border-white/30 text-white">
+                                    <div className="w-12 h-12 rounded-full bg-slate-900/90 flex items-center justify-center border border-white/60 text-white">
                                         <Play className="w-6 h-6 fill-current" />
                                     </div>
                                 </div>

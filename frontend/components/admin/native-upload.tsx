@@ -145,7 +145,7 @@ export function NativeUpload({ onUploadComplete, onUploadError }: NativeUploadPr
 
             {!isUploading ? (
                 <div
-                    className={`w-full border-2 border-dashed rounded-xl py-12 flex flex-col items-center justify-center gap-2 cursor-pointer transition-all duration-200 ${isDragging ? "bg-primary/10 border-primary shadow-inner" : "hover:bg-muted/50 border-muted-foreground/20"
+                    className={`w-full border-2 border-dashed rounded-xl py-12 flex flex-col items-center justify-center gap-2 cursor-pointer transition-all duration-200 ${isDragging ? "bg-primary/10 border-primary shadow-inner" : "hover:bg-muted/50 border-slate-400"
                         }`}
                     onClick={() => fileInputRef.current?.click()}
                     onDragOver={onDragOver}
@@ -153,7 +153,7 @@ export function NativeUpload({ onUploadComplete, onUploadError }: NativeUploadPr
                     onDrop={onDrop}
                 >
                     <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-1">
-                        <Upload className={`w-6 h-6 ${isDragging ? "text-primary animate-bounce" : "text-primary/60"}`} />
+                        <Upload className={`w-6 h-6 ${isDragging ? "text-primary animate-bounce" : "text-primary"}`} />
                     </div>
                     <div className="text-center">
                         <p className="text-sm font-semibold">

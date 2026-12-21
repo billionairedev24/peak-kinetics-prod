@@ -19,4 +19,7 @@ public interface BlogPostRepository extends JpaRepository<BlogPost, Long> {
 
     @Query("SELECT b FROM BlogPost b JOIN b.tags t WHERE t IN :tags")
     Page<BlogPost> findByTagsIn(@Param("tags") List<String> tags, Pageable pageable);
+
+    @Query("SELECT b FROM BlogPost b JOIN b.tags t WHERE b.status = :status AND t IN :tags")
+    Page<BlogPost> findByStatusAndTagsIn(@Param("status") String status, @Param("tags") List<String> tags, Pageable pageable);
 }

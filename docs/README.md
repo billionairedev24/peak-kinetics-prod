@@ -17,8 +17,22 @@ Sequential playbooks. Each document is self-contained but assumes the previous s
 3. **[week2-manual-steps.md](week2-manual-steps.md)** — **Cloudflare Pages + R2 + Access + Turnstile.** Provision the R2 bucket, Zero Trust / Access application (gates `/admin/*`), Turnstile site (bot-protects public forms), connect Pages to Git, DNS cutover.
 4. **[week3-manual-steps.md](week3-manual-steps.md)** — **Observability.** Cloudflare Web Analytics beacon, UptimeRobot monitors, Aiven backup verification drill, Google / Bing Search Console submission.
 
+## Operations runbooks — day-to-day procedures
+
+Step-by-step procedures for running the platform (deploy, secrets,
+rollback, go-live). **Canonical for operations** — where a week-*
+playbook overlaps a runbook, follow the runbook.
+
+- **[runbooks/README.md](runbooks/README.md)** — runbook index and quick answers.
+- **[runbooks/go-live-checklist.md](runbooks/go-live-checklist.md)** — taking release-2 to production, end to end.
+- **[runbooks/secrets-inventory.md](runbooks/secrets-inventory.md)** — every secret/env var, one table.
+
 ## Reference
 
+- **[api-cost.md](api-cost.md)** — Phase 5 caching design and the cheapest-hosting decision.
+- **[security-review.md](security-review.md)** — 2026-12-20 security audit: findings, fixes, residual risks.
+- **[google-seo.md](google-seo.md)** — Google Business Profile / Search Console playbook.
+- **[opennext-migration.md](opennext-migration.md)** — next-on-pages → OpenNext adapter migration record.
 - **[bodymap-v2.md](bodymap-v2.md)** — how to swap the hand-authored SVG body silhouette for a licensed anatomical illustration (sources, integration steps) when you want a more realistic look.
 
 ## Where to find what

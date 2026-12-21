@@ -1,20 +1,31 @@
 import type { Metadata } from "next"
-import { SERVICES, SITE } from "@/lib/site"
+import { breadcrumbJsonLd, serviceJsonLd, serviceMetadata } from "@/lib/seo"
+import { SERVICES } from "@/lib/site"
+import { jsonLd } from "@/lib/json-ld"
+import { getSiteSettings } from "@/lib/site-settings-server"
 
 const SERVICE = SERVICES.find((s) => s.slug === "wellness-program")!
 
-export const metadata: Metadata = {
-    title: `${SERVICE.title} — ${SITE.name}`,
-    description: SERVICE.description,
-    alternates: { canonical: `${SITE.url}/services/${SERVICE.slug}` },
-    openGraph: {
-        title: `${SERVICE.title} — ${SITE.name}`,
-        description: SERVICE.description,
-        url: `${SITE.url}/services/${SERVICE.slug}`,
-        type: "article",
-    },
-}
+export const metadata: Metadata = serviceMetadata("wellness-program")
 
-export default function Layout({ children }: { children: React.ReactNode }) {
-    return children
+export default async function Layout({ children }: { children: React.ReactNode }) {
+    const settings = await getSiteSettings()
+    return (
+        <>
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{
+                    __html: jsonLd([
+                        serviceJsonLd("wellness-program", settings.mobile.enabled ? settings.mobile.serviceAreas : [settings.city]),
+                        breadcrumbJsonLd([
+                            { name: "Home", path: "/" },
+                            { name: "Services", path: "/#services" },
+                            { name: SERVICE.title, path: "/services/wellness-program" },
+                        ]),
+                    ]),
+                }}
+            />
+            {children}
+        </>
+    )
 }

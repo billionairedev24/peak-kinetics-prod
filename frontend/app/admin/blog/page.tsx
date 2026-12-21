@@ -152,7 +152,7 @@ export default function AdminBlogPage() {
 
         <Card className="p-4">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-500" />
             <Input
                 placeholder="Search posts by title, content, or tags..."
                 value={searchQuery}
@@ -208,7 +208,7 @@ export default function AdminBlogPage() {
                           </div>
                       ) : (
                           <div className="h-48 bg-gradient-to-br from-sky-100 to-blue-100 flex items-center justify-center">
-                            <FileText className="h-16 w-16 text-sky-300" />
+                            <FileText className="h-16 w-16 text-sky-600" />
                           </div>
                       )}
                       <div className="p-6 flex-1 flex flex-col">
@@ -229,7 +229,7 @@ export default function AdminBlogPage() {
                         <p className="text-gray-600 text-sm mb-4 line-clamp-3 flex-1">{post.excerpt}</p>
 
                         <div className="flex items-center justify-between pt-4 border-t border-gray-200">
-                          <div className="flex items-center gap-2 text-xs text-gray-500">
+                          <div className="flex items-center gap-2 text-xs text-slate-600">
                             <Calendar className="h-3 w-3" />
                             {new Date(post.publishedAt).toLocaleDateString("en-US", {
                               month: "short",

@@ -1,5 +1,6 @@
 package com.peakkineticspt.controller;
 
+import com.peakkineticspt.config.PublicCacheControl;
 import com.peakkineticspt.dto.VideoDTOs;
 import com.peakkineticspt.service.IVideoService;
 import jakarta.validation.Valid;
@@ -48,9 +49,11 @@ public class VideoController {
 
     @GetMapping("/{id}")
     public ResponseEntity<Map<String, Object>> getVideoById(@PathVariable Long id) {
-        return ResponseEntity.ok(Map.of(
-                "success", true,
-                "data", videoService.getVideoById(id)));
+        return ResponseEntity.ok()
+                .cacheControl(PublicCacheControl.publicContent())
+                .body(Map.of(
+                        "success", true,
+                        "data", videoService.getVideoById(id)));
     }
 
     @GetMapping
@@ -61,9 +64,11 @@ public class VideoController {
         } else {
             videos = videoService.getAllVideos();
         }
-        return ResponseEntity.ok(Map.of(
-                "success", true,
-                "data", videos,
-                "total", videos.size()));
+        return ResponseEntity.ok()
+                .cacheControl(PublicCacheControl.publicContent())
+                .body(Map.of(
+                        "success", true,
+                        "data", videos,
+                        "total", videos.size()));
     }
 }

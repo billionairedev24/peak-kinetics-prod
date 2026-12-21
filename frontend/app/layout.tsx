@@ -3,6 +3,12 @@ import type { Metadata } from "next"
 import { Playfair_Display, Source_Sans_3 } from "next/font/google"
 import { Suspense } from "react"
 import { SchedulingProvider } from "@/components/scheduling-context"
+import { SiteSettingsProvider } from "@/components/site-settings-provider"
+import { ReviewsSummaryProvider } from "@/components/reviews-summary-provider"
+import { getReviewsSummary } from "@/lib/public-data-server"
+import { getSiteSettings } from "@/lib/site-settings-server"
+import { CLINIC_GEO, MOBILE_COVERAGE_SHORT, SERVICES, mapsSearchUrl, openingHoursSpecification, openingHoursString } from "@/lib/site"
+import { jsonLd } from "@/lib/json-ld"
 import { WebAnalytics } from "@/components/web-analytics"
 import "./globals.css"
 
@@ -19,14 +25,16 @@ const sourceSans = Source_Sans_3({
 })
 
 export const metadata: Metadata = {
-  title: "Peak Kinetics - Physical Therapy & Movement Science in Austin, Texas",
+  metadataBase: new URL("https://peakkineticspt.com"),
+  title: {
+    default: "Physical Therapy in Round Rock, TX | Peak Kinetics",
+    template: "%s | Peak Kinetics Physical Therapy",
+  },
   description:
-    "Award-winning physical therapy clinic in Austin, TX specializing in sports medicine, injury recovery, movement science, and biomechanics. Personalized rehabilitation with insurance and cash pay options. Expert therapists serving Austin and surrounding areas.",
-  keywords:
-    "physical therapy Austin TX, sports medicine, injury recovery, movement science, rehabilitation, physical therapist, orthopedic therapy, biomechanics, pain management, performance training, athlete recovery, physical therapy near me, PT Austin, therapy services Texas",
-  authors: [{ name: "Peak Kinetics", url: "https://peakkineticspt.com" }],
-  creator: "Peak Kinetics",
-  publisher: "Peak Kinetics",
+    "Physical therapy in Round Rock, TX — in-clinic and home visits for orthopedics, vestibular, and sports rehab, led by Dr. Kayode Ojetola, PT, DPT. Call 737-368-2653.",
+  authors: [{ name: "Peak Kinetics Physical Therapy", url: "https://peakkineticspt.com" }],
+  creator: "Peak Kinetics Physical Therapy",
+  publisher: "Peak Kinetics Physical Therapy",
   formatDetection: {
     email: false,
     telephone: true,
@@ -41,15 +49,12 @@ export const metadata: Metadata = {
     "max-image-preview": "large",
     "max-video-preview": -1,
   },
-  verification: {
-    google: "your-google-verification-code",
-  },
   alternates: {
     canonical: "https://peakkineticspt.com",
   },
   // Icon links generated as <link> tags. Files served as static assets
-  // from public/ (avoids next-on-pages "edge runtime" constraint that
-  // applies to app/icon.png convention routes).
+  // from public/ (avoids the app/icon.png convention routes, which
+  // misbehaved under the previous next-on-pages adapter).
   icons: {
     icon: [
       { url: "/icon.png", type: "image/png", sizes: "512x512" },
@@ -59,45 +64,38 @@ export const metadata: Metadata = {
     shortcut: "/favicon.ico",
   },
   openGraph: {
-    title: "Peak Kinetics - Leading Physical Therapy & Movement Science in Austin",
+    title: "Physical Therapy in Round Rock, TX | Peak Kinetics",
     description:
-      "Transform your recovery with evidence-based physical therapy and cutting-edge movement science. Expert rehabilitation services in Austin, TX.",
+      "Orthopedic, vestibular, and sports rehabilitation at 2261 Gattis Rd, Suite 125, Round Rock, TX — plus mobile home visits. Care led by Dr. Kayode Ojetola, PT, DPT.",
     url: "https://peakkineticspt.com",
     type: "website",
     locale: "en_US",
-    siteName: "Peak Kinetics",
+    siteName: "Peak Kinetics Physical Therapy",
     images: [
       {
         url: "https://peakkineticspt.com/og-image-1200x630.jpg",
         width: 1200,
         height: 630,
-        alt: "Peak Kinetics Physical Therapy Austin",
-      },
-      {
-        url: "https://peakkineticspt.com/og-image-800x600.jpg",
-        width: 800,
-        height: 600,
-        alt: "Peak Kinetics Therapy Services",
+        alt: "Peak Kinetics Physical Therapy clinic exterior in Round Rock, Texas",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    site: "@peakkinetics",
-    creator: "@peakkinetics",
-    title: "Peak Kinetics - Physical Therapy & Movement Science in Austin, TX",
+    title: "Physical Therapy in Round Rock, TX | Peak Kinetics",
     description:
-      "Expert physical therapy and rehabilitation services with personalized treatment plans. Insurance and cash pay options available.",
-    images: ["https://peakkineticspt.com/twitter-image.jpg"],
+      "Personalized physical therapy in Round Rock, TX — orthopedics, vestibular, and sports rehabilitation. Insurance and cash-pay options available.",
+    images: ["https://peakkineticspt.com/og-image-1200x630.jpg"],
   },
-    generator: 'v0.app'
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  const settings = await getSiteSettings()
+  const reviewsSummary = await getReviewsSummary()
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -115,199 +113,106 @@ export default function RootLayout({
         <meta name="msapplication-TileColor" content="#2563eb" />
 
         <script type="application/ld+json">
-          {JSON.stringify({
+          {jsonLd({
             "@context": "https://schema.org",
-            "@type": ["LocalBusiness", "HealthAndBeautyBusiness", "MedicalBusiness"],
-            "@id": "https://peakkineticspt.com",
-            name: "Peak Kinetics",
-            alternateName: ["Peak Kinetics Physical Therapy", "Peak Kinetics Rehabilitation"],
-            image: "https://peakkineticspt.com/logo.png",
-            logo: {
-              "@type": "ImageObject",
-              url: "https://peakkineticspt.com/logo.png",
-              width: 250,
-              height: 60,
-            },
-            description:
-              "Leading physical therapy and movement science clinic in Austin, TX specializing in sports medicine, injury recovery, and rehabilitation.",
+            "@type": ["PhysicalTherapy", "LocalBusiness", "MedicalBusiness"],
+            "@id": "https://peakkineticspt.com/#clinic",
+            name: settings.name,
+            alternateName: settings.shortName,
+            slogan: settings.tagline,
+            description: `Physical therapy clinic in ${settings.city}, ${settings.region} specializing in ${settings.specialties.join(", ").toLowerCase()} rehabilitation, led by ${settings.practitionerName}.${settings.mobile.enabled ? ` Care is available at the clinic and through mobile home visits across ${MOBILE_COVERAGE_SHORT}.` : ""}`,
             url: "https://peakkineticspt.com",
-            telephone: "+1-737-368-2653",
-            email: "contact@peakkineticspt.com",
+            image: "https://peakkineticspt.com/og-image-1200x630.jpg",
+            logo: "https://peakkineticspt.com/logo-pk-pt.jpg",
+            telephone: settings.phoneE164,
+            email: settings.email,
             address: {
               "@type": "PostalAddress",
-              streetAddress: "Your Address Here",
-              addressLocality: "Austin",
-              addressRegion: "TX",
-              postalCode: "78704",
-              addressCountry: "US",
+              streetAddress: settings.streetAddress,
+              addressLocality: settings.city,
+              addressRegion: settings.region,
+              postalCode: settings.postalCode,
+              addressCountry: settings.country,
             },
-            areaServed: [
-              {
-                "@type": "State",
-                name: "Texas",
-              },
-              {
-                "@type": "City",
-                name: "Austin",
-              },
-              {
-                "@type": "City",
-                name: "Round Rock",
-              },
-              {
-                "@type": "City",
-                name: "Cedar Park",
-              },
-            ],
-            priceRange: "$$",
-            sameAs: [
-              "https://www.facebook.com/peakkinetics",
-              "https://www.instagram.com/peakkinetics",
-              "https://www.youtube.com/peakkinetics",
-              "https://www.linkedin.com/company/peakkinetics",
-            ],
-            openingHoursSpecification: [
-              {
-                "@type": "OpeningHoursSpecification",
-                dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-                opens: "07:00",
-                closes: "19:00",
-              },
-              {
-                "@type": "OpeningHoursSpecification",
-                dayOfWeek: "Saturday",
-                opens: "08:00",
-                closes: "14:00",
-              },
-            ],
-            accepts_payment: ["Cash", "Credit Card", "Debit Card", "Insurance", "Apple Pay", "Google Pay"],
-            aggregateRating: {
-              "@type": "AggregateRating",
-              ratingValue: "4.9",
-              ratingCount: "127",
-              reviewCount: "127",
+            geo: {
+              "@type": "GeoCoordinates",
+              latitude: CLINIC_GEO.latitude,
+              longitude: CLINIC_GEO.longitude,
             },
-          })}
-        </script>
-
-        <script type="application/ld+json">
-          {JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "HealthAndBeautyBusiness",
-            name: "Peak Kinetics",
-            businessFunction: "ServiceLocation",
-            knowsAbout: [
-              "Physical Therapy",
-              "Rehabilitation",
-              "Sports Medicine",
-              "Movement Science",
-              "Biomechanics",
-              "Injury Recovery",
-              "Pain Management",
-              "Athlete Performance",
-            ],
+            hasMap: mapsSearchUrl(settings),
+            openingHours: openingHoursString(settings),
+            openingHoursSpecification: openingHoursSpecification(settings),
+            // Towns are configured in Admin and feed search schema only;
+            // public copy stays generic. Omitted when the list is emptied
+            // or the mobile arm is disabled.
+            ...(settings.mobile.enabled && settings.mobile.serviceAreas.length > 0
+              ? {
+                  areaServed: settings.mobile.serviceAreas.map((city) => ({
+                    "@type": "City",
+                    name: city,
+                  })),
+                }
+              : {}),
+            knowsAbout: SERVICES.map((service) => service.title),
             hasOfferCatalog: {
               "@type": "OfferCatalog",
               name: "Physical Therapy Services",
               itemListElement: [
-                {
+                ...SERVICES.map((service) => ({
                   "@type": "Offer",
-                  name: "Sports Medicine Therapy",
-                  description: "Specialized care for athletic injuries and performance enhancement",
-                },
-                {
-                  "@type": "Offer",
-                  name: "Injury Recovery",
-                  description: "Comprehensive rehabilitation following injuries",
-                },
-                {
-                  "@type": "Offer",
-                  name: "Movement Science Consultation",
-                  description: "Advanced movement analysis and optimization",
-                },
+                  itemOffered: {
+                    "@type": "MedicalTherapy",
+                    name: service.title,
+                    url: `https://peakkineticspt.com/services/${service.slug}`,
+                  },
+                })),
+                ...(settings.mobile.enabled
+                  ? [
+                      {
+                        "@type": "Offer",
+                        itemOffered: {
+                          "@type": "MedicalTherapy",
+                          name: "Mobile Physical Therapy (Home Visits)",
+                          url: "https://peakkineticspt.com/mobile-physical-therapy",
+                        },
+                      },
+                    ]
+                  : []),
               ],
             },
+            priceRange: "$$",
+            // Only list profiles Sam has confirmed. The Google Business
+            // Profile URL comes from Admin → Site Settings; social profiles
+            // are added here once their real URLs are confirmed.
+            sameAs: [...(settings.googleBusinessUrl ? [settings.googleBusinessUrl] : [])],
           })}
         </script>
 
         <script type="application/ld+json">
-          {JSON.stringify({
+          {jsonLd({
             "@context": "https://schema.org",
-            "@type": "FAQPage",
-            mainEntity: [
-              {
-                "@type": "Question",
-                name: "What types of physical therapy services does Peak Kinetics offer?",
-                acceptedAnswer: {
-                  "@type": "Answer",
-                  text: "Peak Kinetics offers sports medicine, injury recovery, movement science consultation, biomechanics analysis, pain management, and personalized rehabilitation services.",
-                },
-              },
-              {
-                "@type": "Question",
-                name: "Does Peak Kinetics accept insurance?",
-                acceptedAnswer: {
-                  "@type": "Answer",
-                  text: "Yes, Peak Kinetics accepts most major insurance plans in Texas. We also offer cash pay options for uninsured patients.",
-                },
-              },
-              {
-                "@type": "Question",
-                name: "Where is Peak Kinetics located?",
-                acceptedAnswer: {
-                  "@type": "Answer",
-                  text: "Peak Kinetics is located in Austin, Texas, with services available throughout the Austin metropolitan area.",
-                },
-              },
-              {
-                "@type": "Question",
-                name: "What is the difference between physical therapy and movement science?",
-                acceptedAnswer: {
-                  "@type": "Answer",
-                  text: "Physical therapy focuses on rehabilitation after injury, while movement science optimizes movement patterns for performance and injury prevention.",
-                },
-              },
-            ],
-          })}
-        </script>
-
-        <script type="application/ld+json">
-          {JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "BreadcrumbList",
-            itemListElement: [
-              {
-                "@type": "ListItem",
-                position: 1,
-                name: "Home",
-                item: "https://peakkineticspt.com",
-              },
-              {
-                "@type": "ListItem",
-                position: 2,
-                name: "Services",
-                item: "https://peakkineticspt.com/#services",
-              },
-              {
-                "@type": "ListItem",
-                position: 3,
-                name: "About",
-                item: "https://peakkineticspt.com/#about",
-              },
-              {
-                "@type": "ListItem",
-                position: 4,
-                name: "Contact",
-                item: "https://peakkineticspt.com/#contact",
-              },
-            ],
+            "@type": "WebSite",
+            "@id": "https://peakkineticspt.com/#website",
+            url: "https://peakkineticspt.com",
+            name: settings.name,
+            publisher: { "@id": "https://peakkineticspt.com/#clinic" },
+            inLanguage: "en-US",
           })}
         </script>
       </head>
       <body className={`${playfair.variable} ${sourceSans.variable} font-sans antialiased`}>
-        <SchedulingProvider>
-          <Suspense fallback={<div>Loading...</div>}>{children}</Suspense>
-        </SchedulingProvider>
+        <a href="#main-content" className="skip-link">
+          Skip to main content
+        </a>
+        <SiteSettingsProvider settings={settings}>
+          <ReviewsSummaryProvider summary={reviewsSummary}>
+          <SchedulingProvider>
+            <div id="main-content" tabIndex={-1} className="outline-none">
+              <Suspense fallback={<div>Loading...</div>}>{children}</Suspense>
+            </div>
+          </SchedulingProvider>
+          </ReviewsSummaryProvider>
+        </SiteSettingsProvider>
         <WebAnalytics />
       </body>
     </html>

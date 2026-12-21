@@ -1,8 +1,12 @@
 import { Header } from "@/components/header"
+import { getSiteSettings } from "@/lib/site-settings-server"
+import { addressLines } from "@/lib/site"
 import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
 
-export default function PrivacyPolicyPage() {
+export default async function PrivacyPolicyPage() {
+  const settings = await getSiteSettings()
+  const [addressLine1, addressLine2] = addressLines(settings)
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
@@ -10,7 +14,7 @@ export default function PrivacyPolicyPage() {
         <div className="container mx-auto px-4 py-16 max-w-4xl">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-primary hover:text-primary/80 transition-colors mb-8"
+            className="inline-flex items-center gap-2 text-primary hover:text-accent transition-colors mb-8"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to Home
@@ -97,7 +101,7 @@ export default function PrivacyPolicyPage() {
                 </li>
               </ul>
               <p className="text-muted-foreground leading-relaxed mt-4">
-                You may opt out of non-essential communications at any time by contacting us at info@peakkineticspt.com
+                You may opt out of non-essential communications at any time by contacting us at {settings.email}
                 or by following the unsubscribe instructions in our emails. Please note that you cannot opt out of
                 essential communications related to your scheduled appointments and care.
               </p>
@@ -179,11 +183,11 @@ export default function PrivacyPolicyPage() {
                 If you have questions about this Privacy Policy or wish to exercise your rights, please contact us:
               </p>
               <div className="bg-muted p-6 rounded-lg">
-                <p className="text-foreground font-medium mb-2">Peak Kinetics Physical Therapy</p>
-                <p className="text-muted-foreground">1 Chisholm Trail, Suite 450</p>
-                <p className="text-muted-foreground">Round Rock, TX 78681</p>
-                <p className="text-muted-foreground mt-2">Phone: 737-368-2653</p>
-                <p className="text-muted-foreground">Email: info@peakkineticspt.com</p>
+                <p className="text-foreground font-medium mb-2">{settings.name}</p>
+                <p className="text-muted-foreground">{addressLine1}</p>
+                <p className="text-muted-foreground">{addressLine2}</p>
+                <p className="text-muted-foreground mt-2">Phone: {settings.phoneDisplay}</p>
+                <p className="text-muted-foreground">Email: {settings.email}</p>
               </div>
             </section>
           </div>

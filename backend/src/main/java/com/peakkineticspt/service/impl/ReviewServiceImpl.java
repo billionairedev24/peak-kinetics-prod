@@ -2,6 +2,8 @@ package com.peakkineticspt.service.impl;
 
 import com.peakkineticspt.dto.ReviewDTOs;
 import com.peakkineticspt.entity.Review;
+import com.peakkineticspt.exception.ApiException;
+import com.peakkineticspt.exception.ResourceNotFoundException;
 import com.peakkineticspt.repository.ReviewRepository;
 import com.peakkineticspt.service.IEmailNotificationService;
 import com.peakkineticspt.service.IGoogleBusinessProfileService;
@@ -19,8 +21,8 @@ import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -47,15 +49,15 @@ public class ReviewServiceImpl implements IReviewService {
     public Page<ReviewDTOs.ReviewResponse> getAllPublishedReviews(int page, int size) {
         Span span = tracer.spanBuilder("review.getAllPublished").startSpan();
         try {
-            Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-            if (principal instanceof UserDetails) {
-                String user = ((UserDetails) principal).getUsername();
-                if (Objects.nonNull(user)) {
-                    return reviewRepository.findAll(PageRequest.of(page, size))
-                            .map(this::toResponse);
-                }
+            int safePage = Math.max(0, page);
+            int safeSize = Math.min(100, Math.max(1, size));
+            // Authenticated admins (app JWT, CF Access, or dev auth) see
+            // unpublished reviews for moderation; the public sees published only.
+            if (callerIsAuthenticated()) {
+                return reviewRepository.findAll(PageRequest.of(safePage, safeSize))
+                        .map(this::toResponse);
             }
-            return reviewRepository.findByPublishedTrue(PageRequest.of(page, size))
+            return reviewRepository.findByPublishedTrue(PageRequest.of(safePage, safeSize))
                     .map(this::toResponse);
         } finally {
             span.end();
@@ -98,7 +100,11 @@ public class ReviewServiceImpl implements IReviewService {
         Span span = tracer.spanBuilder("review.getById").startSpan();
         try {
             Review review = reviewRepository.findById(id)
-                    .orElseThrow(() -> new RuntimeException("Review not found"));
+                    .orElseThrow(() -> new ResourceNotFoundException("Review not found"));
+            if (!Boolean.TRUE.equals(review.getPublished()) && !callerIsAuthenticated()) {
+                // Unmoderated reviews are not public, even by direct ID.
+                throw new ResourceNotFoundException("Review not found");
+            }
             return toResponse(review);
         } finally {
             span.end();
@@ -111,7 +117,7 @@ public class ReviewServiceImpl implements IReviewService {
         Span span = tracer.spanBuilder("review.delete").startSpan();
         try {
             if (!reviewRepository.existsById(id)) {
-                throw new RuntimeException("Review not found");
+                throw new ResourceNotFoundException("Review not found");
             }
             reviewRepository.deleteById(id);
             span.setAttribute("review.id", id);
@@ -172,13 +178,13 @@ public class ReviewServiceImpl implements IReviewService {
                 Sheet sheet = workbook.getSheetAt(2);
 
                 if (sheet == null) {
-                    throw new RuntimeException("Sheet 'All Data' not found");
+                    throw new ApiException("Sheet 'All Data' not found");
                 }
 
                 // Get header row to find column indices
                 Row headerRow = sheet.getRow(0);
                 if (headerRow == null) {
-                    throw new RuntimeException("Header row not found");
+                    throw new ApiException("Header row not found");
                 }
 
                 // Find column indices
@@ -198,7 +204,7 @@ public class ReviewServiceImpl implements IReviewService {
                 }
 
                 if (firstNameCol == -1 || lastNameCol == -1 || commentsCol == -1) {
-                    throw new RuntimeException("Required columns not found");
+                    throw new ApiException("Required columns not found");
                 }
 
                 // Process data rows (skip header)
@@ -241,10 +247,16 @@ public class ReviewServiceImpl implements IReviewService {
             return new ReviewDTOs.ImportResult(imported, skipped, errors);
         } catch (Exception e) {
             log.error("Failed to import Excel file", e);
-            throw new RuntimeException("Failed to import Excel: " + e.getMessage());
+            throw new ApiException("Failed to import Excel file");
         } finally {
             span.end();
         }
+    }
+
+    private boolean callerIsAuthenticated() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        return auth != null && auth.isAuthenticated()
+                && !"anonymousUser".equals(auth.getPrincipal());
     }
 
     private String getCellValueAsString(Cell cell) {

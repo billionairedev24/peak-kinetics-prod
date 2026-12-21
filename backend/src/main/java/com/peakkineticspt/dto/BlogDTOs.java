@@ -31,7 +31,7 @@ public class BlogDTOs {
         private String excerpt;
 
         @NotBlank(message = "Content is required")
-        @Size(min = 100, message = "Content must be at least 100 characters")
+        @Size(min = 100, max = 100000, message = "Content must be between 100 and 100000 characters")
         private String content;
 
         @Pattern(regexp = "^https?://.*", message = "Featured image must be a valid URL")

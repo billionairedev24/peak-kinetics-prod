@@ -4,12 +4,20 @@ import Image from "next/image"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import { Activity, ArrowLeft, CheckCircle, Calendar } from "lucide-react"
+import { Activity, CheckCircle, Calendar } from "lucide-react"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { useScheduling } from "@/components/scheduling-context"
+import { BookingCta } from "@/components/booking-cta"
+import { Breadcrumbs } from "@/components/breadcrumbs"
+import { RelatedCareLinks } from "@/components/related-care-links"
+import { VisitAvailability } from "@/components/visit-availability"
+import { WhatsAppChat } from "@/components/whatsapp-chat"
+import { useSiteSettings } from "@/components/site-settings-provider"
+import { telHref } from "@/lib/site"
 
 export default function SportsRehabilitationPage() {
+  const settings = useSiteSettings()
   const { open: openScheduling } = useScheduling()
 
   const features = [
@@ -47,12 +55,14 @@ export default function SportsRehabilitationPage() {
         <section className="relative pt-32 pb-20 overflow-hidden">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(59,130,246,0.1),transparent_50%)]" />
           <div className="container mx-auto px-4 relative z-10">
-            <Link href="/#services">
-              <Button variant="ghost" className="mb-8 group">
-                <ArrowLeft className="mr-2 h-4 w-4 transition-transform group-hover:-translate-x-1" />
-                Back to Services
-              </Button>
-            </Link>
+            <Breadcrumbs
+              className="mb-8"
+              crumbs={[
+                { name: "Home", path: "/" },
+                { name: "Services", path: "/#services" },
+                { name: "Sports Rehabilitation", path: "/services/sports-rehabilitation" },
+              ]}
+            />
 
             <div className="grid lg:grid-cols-2 gap-12 items-center">
               <div>
@@ -61,7 +71,7 @@ export default function SportsRehabilitationPage() {
                   <span className="font-semibold">Sports Rehabilitation</span>
                 </div>
                 <h1 className="text-5xl md:text-6xl font-bold text-foreground mb-6 text-balance">
-                  Get Back in the <span className="text-primary">Game</span>
+                  Sports Rehabilitation in <span className="text-primary">Round Rock, TX</span>
                 </h1>
                 <p className="text-xl text-muted-foreground mb-8 leading-relaxed text-pretty">
                   Our goal isn't just to treat your injury—it's to understand the "why" behind it and rebuild you into a
@@ -73,11 +83,11 @@ export default function SportsRehabilitationPage() {
                     <Calendar className="mr-2 h-5 w-5" />
                     Schedule Evaluation
                   </Button>
-                  <a href="tel:737-368-2653">
-                    <Button size="lg" variant="outline">
-                      Call: (737) 368-2653
-                    </Button>
-                  </a>
+                  <Button asChild size="lg" variant="outline">
+<a href={telHref(settings)} aria-label={`Call ${settings.name} at ${settings.phoneDisplay}`}>
+                      Call: {settings.phoneDisplay}
+                    </a>
+</Button>
                 </div>
               </div>
 
@@ -85,9 +95,10 @@ export default function SportsRehabilitationPage() {
                 <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-transparent rounded-3xl blur-3xl" />
                 <Image
                   src="/therapist-manual-therapy-session.jpg"
-                  alt="Sports rehabilitation session"
+                  alt="Athlete working through sports rehabilitation exercises at Peak Kinetics Physical Therapy in Round Rock, TX"
                   width={600}
                   height={700}
+                  sizes="(max-width: 1024px) 100vw, 50vw"
                   className="relative rounded-3xl shadow-2xl object-cover w-full h-[500px]"
                 />
               </div>
@@ -138,34 +149,20 @@ export default function SportsRehabilitationPage() {
           </div>
         </section>
 
+
+        <VisitAvailability serviceSlug="sports-rehabilitation" />
+
+        <RelatedCareLinks serviceSlug="sports-rehabilitation" />
+
         {/* CTA Section */}
-        <section className="py-20 bg-muted/30">
-          <div className="container mx-auto px-4">
-            <Card className="max-w-4xl mx-auto border-0 shadow-xl bg-gradient-to-br from-primary/10 via-background to-background">
-              <CardContent className="p-12 text-center">
-                <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-6">
-                  Ready to Start Your Recovery Journey?
-                </h2>
-                <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
-                  Let's work together to get you back to the sport you love, stronger and more confident than ever.
-                </p>
-                <div className="flex flex-wrap gap-4 justify-center">
-                  <Button size="lg" className="group" onClick={openScheduling}>
-                    <Calendar className="mr-2 h-5 w-5" />
-                    Schedule Your Evaluation
-                  </Button>
-                  <Link href="/#services">
-                    <Button size="lg" variant="outline">
-                      View All Services
-                    </Button>
-                  </Link>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        </section>
+        <BookingCta
+          heading="Ready to Start Your Recovery?"
+          subtext="Let's work together to get you back to the sport you love, stronger and more confident than ever."
+          contextLabel="Sports Rehabilitation"
+        />
       </div>
       <Footer />
+      <WhatsAppChat />
     </>
   )
 }

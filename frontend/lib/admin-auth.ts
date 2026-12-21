@@ -38,7 +38,7 @@ export const adminAuth = {
     }
   },
 
-  register: async (data: RegisterData): Promise<boolean> => {
+  register: async (data: RegisterData): Promise<{ ok: boolean; error?: string }> => {
     try {
       const response = await fetch(API_ENDPOINTS.auth.register, {
         method: "POST",
@@ -47,10 +47,14 @@ export const adminAuth = {
         body: JSON.stringify(data),
       })
 
-      return response.ok
+      if (response.ok) return { ok: true }
+
+      // Surface the server's message (e.g. invite-only, email in use).
+      const body = await response.json().catch(() => null)
+      return { ok: false, error: body?.message ?? "Registration failed. Please try again." }
     } catch (error) {
       console.error("Registration error:", error)
-      return false
+      return { ok: false, error: "Registration failed. Please try again." }
     }
   },
 

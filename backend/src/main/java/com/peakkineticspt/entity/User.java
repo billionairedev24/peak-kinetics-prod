@@ -65,6 +65,14 @@ public class User {
     @Column(name = "last_login")
     private LocalDateTime lastLogin;
 
+    /**
+     * Set whenever the password changes. JWTs issued before this instant
+     * are rejected by JwtAuthenticationFilter, so a password reset kills
+     * every existing session instead of leaving stolen tokens valid.
+     */
+    @Column(name = "password_changed_at")
+    private LocalDateTime passwordChangedAt;
+
     @CreatedDate
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;

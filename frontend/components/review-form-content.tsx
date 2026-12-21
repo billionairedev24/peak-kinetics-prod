@@ -15,18 +15,18 @@ export default function ReviewFormContent() {
                 <div className="container mx-auto px-4">
                     <div className="max-w-2xl mx-auto">
                         {/* Header card with gradient */}
-                        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary to-primary/70 px-8 md:px-10 pt-10 pb-20 text-white shadow-xl">
+                        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary to-accent px-8 md:px-10 pt-10 pb-20 text-white shadow-xl">
                             <div className="absolute -right-8 -top-8 w-40 h-40 rounded-full bg-white/10 blur-2xl" />
                             <div className="absolute -left-12 bottom-0 w-52 h-52 rounded-full bg-white/5 blur-3xl" />
                             <div className="relative space-y-3">
-                                <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest bg-white/15 backdrop-blur rounded-full px-3 py-1 w-fit">
+                                <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest bg-white text-accent rounded-full px-3 py-1 w-fit">
                                     <Sparkles className="w-3 h-3" />
                                     Share Your Experience
                                 </div>
                                 <h1 className="text-3xl md:text-4xl font-bold leading-tight">
                                     How was your care with Peak Kinetics?
                                 </h1>
-                                <p className="text-white/85 leading-relaxed max-w-lg">
+                                <p className="text-white leading-relaxed max-w-lg">
                                     Your feedback helps others find the right care. Takes under a
                                     minute.
                                 </p>
