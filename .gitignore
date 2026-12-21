@@ -39,6 +39,10 @@ frontend/dist/
 frontend/.next/
 frontend/.vercel
 
+# OpenNext / Wrangler build output and local state
+frontend/.open-next/
+frontend/.wrangler/
+
 # Testing
 frontend/coverage/
 frontend/.nyc_output

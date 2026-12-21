@@ -49,8 +49,8 @@ export const metadata: Metadata = {
     canonical: "https://peakkineticspt.com",
   },
   // Icon links generated as <link> tags. Files served as static assets
-  // from public/ (avoids next-on-pages "edge runtime" constraint that
-  // applies to app/icon.png convention routes).
+  // from public/ (avoids the app/icon.png convention routes, which
+  // misbehaved under the previous next-on-pages adapter).
   icons: {
     icon: [
       { url: "/icon.png", type: "image/png", sizes: "512x512" },

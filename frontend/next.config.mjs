@@ -23,3 +23,9 @@ const nextConfig = {
 }
 
 export default nextConfig
+
+// Makes Cloudflare bindings available during `next dev` (no-op in
+// production builds). See docs/opennext-migration.md.
+import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare"
+
+initOpenNextCloudflareForDev()
