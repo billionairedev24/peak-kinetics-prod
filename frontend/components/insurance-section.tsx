@@ -2,6 +2,8 @@
 
 import { Shield, CheckCircle, Clock, Users, DollarSign } from "lucide-react"
 import { useState, useEffect } from "react"
+import { useSiteSettings } from "./site-settings-provider"
+import { telHref } from "@/lib/site"
 
 const fetchInsuranceData = async () => {
   // Simulate API call
@@ -21,6 +23,7 @@ const fetchInsuranceData = async () => {
 }
 
 export function InsuranceSection() {
+  const settings = useSiteSettings()
   const [insuranceProviders, setInsuranceProviders] = useState([
     { name: "Blue Cross Blue Shield", accepted: true },
     { name: "Aetna", accepted: true },
@@ -110,8 +113,8 @@ export function InsuranceSection() {
           <div className="mt-8 p-6 bg-primary/5 rounded-2xl border border-primary/20">
             <p className="text-center text-muted-foreground">
               <strong className="text-foreground">Don't see your insurance?</strong> Contact us at{" "}
-              <a href="tel:737-368-2653" className="text-primary hover:underline font-semibold">
-                (737) 368-2653
+              <a href={telHref(settings)} className="text-primary hover:underline font-semibold">
+                ({settings.phoneDisplay.slice(0, 3)}) {settings.phoneDisplay.slice(4)}
               </a>{" "}
               and we'll verify your coverage and benefits.
             </p>
@@ -149,10 +152,10 @@ export function InsuranceSection() {
             <div className="mt-8 text-center">
               <p className="text-muted-foreground mb-4">Questions about cash pay pricing?</p>
               <a
-                href="tel:737-368-2653"
+                href={telHref(settings)}
                 className="inline-block bg-primary hover:bg-primary/90 text-white font-semibold py-3 px-8 rounded-lg transition-colors duration-300"
               >
-                Call us at (737) 368-2653
+                Call us at ({settings.phoneDisplay.slice(0, 3)}) {settings.phoneDisplay.slice(4)}
               </a>
             </div>
           </div>

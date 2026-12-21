@@ -5,6 +5,7 @@ import { ArrowRight, Calendar, CheckCircle, Zap, Users, Award, Truck } from "luc
 import { VideoPlayer } from "./video-player"
 import { useState, useEffect } from "react"
 import { useScheduling } from "./scheduling-context"
+import { useSiteSettings } from "./site-settings-provider"
 
 const fetchMetrics = async () => {
   await new Promise((resolve) => setTimeout(resolve, 1000))
@@ -12,18 +13,17 @@ const fetchMetrics = async () => {
     patientsTransformed: 1000,
     successRate: 96,
     yearsExperience: 18,
-    supportHours: "24/7",
   }
 }
 
 export function HeroSection() {
   const { open: openScheduling } = useScheduling()
+  const settings = useSiteSettings()
   const [isVideoPlayerOpen, setIsVideoPlayerOpen] = useState(false)
   const [metrics, setMetrics] = useState({
     patientsTransformed: 1000,
     successRate: 98,
     yearsExperience: 15,
-    supportHours: "24/7",
   })
 
   useEffect(() => {
@@ -140,9 +140,9 @@ export function HeroSection() {
                   </div>
                   <div className="glass-card rounded-2xl sm:rounded-3xl p-6 sm:p-8 text-center hover:scale-105 transition-all duration-300 hover:bg-white/15 backdrop-blur-md">
                     <div className="text-3xl sm:text-4xl lg:text-5xl font-bold text-accent mb-2 font-serif">
-                      {metrics.supportHours}
+                      Mon–Fri
                     </div>
-                    <div className="text-white/80 font-semibold text-sm sm:text-base">Support Available</div>
+                    <div className="text-white/80 font-semibold text-sm sm:text-base">Support Available {settings.hours.weekday}</div>
                   </div>
                 </div>
               </div>

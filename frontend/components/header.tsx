@@ -7,9 +7,12 @@ import { motion, AnimatePresence } from "framer-motion"
 import { cn } from "@/lib/utils"
 import { SchedulingIframeModal } from "./scheduling-iframe-modal"
 import { useScheduling } from "./scheduling-context"
+import { useSiteSettings } from "./site-settings-provider"
+import { telHref } from "@/lib/site"
 import Link from "next/link"
 
 export function Header() {
+  const settings = useSiteSettings()
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isScrolled, setIsScrolled] = useState(false)
   const [isServicesDropdownOpen, setIsServicesDropdownOpen] = useState(false)
@@ -127,7 +130,7 @@ export function Header() {
             <div className="flex items-center justify-end gap-2 md:gap-3">
               {/* Phone — only on very wide screens */}
               <a
-                href="tel:737-368-2653"
+                href={telHref(settings)}
                 className="hidden 2xl:flex items-center gap-2.5 mr-1 group"
               >
                 <div className="w-9 h-9 rounded-full bg-[#2b59e1]/5 flex items-center justify-center">
@@ -135,10 +138,10 @@ export function Header() {
                 </div>
                 <div className="flex flex-col leading-none">
                   <span className="text-[14px] font-bold text-[#1a1a1a] group-hover:text-[#2b59e1] transition-colors">
-                    737-368-2653
+                    {settings.phoneDisplay}
                   </span>
                   <span className="text-[10px] font-semibold text-[#888] tracking-wider uppercase mt-0.5">
-                    24/7
+                    Mon–Fri {settings.hours.weekday}
                   </span>
                 </div>
               </a>
@@ -223,8 +226,8 @@ export function Header() {
                   <Phone className="w-6 h-6 text-primary" />
                 </div>
                 <div>
-                  <p className="text-xl font-black text-foreground">737.368.2653</p>
-                  <p className="text-sm font-bold text-muted-foreground uppercase tracking-widest">Call or Text Anytime</p>
+                  <p className="text-xl font-black text-foreground">{settings.phoneDisplay.replaceAll("-", ".")}</p>
+                  <p className="text-sm font-bold text-muted-foreground uppercase tracking-widest">Call or Text — Mon–Fri {settings.hours.weekday}</p>
                 </div>
               </div>
               <Button onClick={() => { openScheduling(); setIsMenuOpen(false); }} className="w-full h-16 text-xl font-black rounded-3xl bg-primary shadow-2xl shadow-primary/30">

@@ -3,6 +3,9 @@ import type { Metadata } from "next"
 import { Playfair_Display, Source_Sans_3 } from "next/font/google"
 import { Suspense } from "react"
 import { SchedulingProvider } from "@/components/scheduling-context"
+import { SiteSettingsProvider } from "@/components/site-settings-provider"
+import { getSiteSettings } from "@/lib/site-settings-server"
+import { openingHoursSpecification } from "@/lib/site"
 import { WebAnalytics } from "@/components/web-analytics"
 import "./globals.css"
 
@@ -93,11 +96,12 @@ export const metadata: Metadata = {
     generator: 'v0.app'
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  const settings = await getSiteSettings()
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -119,8 +123,8 @@ export default function RootLayout({
             "@context": "https://schema.org",
             "@type": ["LocalBusiness", "HealthAndBeautyBusiness", "MedicalBusiness"],
             "@id": "https://peakkineticspt.com",
-            name: "Peak Kinetics",
-            alternateName: ["Peak Kinetics Physical Therapy", "Peak Kinetics Rehabilitation"],
+            name: settings.name,
+            alternateName: [settings.shortName, "Peak Kinetics Rehabilitation"],
             image: "https://peakkineticspt.com/logo.png",
             logo: {
               "@type": "ImageObject",
@@ -131,15 +135,15 @@ export default function RootLayout({
             description:
               "Leading physical therapy and movement science clinic in Austin, TX specializing in sports medicine, injury recovery, and rehabilitation.",
             url: "https://peakkineticspt.com",
-            telephone: "+1-737-368-2653",
-            email: "contact@peakkineticspt.com",
+            telephone: settings.phoneE164,
+            email: settings.email,
             address: {
               "@type": "PostalAddress",
-              streetAddress: "Your Address Here",
-              addressLocality: "Austin",
-              addressRegion: "TX",
-              postalCode: "78704",
-              addressCountry: "US",
+              streetAddress: settings.streetAddress,
+              addressLocality: settings.city,
+              addressRegion: settings.region,
+              postalCode: settings.postalCode,
+              addressCountry: settings.country,
             },
             areaServed: [
               {
@@ -166,20 +170,7 @@ export default function RootLayout({
               "https://www.youtube.com/peakkinetics",
               "https://www.linkedin.com/company/peakkinetics",
             ],
-            openingHoursSpecification: [
-              {
-                "@type": "OpeningHoursSpecification",
-                dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-                opens: "07:00",
-                closes: "19:00",
-              },
-              {
-                "@type": "OpeningHoursSpecification",
-                dayOfWeek: "Saturday",
-                opens: "08:00",
-                closes: "14:00",
-              },
-            ],
+            openingHoursSpecification: openingHoursSpecification(settings),
             accepts_payment: ["Cash", "Credit Card", "Debit Card", "Insurance", "Apple Pay", "Google Pay"],
             aggregateRating: {
               "@type": "AggregateRating",
@@ -305,9 +296,11 @@ export default function RootLayout({
         </script>
       </head>
       <body className={`${playfair.variable} ${sourceSans.variable} font-sans antialiased`}>
-        <SchedulingProvider>
-          <Suspense fallback={<div>Loading...</div>}>{children}</Suspense>
-        </SchedulingProvider>
+        <SiteSettingsProvider settings={settings}>
+          <SchedulingProvider>
+            <Suspense fallback={<div>Loading...</div>}>{children}</Suspense>
+          </SchedulingProvider>
+        </SiteSettingsProvider>
         <WebAnalytics />
       </body>
     </html>

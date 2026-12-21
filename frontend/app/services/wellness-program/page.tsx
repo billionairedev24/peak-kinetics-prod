@@ -8,8 +8,11 @@ import { Clock, ArrowLeft, CheckCircle, Calendar } from "lucide-react"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { useScheduling } from "@/components/scheduling-context"
+import { useSiteSettings } from "@/components/site-settings-provider"
+import { telHref } from "@/lib/site"
 
 export default function WellnessProgramPage() {
+  const settings = useSiteSettings()
   const { open: openScheduling } = useScheduling()
 
   const features = [
@@ -74,9 +77,9 @@ export default function WellnessProgramPage() {
                     <Calendar className="mr-2 h-5 w-5" />
                     Schedule Consultation
                   </Button>
-                  <a href="tel:737-368-2653">
+                  <a href={telHref(settings)}>
                     <Button size="lg" variant="outline">
-                      Call: (737) 368-2653
+                      Call: {settings.phoneDisplay}
                     </Button>
                   </a>
                 </div>

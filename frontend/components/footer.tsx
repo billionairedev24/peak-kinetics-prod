@@ -1,7 +1,11 @@
 import { MapPin, Phone, Mail } from "lucide-react"
 import Link from "next/link"
+import { getSiteSettings } from "@/lib/site-settings-server"
+import { addressLines, telHref } from "@/lib/site"
 
-export function Footer() {
+export async function Footer() {
+  const settings = await getSiteSettings()
+  const [addressLine1, addressLine2] = addressLines(settings)
   const quickLinks = [
     { href: "#home", label: "Home" },
     { href: "#services", label: "Services" },
@@ -137,20 +141,23 @@ export function Footer() {
               <div className="flex items-start gap-3">
                 <MapPin className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
                 <div className="text-muted-foreground">
-                  <div className="font-bold text-foreground">Mobile Service</div>
-                  <div>Serving Round Rock &</div>
-                  <div>Surrounding Areas</div>
+                  <div>{addressLine1}</div>
+                  <div>{addressLine2}</div>
                 </div>
               </div>
 
               <div className="flex items-center gap-3">
                 <Phone className="h-5 w-5 text-primary flex-shrink-0" />
-                <div className="text-muted-foreground">737-368-2653</div>
+                <a href={telHref(settings)} className="text-muted-foreground hover:text-primary transition-colors">
+                  {settings.phoneDisplay}
+                </a>
               </div>
 
               <div className="flex items-center gap-3">
                 <Mail className="h-5 w-5 text-primary flex-shrink-0" />
-                <div className="text-muted-foreground">info@peakkineticspt.com</div>
+                <a href={`mailto:${settings.email}`} className="text-muted-foreground hover:text-primary transition-colors">
+                  {settings.email}
+                </a>
               </div>
             </div>
 
@@ -158,9 +165,9 @@ export function Footer() {
             <div className="mt-6">
               <h5 className="font-medium text-foreground mb-2">Hours</h5>
               <div className="text-sm text-muted-foreground space-y-1">
-                <div>Mon-Fri: 7AM-7PM</div>
-                <div>Sat: 8AM-2PM</div>
-                <div>Sun: Closed</div>
+                <div>Mon-Fri: {settings.hours.weekday}</div>
+                <div>Sat: {settings.hours.saturday}</div>
+                <div>Sun: {settings.hours.sunday}</div>
               </div>
             </div>
           </div>

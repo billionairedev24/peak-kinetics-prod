@@ -1,16 +1,140 @@
+/**
+ * Single source of truth for clinic facts (name, address, phone, WhatsApp,
+ * email, hours). Every component and page reads from here — never hardcode
+ * these values elsewhere.
+ *
+ * DEFAULT_SITE_SETTINGS is the static fallback used whenever the backend
+ * settings API is unreachable. At runtime the root layout fetches live
+ * settings from GET /api/site-settings (see lib/site-settings-server.ts)
+ * and merges them over these defaults, so edits made in Admin → Site
+ * Settings appear on the site without a code deploy.
+ */
+
+export interface SiteSettings {
+    /** Full clinic name, e.g. "Peak Kinetics Physical Therapy" */
+    name: string
+    /** Short brand name used in titles, e.g. "Peak Kinetics" */
+    shortName: string
+    tagline: string
+    practitionerName: string
+    specialties: string[]
+    streetAddress: string
+    city: string
+    region: string
+    postalCode: string
+    country: string
+    /** Human-readable phone, e.g. "737-368-2653" */
+    phoneDisplay: string
+    /** E.164 phone for tel: links, e.g. "+17373682653" */
+    phoneE164: string
+    /** WhatsApp number, digits only with country code, e.g. "17373682653" */
+    whatsappNumber: string
+    email: string
+    hours: {
+        /** Display text, e.g. "9:00 AM - 6:00 PM" */
+        weekday: string
+        saturday: string
+        sunday: string
+        /** 24h times for schema.org openingHoursSpecification (Mon–Fri) */
+        weekdayOpens: string
+        weekdayCloses: string
+    }
+}
+
+export const DEFAULT_SITE_SETTINGS: SiteSettings = {
+    name: "Peak Kinetics Physical Therapy",
+    shortName: "Peak Kinetics",
+    tagline: "Move | Recover | Thrive",
+    practitionerName: "Dr. Kayode Ojetola PT, DPT",
+    specialties: ["Orthopedics", "Vestibular", "Sports"],
+    streetAddress: "2261 Gattis Rd, Suite 125",
+    city: "Round Rock",
+    region: "TX",
+    postalCode: "78664",
+    country: "US",
+    phoneDisplay: "737-368-2653",
+    phoneE164: "+17373682653",
+    whatsappNumber: "17373682653",
+    email: "info@peakkineticspt.com",
+    hours: {
+        weekday: "9:00 AM - 6:00 PM",
+        saturday: "By Appointment Only",
+        sunday: "Closed",
+        weekdayOpens: "09:00",
+        weekdayCloses: "18:00",
+    },
+}
+
+/** Merge a (possibly partial) settings payload over the defaults. */
+export function mergeSiteSettings(partial: Partial<SiteSettings> | null | undefined): SiteSettings {
+    if (!partial) return DEFAULT_SITE_SETTINGS
+    return {
+        ...DEFAULT_SITE_SETTINGS,
+        ...partial,
+        hours: { ...DEFAULT_SITE_SETTINGS.hours, ...(partial.hours ?? {}) },
+    }
+}
+
+export function telHref(settings: SiteSettings): string {
+    return `tel:${settings.phoneE164}`
+}
+
+export function whatsappUrl(settings: SiteSettings, message?: string): string {
+    const base = `https://wa.me/${settings.whatsappNumber}`
+    return message ? `${base}?text=${encodeURIComponent(message)}` : base
+}
+
+/** ["2261 Gattis Rd, Suite 125", "Round Rock, TX 78664"] */
+export function addressLines(settings: SiteSettings): [string, string] {
+    return [
+        settings.streetAddress,
+        `${settings.city}, ${settings.region} ${settings.postalCode}`,
+    ]
+}
+
+export function fullAddress(settings: SiteSettings): string {
+    const [line1, line2] = addressLines(settings)
+    return `${line1}, ${line2}`
+}
+
+export function mapsSearchUrl(settings: SiteSettings): string {
+    return `https://www.google.com/maps/search/${encodeURIComponent(fullAddress(settings))}`
+}
+
+export function mapsEmbedUrl(settings: SiteSettings): string {
+    return `https://www.google.com/maps?q=${encodeURIComponent(fullAddress(settings))}&output=embed`
+}
+
+/** schema.org openingHoursSpecification entries derived from settings. */
+export function openingHoursSpecification(settings: SiteSettings) {
+    return [
+        {
+            "@type": "OpeningHoursSpecification",
+            dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+            opens: settings.hours.weekdayOpens,
+            closes: settings.hours.weekdayCloses,
+        },
+    ]
+}
+
+/**
+ * Legacy SITE export kept for existing consumers (sitemap, robots, service
+ * metadata layouts). Derived from the defaults so it can never drift from
+ * the settings object.
+ */
 export const SITE = {
-    name: "Peak Kinetics",
+    name: DEFAULT_SITE_SETTINGS.shortName,
     url: "https://peakkineticspt.com",
     twitterHandle: "@peakkineticspt",
     address: {
-        street: "1 Chisholm Trail, Suite 450",
-        city: "Round Rock",
-        region: "TX",
-        postalCode: "78681",
-        country: "US",
+        street: DEFAULT_SITE_SETTINGS.streetAddress,
+        city: DEFAULT_SITE_SETTINGS.city,
+        region: DEFAULT_SITE_SETTINGS.region,
+        postalCode: DEFAULT_SITE_SETTINGS.postalCode,
+        country: DEFAULT_SITE_SETTINGS.country,
     },
-    phone: "+1-737-368-2653",
-    email: "info@peakkineticspt.com",
+    phone: `+1-${DEFAULT_SITE_SETTINGS.phoneDisplay}`,
+    email: DEFAULT_SITE_SETTINGS.email,
 } as const
 
 export const SERVICES = [
