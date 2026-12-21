@@ -158,6 +158,81 @@ export function faqJsonLd(faqs: { question: string; answer: string }[]) {
   }
 }
 
+interface ConditionSeo {
+  /** Page <title> (≤60 chars; set via title.absolute, no template suffix). */
+  title: string
+  /** Meta description (≤155 chars): benefit + location + call to action. */
+  description: string
+}
+
+export const CONDITION_SEO: Record<string, ConditionSeo> = {
+  "back-pain": {
+    title: "Back Pain PT in Round Rock, TX | Peak Kinetics",
+    description:
+      "Physical therapy for back pain in Round Rock, TX — evaluation-led care for acute, persistent, and sciatica-type pain. Book at Peak Kinetics: 737-368-2653.",
+  },
+  "knee-pain": {
+    title: "Knee Pain PT in Round Rock, TX | Peak Kinetics",
+    description:
+      "Physical therapy for knee pain in Round Rock, TX — arthritis, meniscus and ligament injuries, runner's knee, and post-surgical rehab. Call 737-368-2653.",
+  },
+  "dizziness-and-vertigo": {
+    title: "Dizziness & Vertigo PT, Round Rock | Peak Kinetics",
+    description:
+      "Vestibular therapy for dizziness and vertigo in Round Rock, TX — BPPV repositioning, gaze stabilization, and balance rehab. Call 737-368-2653 to book.",
+  },
+}
+
+export function conditionMetadata(slug: string, fallbackName: string): Metadata {
+  const seo = CONDITION_SEO[slug]
+  const url = `${SITE_URL}/conditions/${slug}`
+  const title = seo?.title ?? `${fallbackName} PT in Round Rock, TX | Peak Kinetics`
+  const description =
+    seo?.description ??
+    `Physical therapy for ${fallbackName.toLowerCase()} in Round Rock, TX at Peak Kinetics. Book an evaluation — call 737-368-2653.`
+  return {
+    title: { absolute: title },
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      title,
+      description,
+      url,
+      type: "article",
+      siteName: "Peak Kinetics Physical Therapy",
+      locale: "en_US",
+      images: [
+        {
+          url: OG_IMAGE,
+          width: 1200,
+          height: 630,
+          alt: "Peak Kinetics Physical Therapy clinic exterior in Round Rock, Texas",
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [OG_IMAGE],
+    },
+  }
+}
+
+export function conditionJsonLd(slug: string, name: string) {
+  const seo = CONDITION_SEO[slug]
+  return {
+    "@context": "https://schema.org",
+    "@type": "MedicalWebPage",
+    name: seo?.title ?? `${name} Physical Therapy in Round Rock, TX`,
+    description: seo?.description,
+    url: `${SITE_URL}/conditions/${slug}`,
+    about: { "@type": "MedicalCondition", name },
+    provider: { "@id": `${SITE_URL}/#clinic` },
+    areaServed: { "@type": "City", name: "Round Rock" },
+  }
+}
+
 /** Title overrides where the default headline title would collide. */
 export const SERVICE_AREA_TITLES: Record<string, string> = {
   "round-rock": "Round Rock Physical Therapy Clinic | Peak Kinetics",
