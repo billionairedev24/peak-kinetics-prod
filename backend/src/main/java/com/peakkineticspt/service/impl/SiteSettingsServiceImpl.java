@@ -43,6 +43,8 @@ public class SiteSettingsServiceImpl implements ISiteSettingsService {
         settings.setPhoneE164(request.getPhoneE164());
         settings.setWhatsappNumber(request.getWhatsappNumber());
         settings.setEmail(request.getEmail());
+        settings.setGoogleReviewUrl(blankToNull(request.getGoogleReviewUrl()));
+        settings.setGoogleBusinessUrl(blankToNull(request.getGoogleBusinessUrl()));
         settings.setHoursWeekday(request.getHoursWeekday());
         settings.setHoursSaturday(request.getHoursSaturday());
         settings.setHoursSunday(request.getHoursSunday());
@@ -98,6 +100,8 @@ public class SiteSettingsServiceImpl implements ISiteSettingsService {
                 .phoneE164(s.getPhoneE164())
                 .whatsappNumber(s.getWhatsappNumber())
                 .email(s.getEmail())
+                .googleReviewUrl(s.getGoogleReviewUrl() == null ? "" : s.getGoogleReviewUrl())
+                .googleBusinessUrl(s.getGoogleBusinessUrl() == null ? "" : s.getGoogleBusinessUrl())
                 .hours(SiteSettingsDTOs.Hours.builder()
                         .weekday(s.getHoursWeekday())
                         .saturday(s.getHoursSaturday())
@@ -106,6 +110,10 @@ public class SiteSettingsServiceImpl implements ISiteSettingsService {
                         .weekdayCloses(s.getHoursWeekdayCloses())
                         .build())
                 .build();
+    }
+
+    private String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
     }
 
     private List<String> splitSpecialties(String specialties) {

@@ -30,6 +30,14 @@ export interface SiteSettings {
     /** WhatsApp number, digits only with country code, e.g. "17373682653" */
     whatsappNumber: string
     email: string
+    /**
+     * Google "write a review" link (from the Google Business Profile).
+     * Empty string until Sam pastes the real URL in Admin → Site Settings;
+     * review prompts render nothing while it is empty.
+     */
+    googleReviewUrl: string
+    /** Google Business Profile / Maps listing link. Empty until set in admin. */
+    googleBusinessUrl: string
     hours: {
         /** Display text, e.g. "9:00 AM - 6:00 PM" */
         weekday: string
@@ -56,6 +64,8 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
     phoneE164: "+17373682653",
     whatsappNumber: "17373682653",
     email: "info@peakkineticspt.com",
+    googleReviewUrl: "",
+    googleBusinessUrl: "",
     hours: {
         weekday: "9:00 AM - 6:00 PM",
         saturday: "By Appointment Only",
@@ -71,6 +81,9 @@ export function mergeSiteSettings(partial: Partial<SiteSettings> | null | undefi
     return {
         ...DEFAULT_SITE_SETTINGS,
         ...partial,
+        // Older backends may omit or null these; never let null reach the UI.
+        googleReviewUrl: partial.googleReviewUrl ?? DEFAULT_SITE_SETTINGS.googleReviewUrl,
+        googleBusinessUrl: partial.googleBusinessUrl ?? DEFAULT_SITE_SETTINGS.googleBusinessUrl,
         hours: { ...DEFAULT_SITE_SETTINGS.hours, ...(partial.hours ?? {}) },
     }
 }
@@ -103,6 +116,18 @@ export function mapsSearchUrl(settings: SiteSettings): string {
 
 export function mapsEmbedUrl(settings: SiteSettings): string {
     return `https://www.google.com/maps?q=${encodeURIComponent(fullAddress(settings))}&output=embed`
+}
+
+/**
+ * Verified geocode of 2261 Gattis Rd, Suite 125, Round Rock, TX 78664
+ * (geocoded Dec 20, 2026). Note: the geocoder names the street
+ * "Gattis School Rd"; visible copy keeps the clinic's "Gattis Rd".
+ */
+export const CLINIC_GEO = { latitude: 30.49571, longitude: -97.65052 } as const
+
+/** schema.org openingHours string, e.g. "Mo-Fr 09:00-18:00". */
+export function openingHoursString(settings: SiteSettings): string {
+    return `Mo-Fr ${settings.hours.weekdayOpens}-${settings.hours.weekdayCloses}`
 }
 
 /** schema.org openingHoursSpecification entries derived from settings. */

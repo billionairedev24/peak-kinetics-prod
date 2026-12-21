@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { ArrowRight, Calendar, Phone, MapPin, Clock, Stethoscope, ShieldCheck } from "lucide-react"
 import { useScheduling } from "./scheduling-context"
 import { useSiteSettings } from "./site-settings-provider"
+import { RatingSummary } from "./rating-summary"
 import { telHref } from "@/lib/site"
 
 export function HeroSection() {
@@ -85,6 +86,10 @@ export function HeroSection() {
                     Call {settings.phoneDisplay}
                   </Button>
                 </a>
+              </div>
+
+              <div className="mb-6 flex justify-center lg:justify-start">
+                <RatingSummary variant="hero" />
               </div>
 
               <p className="text-white/80 text-sm sm:text-base">

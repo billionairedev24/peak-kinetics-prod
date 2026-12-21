@@ -1,6 +1,8 @@
-import { MapPin, Phone, Mail } from "lucide-react"
+import { MapPin, Phone, Mail, Star, MapPinned } from "lucide-react"
 import Link from "next/link"
 import { getSiteSettings } from "@/lib/site-settings-server"
+import { RatingSummary } from "./rating-summary"
+import { SERVICE_AREAS } from "@/lib/service-areas"
 import { addressLines, telHref } from "@/lib/site"
 
 export async function Footer() {
@@ -73,7 +75,7 @@ export async function Footer() {
   return (
     <footer className="bg-card border-t border-border">
       <div className="container mx-auto px-4 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8">
           {/* Company Info */}
           <div className="lg:col-span-1">
             <div className="flex items-center space-x-2 mb-4">
@@ -134,6 +136,23 @@ export async function Footer() {
             </ul>
           </div>
 
+          {/* Service Areas */}
+          <div>
+            <h4 className="font-semibold text-foreground mb-4">Service Areas</h4>
+            <ul className="space-y-3">
+              {SERVICE_AREAS.map((area) => (
+                <li key={area.slug}>
+                  <Link
+                    href={`/service-areas/${area.slug}`}
+                    className="text-muted-foreground hover:text-primary transition-colors"
+                  >
+                    Physical Therapy in {area.city}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
           {/* Contact Info */}
           <div>
             <h4 className="font-semibold text-foreground mb-4">Contact Info</h4>
@@ -160,6 +179,37 @@ export async function Footer() {
                 </a>
               </div>
             </div>
+
+            <div className="mt-6">
+              <RatingSummary variant="footer" />
+            </div>
+
+            {(settings.googleReviewUrl || settings.googleBusinessUrl) && (
+              <div className="mt-4 space-y-2">
+                {settings.googleReviewUrl && (
+                  <a
+                    href={settings.googleReviewUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors"
+                  >
+                    <Star className="h-4 w-4 text-primary" aria-hidden="true" />
+                    Review us on Google
+                  </a>
+                )}
+                {settings.googleBusinessUrl && (
+                  <a
+                    href={settings.googleBusinessUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors"
+                  >
+                    <MapPinned className="h-4 w-4 text-primary" aria-hidden="true" />
+                    Find us on Google
+                  </a>
+                )}
+              </div>
+            )}
 
             {/* Hours */}
             <div className="mt-6">

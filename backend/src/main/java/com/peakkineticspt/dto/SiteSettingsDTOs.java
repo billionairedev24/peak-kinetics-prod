@@ -48,6 +48,8 @@ public class SiteSettingsDTOs {
         private String phoneE164;
         private String whatsappNumber;
         private String email;
+        private String googleReviewUrl;
+        private String googleBusinessUrl;
         private Hours hours;
     }
 
@@ -109,6 +111,14 @@ public class SiteSettingsDTOs {
         @Email(message = "Email must be valid")
         @Size(max = 150)
         private String email;
+
+        @Pattern(regexp = "^$|^https?://.+", message = "Google review URL must be a valid http(s) URL or empty")
+        @Size(max = 500)
+        private String googleReviewUrl;
+
+        @Pattern(regexp = "^$|^https?://.+", message = "Google Business URL must be a valid http(s) URL or empty")
+        @Size(max = 500)
+        private String googleBusinessUrl;
 
         @NotBlank(message = "Weekday hours are required")
         @Size(max = 100)
