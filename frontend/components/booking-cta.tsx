@@ -58,29 +58,29 @@ export function BookingCta({
                 <Calendar className="mr-2 h-5 w-5" aria-hidden="true" />
                 Book Online
               </Button>
-              <a href={telHref(settings)} aria-label={`Call ${settings.name} at ${settings.phoneDisplay}`}>
-                <Button size="lg" variant="outline">
+              <Button asChild size="lg" variant="outline">
+<a href={telHref(settings)} aria-label={`Call ${settings.name} at ${settings.phoneDisplay}`}>
                   <Phone className="mr-2 h-5 w-5" aria-hidden="true" />
                   Call {settings.phoneDisplay}
-                </Button>
-              </a>
-              <a
-                href={whatsappUrl(settings, message)}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Message ${settings.name} on WhatsApp`}
-              >
-                <Button size="lg" variant="outline">
+                </a>
+</Button>
+              <Button asChild size="lg" variant="outline">
+                <a
+                  href={whatsappUrl(settings, message)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Message ${settings.name} on WhatsApp`}
+                >
                   <MessageCircle className="mr-2 h-5 w-5" aria-hidden="true" />
                   WhatsApp Us
-                </Button>
-              </a>
+                </a>
+              </Button>
               {showAllServicesLink && (
-                <Link href="/#services">
-                  <Button size="lg" variant="ghost">
+                <Button asChild size="lg" variant="ghost">
+                  <Link href="/#services">
                     View All Services
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
               )}
             </div>
 
@@ -89,7 +89,7 @@ export function BookingCta({
                 <button
                   type="button"
                   onClick={() => setCallbackOpen(true)}
-                  className="inline-flex items-center gap-2 text-primary font-semibold hover:underline"
+                  className="inline-flex items-center gap-2 min-h-11 px-2 text-primary font-semibold hover:underline"
                   aria-expanded={false}
                 >
                   <PhoneCall className="h-4 w-4" aria-hidden="true" />

@@ -77,6 +77,8 @@ export function ContactSection() {
     }
 
     setErrors(newErrors)
+    const firstInvalid = (["email", "message"] as const).find((f) => newErrors[f])
+    if (firstInvalid) document.getElementById(`contact-${firstInvalid}`)?.focus()
     return Object.keys(newErrors).length === 0
   }
 
@@ -103,8 +105,6 @@ export function ContactSection() {
         address: formData.address.trim() || null,
         message: formData.message.trim(),
       }
-
-      console.log("[v0] Sending message with data:", requestData)
 
       const response = await fetch(API_ENDPOINTS.messages.create, {
         method: "POST",
@@ -134,8 +134,8 @@ export function ContactSection() {
         setToastMessage(result.error || "Error sending message. Please try again.")
         setShowError(true)
       }
-    } catch (error) {
-      console.error("[v0] Error sending message:", error)
+    } catch {
+      console.error("Error sending message")
       setToastMessage("Error sending message. Please try again.")
       setShowError(true)
     } finally {
@@ -237,80 +237,90 @@ export function ContactSection() {
                   <CardContent className="space-y-6">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
-                        <label className="text-sm font-medium text-foreground mb-2 block">First Name</label>
+                        <label htmlFor="contact-firstName" className="text-sm font-medium text-foreground mb-2 block">First Name</label>
                         <Input
                             placeholder="John"
                             className="bg-background"
                             value={formData.firstName}
-                            onChange={(e) => handleInputChange("firstName", e.target.value)}
+                            id="contact-firstName" autoComplete="given-name" onChange={(e) => handleInputChange("firstName", e.target.value)}
                         />
                       </div>
                       <div>
-                        <label className="text-sm font-medium text-foreground mb-2 block">Last Name</label>
+                        <label htmlFor="contact-lastName" className="text-sm font-medium text-foreground mb-2 block">Last Name</label>
                         <Input
                             placeholder="Doe"
                             className="bg-background"
                             value={formData.lastName}
-                            onChange={(e) => handleInputChange("lastName", e.target.value)}
+                            id="contact-lastName" autoComplete="family-name" onChange={(e) => handleInputChange("lastName", e.target.value)}
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="text-sm font-medium text-foreground mb-2 block">Phone</label>
+                      <label htmlFor="contact-phone" className="text-sm font-medium text-foreground mb-2 block">Phone</label>
                       <Input
                           type="tel"
                           placeholder={settings.phoneDisplay}
                           className="bg-background"
                           value={formData.phone}
-                          onChange={(e) => handleInputChange("phone", e.target.value)}
+                          id="contact-phone" autoComplete="tel" inputMode="tel" onChange={(e) => handleInputChange("phone", e.target.value)}
                       />
                     </div>
 
                     <div>
-                      <label className="text-sm font-medium text-foreground mb-2 block">Address</label>
+                      <label htmlFor="contact-address" className="text-sm font-medium text-foreground mb-2 block">Address</label>
                       <Input
                           placeholder="123 Main Street, City, State 12345"
                           className="bg-background"
                           value={formData.address}
-                          onChange={(e) => handleInputChange("address", e.target.value)}
+                          id="contact-address" autoComplete="street-address" onChange={(e) => handleInputChange("address", e.target.value)}
                       />
                     </div>
 
                     <div>
-                      <label className="text-sm font-medium text-foreground mb-2 block">
-                        Email <span className="text-red-500">*</span>
+                      <label htmlFor="contact-email" className="text-sm font-medium text-foreground mb-2 block">
+                        Email <span className="text-red-600" aria-hidden="true">*</span>
                       </label>
                       <Input
+                          id="contact-email"
                           type="email"
+                          autoComplete="email"
+                          inputMode="email"
+                          aria-required="true"
+                          aria-invalid={Boolean(errors.email)}
+                          aria-describedby={errors.email ? "contact-email-error" : undefined}
                           placeholder="john.doe@example.com"
                           className={`bg-background ${errors.email ? "border-red-500" : ""}`}
                           value={formData.email}
                           onChange={(e) => handleInputChange("email", e.target.value)}
                       />
                       {errors.email && (
-                          <div className="flex items-center gap-1 mt-1 text-red-500 text-sm">
-                            <AlertCircle className="h-3 w-3" />
+                          <p id="contact-email-error" role="alert" className="flex items-center gap-1 mt-1 text-red-600 text-sm font-medium">
+                            <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                             {errors.email}
-                          </div>
+                          </p>
                       )}
                     </div>
 
                     <div>
-                      <label className="text-sm font-medium text-foreground mb-2 block">
-                        Message <span className="text-red-500">*</span>
+                      <label htmlFor="contact-message" className="text-sm font-medium text-foreground mb-2 block">
+                        Message <span className="text-red-600" aria-hidden="true">*</span>
                       </label>
                       <Textarea
+                          id="contact-message"
+                          aria-required="true"
+                          aria-invalid={Boolean(errors.message)}
+                          aria-describedby={errors.message ? "contact-message-error" : undefined}
                           placeholder="Tell us about your condition, goals, or any questions you have..."
                           className={`bg-background min-h-[100px] ${errors.message ? "border-red-500" : ""}`}
                           value={formData.message}
                           onChange={(e) => handleInputChange("message", e.target.value)}
                       />
                       {errors.message && (
-                          <div className="flex items-center gap-1 mt-1 text-red-500 text-sm">
-                            <AlertCircle className="h-3 w-3" />
+                          <p id="contact-message-error" role="alert" className="flex items-center gap-1 mt-1 text-red-600 text-sm font-medium">
+                            <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                             {errors.message}
-                          </div>
+                          </p>
                       )}
                     </div>
 

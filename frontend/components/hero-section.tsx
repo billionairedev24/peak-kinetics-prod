@@ -52,13 +52,16 @@ export function HeroSection() {
         <div className="max-w-7xl mx-auto">
           <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             <div className="lg:col-span-7 text-center lg:text-left">
-              <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-full px-4 sm:px-6 py-2 sm:py-3 mb-6 sm:mb-8">
-                <span className="text-accent font-bold tracking-wide text-sm sm:text-base">{settings.tagline}</span>
-              </div>
+              <p className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-full px-4 sm:px-6 py-2 sm:py-3 mb-6 sm:mb-8">
+                <MapPin className="h-4 w-4 text-accent-on-dark" aria-hidden="true" />
+                <span className="text-accent-on-dark font-bold tracking-wide text-sm sm:text-base">
+                  Physical Therapy in {settings.city}, {settings.region} · {settings.tagline}
+                </span>
+              </p>
 
               <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-6 sm:mb-8 leading-tight font-serif">
                 <span className="block mb-2">Move Better.</span>
-                <span className="block text-accent mb-2">Recover Stronger.</span>
+                <span className="block text-accent-on-dark mb-2">Recover Stronger.</span>
                 <span className="block text-3xl sm:text-4xl md:text-5xl lg:text-6xl">Thrive Longer.</span>
               </h1>
 
@@ -70,22 +73,23 @@ export function HeroSection() {
 
               <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 mb-10 sm:mb-12 justify-center lg:justify-start">
                 <Button
-                  className="cta-button text-base sm:text-lg px-8 sm:px-10 py-4 sm:py-6"
+                  className="cta-button w-full sm:w-auto text-base sm:text-lg px-8 sm:px-10 py-4 sm:py-6"
                   onClick={openScheduling}
                 >
                   <Calendar className="mr-2 sm:mr-3 h-5 w-5 sm:h-6 sm:w-6" />
                   Book Online
                   <ArrowRight className="ml-2 sm:ml-3 h-5 w-5 sm:h-6 sm:w-6" />
                 </Button>
-                <a href={telHref(settings)} aria-label={`Call ${settings.name} at ${settings.phoneDisplay}`}>
-                  <Button
-                    variant="outline"
-                    className="w-full sm:w-auto text-base sm:text-lg px-8 sm:px-10 py-4 sm:py-6 bg-white/10 text-white border-white/40 backdrop-blur-sm hover:bg-white/20 hover:text-white"
-                  >
-                    <Phone className="mr-2 sm:mr-3 h-5 w-5 sm:h-6 sm:w-6" />
+                <Button
+                  asChild
+                  variant="outline"
+                  className="w-full sm:w-auto text-base sm:text-lg px-8 sm:px-10 py-4 sm:py-6 bg-white/10 text-white border-white/40 backdrop-blur-sm hover:bg-white/20 hover:text-white"
+                >
+                  <a href={telHref(settings)} aria-label={`Call ${settings.name} at ${settings.phoneDisplay}`}>
+                    <Phone className="mr-2 sm:mr-3 h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />
                     Call {settings.phoneDisplay}
-                  </Button>
-                </a>
+                  </a>
+                </Button>
               </div>
 
               <div className="mb-6 flex justify-center lg:justify-start">
@@ -105,7 +109,7 @@ export function HeroSection() {
                     key={item.title}
                     className="glass-card rounded-2xl sm:rounded-3xl p-5 sm:p-7 text-center hover:scale-105 transition-all duration-300 hover:bg-white/15 backdrop-blur-md"
                   >
-                    <item.icon className="h-7 w-7 sm:h-8 sm:w-8 text-accent mx-auto mb-3" aria-hidden="true" />
+                    <item.icon className="h-7 w-7 sm:h-8 sm:w-8 text-accent-on-dark mx-auto mb-3" aria-hidden="true" />
                     <div className="text-base sm:text-lg font-bold text-white mb-1 leading-snug">{item.title}</div>
                     <div className="text-white/80 text-xs sm:text-sm leading-snug">{item.detail}</div>
                   </div>

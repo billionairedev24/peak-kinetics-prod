@@ -83,12 +83,12 @@ export function TherapistSection() {
                     <Calendar className="mr-2 h-5 w-5" aria-hidden="true" />
                     Book an Evaluation
                   </Button>
-                  <a href={telHref(settings)} aria-label={`Call ${settings.name} at ${settings.phoneDisplay}`}>
-                    <Button size="lg" variant="outline">
+                  <Button asChild size="lg" variant="outline">
+<a href={telHref(settings)} aria-label={`Call ${settings.name} at ${settings.phoneDisplay}`}>
                       <Phone className="mr-2 h-5 w-5" aria-hidden="true" />
                       {settings.phoneDisplay}
-                    </Button>
-                  </a>
+                    </a>
+</Button>
                 </div>
               </div>
             </div>

@@ -1,7 +1,6 @@
 import type { MetadataRoute } from "next"
 import { SERVICES, SITE } from "@/lib/site"
 import { SERVICE_AREAS } from "@/lib/service-areas"
-import { CONDITIONS } from "@/lib/conditions"
 
 const STATIC_ROUTES: { path: string; priority: number; changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"] }[] = [
     { path: "/", priority: 1.0, changeFrequency: "weekly" },
@@ -13,8 +12,15 @@ const STATIC_ROUTES: { path: string; priority: number; changeFrequency: Metadata
     { path: "/terms-of-service", priority: 0.3, changeFrequency: "yearly" },
 ]
 
+/**
+ * Last content review date. Google discounts sitemaps whose lastmod is
+ * always "today", so this is a fixed date bumped when page content
+ * materially changes — not the request time.
+ */
+const LAST_CONTENT_UPDATE = new Date("2026-12-20")
+
 export default function sitemap(): MetadataRoute.Sitemap {
-    const now = new Date()
+    const now = LAST_CONTENT_UPDATE
     const staticUrls = STATIC_ROUTES.map((r) => ({
         url: `${SITE.url}${r.path}`,
         lastModified: now,
@@ -33,11 +39,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
         changeFrequency: "monthly" as const,
         priority: 0.7,
     }))
-    const conditionUrls = CONDITIONS.map((c) => ({
-        url: `${SITE.url}/conditions/${c.slug}`,
-        lastModified: now,
-        changeFrequency: "monthly" as const,
-        priority: 0.7,
-    }))
-    return [...staticUrls, ...serviceUrls, ...serviceAreaUrls, ...conditionUrls]
+    return [...staticUrls, ...serviceUrls, ...serviceAreaUrls]
 }

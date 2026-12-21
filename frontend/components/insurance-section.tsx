@@ -58,7 +58,7 @@ export function InsuranceSection() {
   ]
 
   return (
-    <section className="py-20 bg-gradient-to-b from-background to-muted/30">
+    <section id="insurance" className="py-20 bg-gradient-to-b from-background to-muted/30">
       <div className="container mx-auto px-4 sm:px-6">
         <div className="text-center mb-16">
           <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-6 text-balance">
@@ -151,9 +151,9 @@ export function InsuranceSection() {
                 your benefits directly.
               </p>
               <div className="flex flex-wrap gap-3 justify-center">
-                <a href={telHref(settings)}>
-                  <Button>Call {settings.phoneDisplay}</Button>
-                </a>
+                <Button asChild>
+<a href={telHref(settings)} aria-label={`Call ${settings.name} at ${settings.phoneDisplay}`}>Call {settings.phoneDisplay}</a>
+</Button>
                 <Button variant="outline" onClick={() => setQuery("")}>
                   Show All Plans
                 </Button>

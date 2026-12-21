@@ -4,11 +4,13 @@ import Image from "next/image"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import { Users, ArrowLeft, CheckCircle, Calendar } from "lucide-react"
+import { Users, CheckCircle, Calendar } from "lucide-react"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { useScheduling } from "@/components/scheduling-context"
 import { BookingCta } from "@/components/booking-cta"
+import { Breadcrumbs } from "@/components/breadcrumbs"
+import { RelatedCareLinks } from "@/components/related-care-links"
 import { WhatsAppChat } from "@/components/whatsapp-chat"
 import { useSiteSettings } from "@/components/site-settings-provider"
 import { telHref } from "@/lib/site"
@@ -52,12 +54,14 @@ export default function GeriatricCarePage() {
         <section className="relative pt-32 pb-20 overflow-hidden">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_60%_20%,rgba(251,146,60,0.1),transparent_50%)]" />
           <div className="container mx-auto px-4 relative z-10">
-            <Link href="/#services">
-              <Button variant="ghost" className="mb-8 group">
-                <ArrowLeft className="mr-2 h-4 w-4 transition-transform group-hover:-translate-x-1" />
-                Back to Services
-              </Button>
-            </Link>
+            <Breadcrumbs
+              className="mb-8"
+              crumbs={[
+                { name: "Home", path: "/" },
+                { name: "Services", path: "/#services" },
+                { name: "Geriatric Physical Therapy", path: "/services/geriatric-care" },
+              ]}
+            />
 
             <div className="grid lg:grid-cols-2 gap-12 items-center">
               <div>
@@ -66,7 +70,7 @@ export default function GeriatricCarePage() {
                   <span className="font-semibold">Geriatric Care</span>
                 </div>
                 <h1 className="text-5xl md:text-6xl font-bold text-foreground mb-6 text-balance">
-                  Stay Independent at <span className="text-primary">Any Age</span>
+                  Geriatric Physical Therapy in <span className="text-primary">Round Rock, TX</span>
                 </h1>
                 <p className="text-xl text-muted-foreground mb-8 leading-relaxed text-pretty">
                   Aging doesn't mean giving up the activities you love. Our geriatric care program is dedicated to
@@ -79,11 +83,11 @@ export default function GeriatricCarePage() {
                     <Calendar className="mr-2 h-5 w-5" />
                     Schedule Consultation
                   </Button>
-                  <a href={telHref(settings)}>
-                    <Button size="lg" variant="outline">
+                  <Button asChild size="lg" variant="outline">
+<a href={telHref(settings)} aria-label={`Call ${settings.name} at ${settings.phoneDisplay}`}>
                       Call: {settings.phoneDisplay}
-                    </Button>
-                  </a>
+                    </a>
+</Button>
                 </div>
               </div>
 
@@ -91,9 +95,10 @@ export default function GeriatricCarePage() {
                 <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-transparent rounded-3xl blur-3xl" />
                 <Image
                   src="/geriatric.jpg"
-                  alt="Happy senior patient"
+                  alt="Older adult working with a physical therapist on balance and mobility at Peak Kinetics in Round Rock, TX"
                   width={600}
                   height={700}
+                  sizes="(max-width: 1024px) 100vw, 50vw"
                   className="relative rounded-3xl shadow-2xl object-cover w-full h-[500px]"
                 />
               </div>
@@ -143,6 +148,8 @@ export default function GeriatricCarePage() {
             </div>
           </div>
         </section>
+
+        <RelatedCareLinks serviceSlug="geriatric-care" />
 
         {/* CTA Section */}
         <BookingCta

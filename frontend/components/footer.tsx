@@ -3,27 +3,23 @@ import Link from "next/link"
 import { getSiteSettings } from "@/lib/site-settings-server"
 import { RatingSummary } from "./rating-summary"
 import { SERVICE_AREAS } from "@/lib/service-areas"
-import { addressLines, telHref } from "@/lib/site"
+import { SERVICES, addressLines, telHref } from "@/lib/site"
 
 export async function Footer() {
   const settings = await getSiteSettings()
   const [addressLine1, addressLine2] = addressLines(settings)
   const quickLinks = [
-    { href: "#home", label: "Home" },
-    { href: "#services", label: "Services" },
-    { href: "#about", label: "About" },
-    { href: "#testimonials", label: "Testimonials" },
-    { href: "#contact", label: "Contact" },
+    { href: "/#services", label: "Services" },
+    { href: "/#conditions", label: "Conditions We Treat" },
+    { href: "/#insurance", label: "Insurance" },
+    { href: "/#about", label: "About Us" },
+    { href: "/#reviews", label: "Patient Reviews" },
+    { href: "/prep-guide", label: "First Visit Guide" },
+    { href: "/blog", label: "Blog" },
+    { href: "/#contact", label: "Contact & Directions" },
   ]
 
-  const services = [
-    "Sports Rehabilitation",
-    "Orthopedic Therapy",
-    "Pain Management",
-    "Movement Screening",
-    "Geriatric Care",
-    "Wellness Programs",
-  ]
+  const services = SERVICES
 
   const socialLinks = [
     {
@@ -99,7 +95,7 @@ export async function Footer() {
                   href={social.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`w-10 h-10 ${social.bgColor} ${social.hoverColor} text-white rounded-lg flex items-center justify-center transition-all duration-300 transform hover:scale-110`}
+                  className={`w-11 h-11 ${social.bgColor} ${social.hoverColor} text-white rounded-lg flex items-center justify-center transition-all duration-300 transform hover:scale-110`}
                   aria-label={`Follow us on ${social.name}`}
                 >
                   {social.icon}
@@ -111,12 +107,15 @@ export async function Footer() {
           {/* Quick Links */}
           <div>
             <h4 className="font-semibold text-foreground mb-4">Quick Links</h4>
-            <ul className="space-y-3">
+            <ul className="space-y-1">
               {quickLinks.map((link) => (
                 <li key={link.href}>
-                  <a href={link.href} className="text-muted-foreground hover:text-primary transition-colors">
+                  <Link
+                    href={link.href}
+                    className="flex items-center min-h-11 text-muted-foreground hover:text-primary transition-colors"
+                  >
                     {link.label}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -125,12 +124,15 @@ export async function Footer() {
           {/* Services */}
           <div>
             <h4 className="font-semibold text-foreground mb-4">Our Services</h4>
-            <ul className="space-y-3">
+            <ul className="space-y-1">
               {services.map((service) => (
-                <li key={service}>
-                  <a href="#services" className="text-muted-foreground hover:text-primary transition-colors">
-                    {service}
-                  </a>
+                <li key={service.slug}>
+                  <Link
+                    href={`/services/${service.slug}`}
+                    className="flex items-center min-h-11 text-muted-foreground hover:text-primary transition-colors"
+                  >
+                    {service.title}
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -139,12 +141,12 @@ export async function Footer() {
           {/* Service Areas */}
           <div>
             <h4 className="font-semibold text-foreground mb-4">Service Areas</h4>
-            <ul className="space-y-3">
+            <ul className="space-y-1">
               {SERVICE_AREAS.map((area) => (
                 <li key={area.slug}>
                   <Link
                     href={`/service-areas/${area.slug}`}
-                    className="text-muted-foreground hover:text-primary transition-colors"
+                    className="flex items-center min-h-11 text-muted-foreground hover:text-primary transition-colors"
                   >
                     Physical Therapy in {area.city}
                   </Link>
@@ -227,17 +229,17 @@ export async function Footer() {
         <div className="border-t border-border mt-12 pt-8">
           <div className="flex flex-col md:flex-row justify-between items-center gap-4">
             <div className="text-muted-foreground text-sm">
-              © 2025 PeakKinetics Physical Therapy. All rights reserved.
+              © {new Date().getFullYear()} Peak Kinetics Physical Therapy. All rights reserved.
             </div>
-            <div className="flex gap-6 text-sm">
-              <Link href="/privacy-policy" className="text-muted-foreground hover:text-primary transition-colors">
+            <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+              <Link href="/privacy-policy" className="flex items-center min-h-11 text-muted-foreground hover:text-primary transition-colors">
                 Privacy Policy
               </Link>
-              <Link href="/terms-of-service" className="text-muted-foreground hover:text-primary transition-colors">
+              <Link href="/terms-of-service" className="flex items-center min-h-11 text-muted-foreground hover:text-primary transition-colors">
                 Terms of Service
               </Link>
-              <Link href="/privacy-policy" className="text-muted-foreground hover:text-primary transition-colors">
-                HIPAA Notice
+              <Link href="/admin" className="flex items-center min-h-11 text-muted-foreground hover:text-primary transition-colors">
+                Staff Login
               </Link>
             </div>
           </div>

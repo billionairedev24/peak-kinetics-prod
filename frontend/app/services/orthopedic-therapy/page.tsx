@@ -4,11 +4,13 @@ import Image from "next/image"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import { Heart, ArrowLeft, CheckCircle, Calendar } from "lucide-react"
+import { Heart, CheckCircle, Calendar } from "lucide-react"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { useScheduling } from "@/components/scheduling-context"
 import { BookingCta } from "@/components/booking-cta"
+import { Breadcrumbs } from "@/components/breadcrumbs"
+import { RelatedCareLinks } from "@/components/related-care-links"
 import { WhatsAppChat } from "@/components/whatsapp-chat"
 import { useSiteSettings } from "@/components/site-settings-provider"
 import { telHref } from "@/lib/site"
@@ -52,12 +54,14 @@ export default function OrthopedicTherapyPage() {
         <section className="relative pt-32 pb-20 overflow-hidden">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_20%,rgba(239,68,68,0.1),transparent_50%)]" />
           <div className="container mx-auto px-4 relative z-10">
-            <Link href="/#services">
-              <Button variant="ghost" className="mb-8 group">
-                <ArrowLeft className="mr-2 h-4 w-4 transition-transform group-hover:-translate-x-1" />
-                Back to Services
-              </Button>
-            </Link>
+            <Breadcrumbs
+              className="mb-8"
+              crumbs={[
+                { name: "Home", path: "/" },
+                { name: "Services", path: "/#services" },
+                { name: "Orthopedic Therapy", path: "/services/orthopedic-therapy" },
+              ]}
+            />
 
             <div className="grid lg:grid-cols-2 gap-12 items-center">
               <div>
@@ -66,7 +70,7 @@ export default function OrthopedicTherapyPage() {
                   <span className="font-semibold">Orthopedic Therapy</span>
                 </div>
                 <h1 className="text-5xl md:text-6xl font-bold text-foreground mb-6 text-balance">
-                  Comprehensive <span className="text-primary">Orthopedic Care</span>
+                  Orthopedic Therapy in <span className="text-primary">Round Rock, TX</span>
                 </h1>
                 <p className="text-xl text-muted-foreground mb-8 leading-relaxed text-pretty">
                   Whether you're dealing with a new injury, chronic aches and pains, or recovery from surgery, our
@@ -79,11 +83,11 @@ export default function OrthopedicTherapyPage() {
                     <Calendar className="mr-2 h-5 w-5" />
                     Schedule Evaluation
                   </Button>
-                  <a href={telHref(settings)}>
-                    <Button size="lg" variant="outline">
+                  <Button asChild size="lg" variant="outline">
+<a href={telHref(settings)} aria-label={`Call ${settings.name} at ${settings.phoneDisplay}`}>
                       Call: {settings.phoneDisplay}
-                    </Button>
-                  </a>
+                    </a>
+</Button>
                 </div>
               </div>
 
@@ -94,6 +98,7 @@ export default function OrthopedicTherapyPage() {
                   alt="Adjustable treatment table in a private treatment room at Peak Kinetics Physical Therapy"
                   width={600}
                   height={700}
+                  sizes="(max-width: 1024px) 100vw, 50vw"
                   className="relative rounded-3xl shadow-2xl object-cover w-full h-[500px]"
                 />
               </div>
@@ -143,6 +148,8 @@ export default function OrthopedicTherapyPage() {
             </div>
           </div>
         </section>
+
+        <RelatedCareLinks serviceSlug="orthopedic-therapy" />
 
         {/* CTA Section */}
         <BookingCta

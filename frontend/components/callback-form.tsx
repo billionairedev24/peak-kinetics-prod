@@ -76,7 +76,12 @@ export function CallbackForm({ contextLabel }: CallbackFormProps) {
     if (!email.trim()) newErrors.email = "Email is required so we can confirm your request"
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) newErrors.email = "Please enter a valid email address"
     setErrors(newErrors)
-    return Object.keys(newErrors).length === 0 ? e164 : null
+    const firstInvalid = (["name", "phone", "email"] as const).find((f) => newErrors[f])
+    if (firstInvalid) {
+      document.getElementById(`callback-${firstInvalid}`)?.focus()
+      return null
+    }
+    return e164
   }
 
   const handleSubmit = async () => {
@@ -125,7 +130,7 @@ export function CallbackForm({ contextLabel }: CallbackFormProps) {
 
   if (submitted) {
     return (
-      <div className="flex items-start gap-3 rounded-2xl bg-primary/5 border border-primary/20 p-5 text-left">
+      <div role="status" className="flex items-start gap-3 rounded-2xl bg-primary/5 border border-primary/20 p-5 text-left">
         <CheckCircle2 className="h-6 w-6 text-primary shrink-0 mt-0.5" aria-hidden="true" />
         <div>
           <p className="font-semibold text-foreground">Callback requested — thank you, {name.trim().split(/\s+/)[0]}.</p>
@@ -138,12 +143,12 @@ export function CallbackForm({ contextLabel }: CallbackFormProps) {
     )
   }
 
-  const fieldError = (message?: string) =>
+  const fieldError = (field: string, message?: string) =>
     message ? (
-      <div className="flex items-center gap-1 mt-1 text-red-500 text-sm">
-        <AlertCircle className="h-3 w-3" aria-hidden="true" />
+      <p id={`callback-${field}-error`} role="alert" className="flex items-center gap-1 mt-1 text-red-600 text-sm font-medium">
+        <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
         {message}
-      </div>
+      </p>
     ) : null
 
   return (
@@ -151,50 +156,61 @@ export function CallbackForm({ contextLabel }: CallbackFormProps) {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <Label htmlFor="callback-name" className="mb-2 block">
-            Your name <span className="text-red-500">*</span>
+            Your name <span className="text-red-600" aria-hidden="true">*</span>
           </Label>
           <Input
             id="callback-name"
             autoComplete="name"
+            aria-required="true"
             placeholder="Jane Smith"
             value={name}
-            onChange={(e) => setName(e.target.value)}
+            onChange={(e) => { setName(e.target.value); if (errors.name) setErrors((prev) => ({ ...prev, name: undefined })) }}
+            aria-invalid={Boolean(errors.name)}
+            aria-describedby={errors.name ? "callback-name-error" : undefined}
             className={errors.name ? "border-red-500" : ""}
           />
-          {fieldError(errors.name)}
+          {fieldError("name", errors.name)}
         </div>
         <div>
           <Label htmlFor="callback-phone" className="mb-2 block">
-            Phone for the callback <span className="text-red-500">*</span>
+            Phone for the callback <span className="text-red-600" aria-hidden="true">*</span>
           </Label>
           <Input
             id="callback-phone"
             type="tel"
             autoComplete="tel"
+            aria-required="true"
+            inputMode="tel"
             placeholder="(737) 555-0123"
             value={phone}
-            onChange={(e) => setPhone(e.target.value)}
+            onChange={(e) => { setPhone(e.target.value); if (errors.phone) setErrors((prev) => ({ ...prev, phone: undefined })) }}
+            aria-invalid={Boolean(errors.phone)}
+            aria-describedby={errors.phone ? "callback-phone-error" : undefined}
             className={errors.phone ? "border-red-500" : ""}
           />
-          {fieldError(errors.phone)}
+          {fieldError("phone", errors.phone)}
         </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <Label htmlFor="callback-email" className="mb-2 block">
-            Email <span className="text-red-500">*</span>
+            Email <span className="text-red-600" aria-hidden="true">*</span>
           </Label>
           <Input
             id="callback-email"
             type="email"
             autoComplete="email"
+            aria-required="true"
+            inputMode="email"
             placeholder="jane@example.com"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(e) => { setEmail(e.target.value); if (errors.email) setErrors((prev) => ({ ...prev, email: undefined })) }}
+            aria-invalid={Boolean(errors.email)}
+            aria-describedby={errors.email ? "callback-email-error" : undefined}
             className={errors.email ? "border-red-500" : ""}
           />
-          {fieldError(errors.email)}
+          {fieldError("email", errors.email)}
         </div>
         <div>
           <Label htmlFor="callback-time" className="mb-2 block">
@@ -231,7 +247,7 @@ export function CallbackForm({ contextLabel }: CallbackFormProps) {
       <Turnstile onToken={handleTurnstile} />
 
       {submitError && (
-        <div className="flex items-center gap-2 rounded-xl bg-red-50 border border-red-200 p-3 text-sm text-red-700">
+        <div role="alert" className="flex items-center gap-2 rounded-xl bg-red-50 border border-red-200 p-3 text-sm text-red-700">
           <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
           {submitError}
         </div>
