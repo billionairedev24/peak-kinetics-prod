@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
-import { Menu, X, Calendar, Phone, ChevronDown, Shield, Activity, Heart, Target, Zap, Milestone, Home } from "lucide-react"
+import { Menu, X, Calendar, Phone, ChevronDown, Shield, Activity, Heart, Target, Zap, Milestone, Home, Ear } from "lucide-react"
 import { motion, AnimatePresence } from "framer-motion"
 import { cn } from "@/lib/utils"
 import { SchedulingIframeModal } from "./scheduling-iframe-modal"
@@ -39,6 +39,7 @@ export function Header() {
   const servicesList = [
     { name: "Sports Rehabilitation", href: "/services/sports-rehabilitation", icon: Activity },
     { name: "Orthopedic Therapy", href: "/services/orthopedic-therapy", icon: Heart },
+    { name: "Vestibular Therapy", href: "/services/vestibular-therapy", icon: Ear },
     { name: "Pain Management", href: "/services/pain-management", icon: Target },
     { name: "Movement Screening", href: "/services/movement-screening", icon: Zap },
     { name: "Geriatric Care", href: "/services/geriatric-care", icon: Heart },

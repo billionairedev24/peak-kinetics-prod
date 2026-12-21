@@ -74,7 +74,7 @@ export const metadata: Metadata = {
         url: "https://peakkineticspt.com/og-image-1200x630.jpg",
         width: 1200,
         height: 630,
-        alt: "Peak Kinetics Physical Therapy Austin",
+        alt: "Peak Kinetics Physical Therapy clinic exterior in Round Rock, Texas",
       },
       {
         url: "https://peakkineticspt.com/og-image-800x600.jpg",
@@ -172,12 +172,6 @@ export default async function RootLayout({
             ],
             openingHoursSpecification: openingHoursSpecification(settings),
             accepts_payment: ["Cash", "Credit Card", "Debit Card", "Insurance", "Apple Pay", "Google Pay"],
-            aggregateRating: {
-              "@type": "AggregateRating",
-              ratingValue: "4.9",
-              ratingCount: "127",
-              reviewCount: "127",
-            },
           })}
         </script>
 
@@ -247,7 +241,7 @@ export default async function RootLayout({
                 name: "Where is Peak Kinetics located?",
                 acceptedAnswer: {
                   "@type": "Answer",
-                  text: "Peak Kinetics is located in Austin, Texas, with services available throughout the Austin metropolitan area.",
+                  text: `Peak Kinetics Physical Therapy is located at ${settings.streetAddress}, ${settings.city}, ${settings.region} ${settings.postalCode}, serving Round Rock and the greater Austin area.`,
                 },
               },
               {

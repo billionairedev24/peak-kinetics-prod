@@ -145,6 +145,12 @@ export const SERVICES = [
             "Targeted rehabilitation for joint, ligament, and post-surgical recovery — from rotator cuff to ACL to hip replacement.",
     },
     {
+        slug: "vestibular-therapy",
+        title: "Vestibular Therapy",
+        description:
+            "Specialized rehabilitation for dizziness, vertigo (including BPPV), and balance disorders — gaze-stabilization, habituation, and balance training.",
+    },
+    {
         slug: "pain-management",
         title: "Pain Management",
         description:
