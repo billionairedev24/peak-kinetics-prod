@@ -22,7 +22,10 @@ test("mobile physical therapy page renders with home-visit content", async ({ pa
   expect(response?.status()).toBeLessThan(400)
   await expect(page.locator("h1")).toContainText(/mobile physical therapy/i)
   await expect(page.locator("body")).toContainText(/how home visits work/i)
-  await expect(page.locator("body")).toContainText(/home visit areas/i)
+  await expect(page.locator("body")).toContainText(/home visit coverage/i)
+  await expect(page.locator("body")).toContainText(/confirm coverage at your address/i)
+  // Coverage copy is generic — no restrictive town list for patients.
+  await expect(page.locator("body")).not.toContainText(/Georgetown, Pflugerville, Cedar Park/i)
 })
 
 test("homepage presents both clinic and home-visit paths", async ({ page }) => {

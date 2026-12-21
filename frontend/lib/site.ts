@@ -53,7 +53,12 @@ export interface SiteSettings {
      */
     mobile: {
         enabled: boolean
-        /** Towns where home visits are offered, e.g. ["Round Rock", ...]. */
+        /**
+         * Towns used ONLY for structured data (schema.org areaServed) and
+         * the service-area landing pages. Public copy never lists them —
+         * coverage is presented generically (see MOBILE_COVERAGE_TEXT).
+         * Empty = schema omits areaServed; public copy is unaffected.
+         */
         serviceAreas: string[]
         /** Short patient-facing note shown with home-visit content. */
         homeVisitNote: string
@@ -86,8 +91,8 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
     },
     mobile: {
         enabled: true,
-        // Current home-visit towns (mirrors the service-area pages).
-        // Sam confirms exact coverage in Admin → Site Settings.
+        // Schema / service-area-page towns only — never shown to patients
+        // as a coverage list. Sam manages these in Admin → Site Settings.
         serviceAreas: ["Round Rock", "Georgetown", "Pflugerville", "Cedar Park", "Austin"],
         homeVisitNote:
             "Home visits bring the same evaluation-led care to your door — we bring the treatment table and equipment, you provide a clear, well-lit space.",
@@ -109,10 +114,12 @@ export function mergeSiteSettings(partial: Partial<SiteSettings> | null | undefi
             ...(partial.mobile ?? {}),
             // An older backend may omit these; never let null/empty reach the UI.
             enabled: partial.mobile?.enabled ?? DEFAULT_SITE_SETTINGS.mobile.enabled,
-            serviceAreas:
-                partial.mobile?.serviceAreas && partial.mobile.serviceAreas.length > 0
-                    ? partial.mobile.serviceAreas
-                    : DEFAULT_SITE_SETTINGS.mobile.serviceAreas,
+            // Respect an explicitly emptied list (admin cleared the towns):
+            // schema then omits areaServed. Only a missing/null value from
+            // an older backend falls back to the defaults.
+            serviceAreas: Array.isArray(partial.mobile?.serviceAreas)
+                ? partial.mobile.serviceAreas.filter((town) => typeof town === "string" && town.trim() !== "")
+                : DEFAULT_SITE_SETTINGS.mobile.serviceAreas,
             homeVisitNote: partial.mobile?.homeVisitNote ?? DEFAULT_SITE_SETTINGS.mobile.homeVisitNote,
         },
     }
@@ -131,12 +138,16 @@ export function visitTypeApiValue(visitType: VisitType): string {
     return visitType === "home-visit" ? "HOME_VISIT" : "IN_CLINIC"
 }
 
-/** "Round Rock, Georgetown, Pflugerville, Cedar Park, and Austin" */
-export function mobileAreasText(settings: SiteSettings): string {
-    const areas = settings.mobile.serviceAreas
-    if (areas.length <= 1) return areas[0] ?? settings.city
-    return `${areas.slice(0, -1).join(", ")}, and ${areas[areas.length - 1]}`
-}
+/**
+ * Generic public wording for mobile coverage. Sam's direction: the site
+ * never restricts home visits to a named town list — coverage is
+ * confirmed per address. The configured towns (mobile.serviceAreas)
+ * feed search schema and service-area pages only.
+ */
+export const MOBILE_COVERAGE_SHORT = "the greater Round Rock and Austin area"
+
+export const MOBILE_COVERAGE_TEXT =
+    "Home visits across the greater Round Rock and Austin area — contact us to confirm coverage at your address."
 
 export function telHref(settings: SiteSettings): string {
     return `tel:${settings.phoneE164}`

@@ -25,7 +25,7 @@ export async function ServiceAreaSection() {
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
             Our clinic is at {addressLine1}, {addressLine2}
             {settings.mobile.enabled
-              ? ", and our mobile service brings physical therapy to homes in the communities below — find yours to see both options."
+              ? ", and our mobile service brings physical therapy to homes across the greater Round Rock and Austin area — contact us to confirm coverage at your address. Find your community below to see both options."
               : ". We welcome patients from across the Round Rock and greater Austin area — find your community below."}
           </p>
         </div>

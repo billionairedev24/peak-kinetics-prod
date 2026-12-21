@@ -173,7 +173,7 @@ export function ContactSection() {
           {
             icon: Home,
             title: "Home Visits",
-            details: [`Mobile PT in ${settings.mobile.serviceAreas.join(", ")}`, "We bring the table & equipment"],
+            details: ["Across the greater Round Rock & Austin area", "We bring the table & equipment"],
             action: "How Home Visits Work",
             handler: () => {
               window.location.href = "/mobile-physical-therapy"

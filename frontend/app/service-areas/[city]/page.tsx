@@ -66,12 +66,14 @@ export default async function ServiceAreaPage({
   const settings = await getSiteSettings()
   const [addressLine1, addressLine2] = addressLines(settings)
   const mobileEnabled = settings.mobile.enabled
-  const homeVisitsHere = mobileEnabled && settings.mobile.serviceAreas.includes(area.city)
+  // Home visits are presented area-wide (generic public copy); coverage
+  // is confirmed per address, never gated on the configured town list.
+  const homeVisitsHere = mobileEnabled
   const homeVisitFaq = homeVisitsHere
     ? [
         {
           question: `Do you offer home visits in ${area.city}?`,
-          answer: `Yes — our mobile physical therapy service visits homes in ${area.city}. We bring the treatment table and equipment; you provide a clear, well-lit space of about 6 by 6 feet. Prefer the clinic? Our Round Rock office is at ${addressLine1}, ${addressLine2}. Call ${settings.phoneDisplay} and tell us which setting you prefer.`,
+          answer: `Home visits are offered across the greater Round Rock and Austin area, including ${area.city} — coverage is confirmed by exact address, so call ${settings.phoneDisplay} and we will confirm coverage at your address. We bring the treatment table and equipment; you provide a clear, well-lit space of about 6 by 6 feet. Prefer the clinic? Our Round Rock office is at ${addressLine1}, ${addressLine2}.`,
         },
       ]
     : []
@@ -138,12 +140,13 @@ export default async function ServiceAreaPage({
                 <Card className="border-0 shadow-lg">
                   <CardContent className="flex h-full flex-col p-6 sm:p-8">
                     <Home className="h-8 w-8 text-primary mb-3" aria-hidden="true" />
-                    <h3 className="text-xl font-bold text-foreground mb-2">Home Visits in {area.city}</h3>
+                    <h3 className="text-xl font-bold text-foreground mb-2">Home Visits — We Come to You</h3>
                     <p className="flex-1 leading-relaxed text-muted-foreground">
-                      Our mobile service brings physical therapy to your home in {area.city} — we bring the
-                      treatment table and equipment, and your care happens where you live. A good fit after
-                      surgery, with limited mobility, with dizziness that makes travel hard, or when your
-                      schedule is tight.
+                      Our mobile service brings physical therapy to homes across the greater Round Rock and
+                      Austin area, including {area.city} — coverage is confirmed by exact address, so contact
+                      us and we will confirm coverage at your address. We bring the treatment table and
+                      equipment, and your care happens where you live. A good fit after surgery, with limited
+                      mobility, with dizziness that makes travel hard, or when your schedule is tight.
                     </p>
                     <Link
                       href="/mobile-physical-therapy"
@@ -289,7 +292,7 @@ export default async function ServiceAreaPage({
           heading={`Ready to Start Your Recovery, ${area.city}?`}
           subtext={
             homeVisitsHere
-              ? `Book a home visit in ${area.city} or an evaluation at our ${settings.city} clinic — call ${settings.phoneDisplay}, message us on WhatsApp, or request a callback and tell us which setting you prefer.`
+              ? `Ask about a home visit at your ${area.city} address — we will confirm coverage at your address — or book an evaluation at our ${settings.city} clinic. Call ${settings.phoneDisplay}, message us on WhatsApp, or request a callback and tell us which setting you prefer.`
               : `Book your evaluation at our ${settings.city} clinic, call ${settings.phoneDisplay}, or message us on WhatsApp — we will help you pick the right first step.`
           }
           contextLabel={`physical therapy for a patient from ${area.city}`}

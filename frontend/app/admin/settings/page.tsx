@@ -314,8 +314,10 @@ export default function AdminSiteSettingsPage() {
                     <CardTitle>Mobile Physical Therapy (Home Visits)</CardTitle>
                     <CardDescription>
                         The mobile arm of the clinic. When enabled, the website shows home-visit pages,
-                        sections, and booking options for the towns listed here. Turn it off to hide all
-                        home-visit content.
+                        sections, and booking options. Public copy stays generic — "home visits across
+                        the greater Round Rock and Austin area, contact us to confirm coverage at your
+                        address" — so patients are never shown a restrictive town list. Turn it off to
+                        hide all home-visit content.
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="grid gap-4">
@@ -330,7 +332,7 @@ export default function AdminSiteSettingsPage() {
                         <Label htmlFor="mobileEnabled">Home visits are offered</Label>
                     </div>
                     <div className="space-y-2">
-                        <Label htmlFor="mobileServiceAreas">Home-visit towns (comma-separated)</Label>
+                        <Label htmlFor="mobileServiceAreas">Search &amp; service-area towns (comma-separated)</Label>
                         <Input
                             id="mobileServiceAreas"
                             value={form.mobileServiceAreas}
@@ -338,8 +340,10 @@ export default function AdminSiteSettingsPage() {
                             placeholder="Round Rock, Georgetown, Pflugerville, Cedar Park, Austin"
                         />
                         <p className="text-sm text-muted-foreground">
-                            Confirm this matches your real coverage — it is shown on the home-visit page,
-                            service-area pages, and search listings.
+                            These towns drive search structured data (areaServed) and the service-area
+                            landing pages only — they are not shown to patients as a coverage list, and
+                            public copy stays generic. Leave empty to omit areaServed from schema; the
+                            website copy is unaffected either way.
                         </p>
                     </div>
                     <div className="space-y-2">

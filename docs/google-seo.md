@@ -49,23 +49,31 @@ profile — do not create a second profile for the mobile arm.
 
 1. In GBP → Edit profile → Location, keep the clinic address as the
    business location (patients can visit it), and under **Service areas**
-   add the home-visit towns: Round Rock, Georgetown, Pflugerville,
-   Cedar Park, and Austin. Keep this list identical to
-   **Admin → Site Settings → Home-visit towns** on the website; if
-   coverage changes, update both places together.
+   add broad metro coverage — the greater Round Rock / Austin area
+   (GBP accepts cities, counties, and ZIP areas; a metro-wide set such
+   as Round Rock + Austin and surrounding communities fits Sam's
+   generic-coverage approach). The website's public copy is generic
+   ("contact us to confirm coverage at your address"); the towns in
+   **Admin → Site Settings → Search & service-area towns** drive search
+   schema and landing pages only. Keep GBP areas and that list roughly
+   aligned for search consistency, but neither is a patient-facing
+   restriction.
 2. In the business description, say plainly that care is offered
    in-clinic and at home, e.g. "Physical therapy at our Round Rock
-   clinic and through mobile home visits in Round Rock, Georgetown,
-   Pflugerville, Cedar Park, and Austin."
+   clinic and through mobile home visits across the greater Round
+   Rock and Austin area — contact us to confirm coverage at your
+   address."
 3. Add "Mobile Physical Therapy (Home Visits)" as a GBP service with a
    one-line description and link it to
    https://peakkineticspt.com/mobile-physical-therapy if the field
    allows a URL.
-4. Answer GBP Q&A / messages that ask "do you come to my home?" with the
-   town list and the mobile page link.
+4. Answer GBP Q&A / messages that ask "do you come to my home?" with
+   the generic coverage line and the mobile page link, and confirm
+   coverage by the patient's exact address.
 5. Note: Google ranks service-area businesses for "near me" searches
-   from the business address/service areas — accurate areas matter more
-   than wide ones. Only list towns actually served.
+   from the business address/service areas. Broad metro areas are
+   fine here; the per-address confirmation happens when the patient
+   contacts the clinic.
 
 ## 2. Review engine (ongoing, 2 minutes per patient)
 

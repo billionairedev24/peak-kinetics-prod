@@ -132,7 +132,12 @@ export function breadcrumbJsonLd(crumbs: Crumb[]) {
   }
 }
 
-export function serviceJsonLd(slug: ServiceSlug) {
+/**
+ * Per-service MedicalTherapy schema. `towns` comes from Admin-configured
+ * settings (mobile.serviceAreas) and feeds search schema only — public
+ * copy stays generic. Pass an empty list to omit areaServed entirely.
+ */
+export function serviceJsonLd(slug: ServiceSlug, towns: string[] = []) {
   const service = SERVICES.find((s) => s.slug === slug)!
   const seo = SERVICE_SEO[slug]
   return {
@@ -142,10 +147,9 @@ export function serviceJsonLd(slug: ServiceSlug) {
     description: seo.description,
     url: `${SITE_URL}/services/${slug}`,
     provider: { "@id": `${SITE_URL}/#clinic` },
-    areaServed: ["Round Rock", "Georgetown", "Pflugerville", "Cedar Park", "Austin"].map((name) => ({
-      "@type": "City",
-      name,
-    })),
+    ...(towns.length > 0
+      ? { areaServed: towns.map((name) => ({ "@type": "City", name })) }
+      : {}),
   }
 }
 

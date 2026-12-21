@@ -7,8 +7,7 @@ import { SiteSettingsProvider } from "@/components/site-settings-provider"
 import { ReviewsSummaryProvider } from "@/components/reviews-summary-provider"
 import { getReviewsSummary } from "@/lib/public-data-server"
 import { getSiteSettings } from "@/lib/site-settings-server"
-import { CLINIC_GEO, SERVICES, mapsSearchUrl, openingHoursSpecification, openingHoursString } from "@/lib/site"
-import { SERVICE_AREAS } from "@/lib/service-areas"
+import { CLINIC_GEO, MOBILE_COVERAGE_SHORT, SERVICES, mapsSearchUrl, openingHoursSpecification, openingHoursString } from "@/lib/site"
 import { jsonLd } from "@/lib/json-ld"
 import { WebAnalytics } from "@/components/web-analytics"
 import "./globals.css"
@@ -121,7 +120,7 @@ export default async function RootLayout({
             name: settings.name,
             alternateName: settings.shortName,
             slogan: settings.tagline,
-            description: `Physical therapy clinic in ${settings.city}, ${settings.region} specializing in ${settings.specialties.join(", ").toLowerCase()} rehabilitation, led by ${settings.practitionerName}.${settings.mobile.enabled ? ` Care is available at the clinic and through mobile home visits in ${settings.mobile.serviceAreas.join(", ")}.` : ""}`,
+            description: `Physical therapy clinic in ${settings.city}, ${settings.region} specializing in ${settings.specialties.join(", ").toLowerCase()} rehabilitation, led by ${settings.practitionerName}.${settings.mobile.enabled ? ` Care is available at the clinic and through mobile home visits across ${MOBILE_COVERAGE_SHORT}.` : ""}`,
             url: "https://peakkineticspt.com",
             image: "https://peakkineticspt.com/og-image-1200x630.jpg",
             logo: "https://peakkineticspt.com/logo-pk-pt.jpg",
@@ -143,10 +142,17 @@ export default async function RootLayout({
             hasMap: mapsSearchUrl(settings),
             openingHours: openingHoursString(settings),
             openingHoursSpecification: openingHoursSpecification(settings),
-            areaServed: (settings.mobile.enabled
-              ? settings.mobile.serviceAreas
-              : SERVICE_AREAS.map((area) => area.city)
-            ).map((city) => ({ "@type": "City", name: city })),
+            // Towns are configured in Admin and feed search schema only;
+            // public copy stays generic. Omitted when the list is emptied
+            // or the mobile arm is disabled.
+            ...(settings.mobile.enabled && settings.mobile.serviceAreas.length > 0
+              ? {
+                  areaServed: settings.mobile.serviceAreas.map((city) => ({
+                    "@type": "City",
+                    name: city,
+                  })),
+                }
+              : {}),
             knowsAbout: SERVICES.map((service) => service.title),
             hasOfferCatalog: {
               "@type": "OfferCatalog",

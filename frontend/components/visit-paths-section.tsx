@@ -9,9 +9,9 @@ import { useScheduling } from "./scheduling-context"
 import { useSiteSettings } from "./site-settings-provider"
 import { CallbackForm } from "./callback-form"
 import {
+  MOBILE_COVERAGE_SHORT,
   VISIT_TYPE_LABELS,
   addressLines,
-  mobileAreasText,
   telHref,
   whatsappUrl,
   type VisitType,
@@ -56,7 +56,7 @@ export function VisitPathsSection() {
             type: "home-visit" as VisitType,
             icon: Home,
             title: "We Come to You",
-            summary: `Mobile physical therapy at your home in ${mobileAreasText(settings)}. We bring the treatment table and equipment.`,
+            summary: `Mobile physical therapy at your home across ${MOBILE_COVERAGE_SHORT}. We bring the treatment table and equipment — contact us to confirm coverage at your address.`,
             suits: [
               "Driving or traveling is hard right now — after surgery, with limited mobility, or with dizziness",
               "You want to practice mobility and balance in your own home, where it matters most",

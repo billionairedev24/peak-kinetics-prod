@@ -39,6 +39,12 @@ export function VisitAvailability({ serviceSlug }: { serviceSlug: ServiceSlug })
                 ? service.visitAvailabilityNote
                 : `Available at our Round Rock clinic, ${settings.streetAddress}, ${settings.city}, ${settings.region} ${settings.postalCode}.`}
             </p>
+            {mobileEnabled && homeFriendly && (
+              <p className="mt-3 leading-relaxed text-muted-foreground">
+                Home visits run across the greater Round Rock and Austin area — contact us to confirm
+                coverage at your address.
+              </p>
+            )}
             {mobileEnabled && (
               <Link
                 href="/mobile-physical-therapy"

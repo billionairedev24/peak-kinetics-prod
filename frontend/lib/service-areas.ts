@@ -102,7 +102,7 @@ export const SERVICE_AREAS: ServiceArea[] = [
       {
         question: "I am in Pflugerville — how do I start care at Peak Kinetics?",
         answer:
-          "Book online, call 737-368-2653, send us a WhatsApp message, or request a callback from this page, and tell us whether you prefer a home visit in Pflugerville or an appointment at our Round Rock clinic. Your first visit is a comprehensive evaluation either way.",
+          "Book online, call 737-368-2653, send us a WhatsApp message, or request a callback from this page, and tell us whether you prefer a home visit or an appointment at our Round Rock clinic. Home visits run across the greater Round Rock and Austin area — share your address and we will confirm coverage at your address. Your first visit is a comprehensive evaluation either way.",
       },
       {
         question: "How should I prepare for my first visit?",
@@ -133,7 +133,7 @@ export const SERVICE_AREAS: ServiceArea[] = [
       {
         question: "I am in Cedar Park — where is the clinic and how do I book?",
         answer:
-          "Our clinic is at 2261 Gattis Rd, Suite 125, Round Rock, TX 78664, and we also offer home visits in Cedar Park. Book online from this page, call 737-368-2653, message us on WhatsApp, or request a callback and tell us which setting you prefer.",
+          "Our clinic is at 2261 Gattis Rd, Suite 125, Round Rock, TX 78664, and our mobile service offers home visits across the greater Round Rock and Austin area — contact us and we will confirm coverage at your address. Book online from this page, call 737-368-2653, message us on WhatsApp, or request a callback and tell us which setting you prefer.",
       },
       {
         question: "What are your hours?",

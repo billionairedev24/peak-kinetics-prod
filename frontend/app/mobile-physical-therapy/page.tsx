@@ -22,14 +22,14 @@ import { WhatsAppChat } from "@/components/whatsapp-chat"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { getSiteSettings } from "@/lib/site-settings-server"
-import { SERVICES, addressLines, mobileAreasText, telHref } from "@/lib/site"
+import { MOBILE_COVERAGE_SHORT, MOBILE_COVERAGE_TEXT, SERVICES, addressLines, telHref } from "@/lib/site"
 import { OG_IMAGE, SITE_URL, breadcrumbJsonLd, faqJsonLd } from "@/lib/seo"
 import { jsonLd } from "@/lib/json-ld"
 
 export const metadata: Metadata = {
   title: { absolute: "Mobile Physical Therapy & Home Visits | Peak Kinetics" },
   description:
-    "Mobile physical therapy at home in Round Rock, Georgetown, Pflugerville, Cedar Park & Austin. We bring the table and equipment — call 737-368-2653.",
+    "Mobile physical therapy at home across the greater Round Rock and Austin area. We bring the table and equipment — call 737-368-2653.",
   alternates: { canonical: `${SITE_URL}/mobile-physical-therapy` },
   openGraph: {
     title: "Mobile Physical Therapy & Home Visits | Peak Kinetics",
@@ -67,9 +67,9 @@ const FAQS = [
       "Home visits often suit people recovering from surgery, people with limited mobility or balance problems, anyone whose dizziness makes traveling difficult, and busy patients who cannot easily get to the clinic. If you are unsure, call us — we will help you decide whether home or clinic care fits your condition.",
   },
   {
-    question: "Which towns do you visit?",
+    question: "Where do you offer home visits?",
     answer:
-      "We currently offer home visits in Round Rock, Georgetown, Pflugerville, Cedar Park, and Austin. If you are nearby but not listed, call us at 737-368-2653 and we will let you know what is possible.",
+      "We offer home visits across the greater Round Rock and Austin area. Coverage is confirmed by exact address, so call us at 737-368-2653 — or include your address in a callback request — and we will confirm coverage at your address.",
   },
   {
     question: "Is home physical therapy covered by insurance?",
@@ -148,7 +148,16 @@ export default async function MobilePhysicalTherapyPage() {
                   "Physical therapy delivered at the patient's home, including evaluation, post-surgical rehabilitation, mobility and balance training, and vestibular care.",
                 url: `${SITE_URL}/mobile-physical-therapy`,
                 provider: { "@id": `${SITE_URL}/#clinic` },
-                areaServed: settings.mobile.serviceAreas.map((city) => ({ "@type": "City", name: city })),
+                // Towns come from Admin settings and feed search schema
+                // only; omitted entirely when the list is emptied.
+                ...(settings.mobile.serviceAreas.length > 0
+                  ? {
+                      areaServed: settings.mobile.serviceAreas.map((city) => ({
+                        "@type": "City",
+                        name: city,
+                      })),
+                    }
+                  : {}),
               },
               faqJsonLd(FAQS),
               breadcrumbJsonLd([
@@ -177,7 +186,7 @@ export default async function MobilePhysicalTherapyPage() {
               <>
                 <p className="text-lg text-muted-foreground leading-relaxed mb-5 text-pretty">
                   Peak Kinetics has two arms: our physical clinic in Round Rock and a mobile service that brings
-                  physical therapy to your home in {mobileAreasText(settings)}. Same evaluation-led care, same
+                  physical therapy to your home across {MOBILE_COVERAGE_SHORT}. Same evaluation-led care, same
                   therapist — in the place where you live and recover.
                 </p>
                 {settings.mobile.homeVisitNote && (
@@ -341,10 +350,10 @@ export default async function MobilePhysicalTherapyPage() {
                   <Card className="border-0 shadow-lg">
                     <CardContent className="p-6 text-center">
                       <Home className="h-8 w-8 text-primary mx-auto mb-3" aria-hidden="true" />
-                      <h3 className="font-bold text-foreground mb-2">Home Visit Areas</h3>
-                      <p className="text-muted-foreground">{settings.mobile.serviceAreas.join(" · ")}</p>
+                      <h3 className="font-bold text-foreground mb-2">Home Visit Coverage</h3>
+                      <p className="text-muted-foreground">{MOBILE_COVERAGE_TEXT}</p>
                       <p className="mt-2 text-sm text-muted-foreground">
-                        Nearby but not listed? Call us and we will let you know what is possible.
+                        Not sure if we reach your address? Call us and we will confirm.
                       </p>
                     </CardContent>
                   </Card>
@@ -402,7 +411,7 @@ export default async function MobilePhysicalTherapyPage() {
           heading={mobileEnabled ? "Book a Home Visit" : "Book Your Clinic Evaluation"}
           subtext={
             mobileEnabled
-              ? `Tell us where you are and what you need — we will confirm your home visit in ${mobileAreasText(settings)}, or help you book at the clinic if that fits better.`
+              ? "Tell us where you are and what you need — we will confirm coverage at your address and your home visit, or help you book at the clinic if that fits better."
               : `Book your evaluation at our ${settings.city} clinic, call ${settings.phoneDisplay}, or message us on WhatsApp.`
           }
           contextLabel="a home visit"
