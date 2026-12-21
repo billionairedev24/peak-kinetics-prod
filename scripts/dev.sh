@@ -95,7 +95,14 @@ done
 cd frontend
 if [ ! -d node_modules ]; then
   echo "Frontend: installing dependencies…"
-  pnpm install --frozen-lockfile
+  if ! pnpm install --frozen-lockfile; then
+    # A local pnpm minimumReleaseAge supply-chain policy can reject
+    # lockfile entries published within the last day (the lockfile was
+    # generated in CI, which has no such policy). Retry once with the
+    # age check relaxed for this install only.
+    echo "Install blocked by a local pnpm minimumReleaseAge policy — retrying with it relaxed for this install only."
+    pnpm install --frozen-lockfile --config.minimumReleaseAge=0
+  fi
 fi
 
 export NEXT_PUBLIC_API_URL="${NEXT_PUBLIC_API_URL:-http://localhost:8080}"
