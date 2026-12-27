@@ -183,6 +183,21 @@ export const CONDITION_SEO: Record<string, ConditionSeo> = {
     description:
       "Physical therapy for knee pain in Round Rock, TX — arthritis, meniscus and ligament injuries, runner's knee, and post-surgical rehab. Call 737-368-2653.",
   },
+  "hip-pain": {
+    title: "Hip Pain PT in Round Rock, TX | Peak Kinetics",
+    description:
+      "Physical therapy for hip pain in Round Rock, TX — groin, outer-hip, and buttock pain, plus post-surgical rehab. Book at Peak Kinetics: 737-368-2653.",
+  },
+  "shoulder-pain": {
+    title: "Shoulder Pain PT in Round Rock, TX | Peak Kinetics",
+    description:
+      "Physical therapy for shoulder pain in Round Rock, TX — rotator cuff, frozen shoulder, and post-surgical rehab. Call Peak Kinetics: 737-368-2653.",
+  },
+  "neck-pain": {
+    title: "Neck Pain PT in Round Rock, TX | Peak Kinetics",
+    description:
+      "Physical therapy for neck pain in Round Rock, TX — stiffness, neck headaches, and arm tingling. Book at Peak Kinetics: 737-368-2653.",
+  },
   "dizziness-and-vertigo": {
     title: "Dizziness & Vertigo PT, Round Rock | Peak Kinetics",
     description:

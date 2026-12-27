@@ -16,6 +16,7 @@ export async function Footer() {
     { href: "/#about", label: "About Us" },
     { href: "/#reviews", label: "Patient Reviews" },
     { href: "/prep-guide", label: "First Visit Guide" },
+    { href: "/home-vs-clinic-physical-therapy", label: "Home Visit vs Clinic" },
     { href: "/blog", label: "Blog" },
     { href: "/#contact", label: "Contact & Directions" },
   ]

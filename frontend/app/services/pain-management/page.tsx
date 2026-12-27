@@ -13,6 +13,8 @@ import { Breadcrumbs } from "@/components/breadcrumbs"
 import { RelatedCareLinks } from "@/components/related-care-links"
 import { VisitAvailability } from "@/components/visit-availability"
 import { WhatsAppChat } from "@/components/whatsapp-chat"
+import { FirstVisitStrip } from "@/components/first-visit-strip"
+import { MobileActionBar } from "@/components/mobile-action-bar"
 import { useSiteSettings } from "@/components/site-settings-provider"
 import { telHref } from "@/lib/site"
 
@@ -63,6 +65,7 @@ export default function PainManagementPage() {
                 { name: "Pain Management", path: "/services/pain-management" },
               ]}
             />
+            <FirstVisitStrip />
 
             <div className="grid lg:grid-cols-2 gap-12 items-center">
               <div>
@@ -164,6 +167,7 @@ export default function PainManagementPage() {
       </div>
       <Footer />
       <WhatsAppChat />
+      <MobileActionBar />
     </>
   )
 }

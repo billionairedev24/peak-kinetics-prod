@@ -26,13 +26,18 @@ const nextConfig = {
     // bootstrap scripts; a nonce-based policy would force dynamic rendering
     // and defeat the ISR/edge caching the cost work relies on. The residual
     // risk is documented in docs/security-review.md.
+    // Local development only: dev.sh serves the frontend against a
+    // loopback backend (http://localhost:8080). Allow that origin in
+    // connect-src and drop upgrade-insecure-requests so local forms and
+    // admin calls are not silently blocked. Production policy unchanged.
+    const isDev = process.env.NODE_ENV !== "production"
     const contentSecurityPolicy = [
       "default-src 'self'",
       "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://static.cloudflareinsights.com",
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob: https:",
       "font-src 'self' data:",
-      "connect-src 'self' https://api.peakkineticspt.com https://cloudflareinsights.com https://challenges.cloudflare.com",
+      `connect-src 'self' https://api.peakkineticspt.com https://cloudflareinsights.com https://challenges.cloudflare.com${isDev ? " http://localhost:8080 http://127.0.0.1:8080" : ""}`,
       "frame-src https://scheduling.go.promptemr.com https://www.google.com https://challenges.cloudflare.com",
       "media-src 'self' https:",
       "object-src 'none'",
@@ -41,7 +46,7 @@ const nextConfig = {
       "frame-ancestors 'self'",
       "worker-src 'self' blob:",
       "manifest-src 'self'",
-      "upgrade-insecure-requests",
+      ...(isDev ? [] : ["upgrade-insecure-requests"]),
     ].join("; ")
 
     return [

@@ -6,6 +6,8 @@ import { ArrowRight, CheckCircle, HelpCircle, AlertTriangle, Stethoscope } from 
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { BookingCta } from "@/components/booking-cta"
+import { FirstVisitStrip } from "@/components/first-visit-strip"
+import { MobileActionBar } from "@/components/mobile-action-bar"
 import { WhatsAppChat } from "@/components/whatsapp-chat"
 import { Card, CardContent } from "@/components/ui/card"
 import { getSiteSettings } from "@/lib/site-settings-server"
@@ -87,6 +89,7 @@ export default async function ConditionPage({
                 className="object-cover" unoptimized={condition.image.endsWith(".svg")}
               />
             </div>
+            <FirstVisitStrip />
           </div>
         </section>
 
@@ -234,6 +237,7 @@ export default async function ConditionPage({
       </main>
       <Footer />
       <WhatsAppChat />
+      <MobileActionBar />
     </>
   )
 }

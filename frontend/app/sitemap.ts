@@ -6,6 +6,7 @@ import { CONDITIONS } from "@/lib/conditions"
 const STATIC_ROUTES: { path: string; priority: number; changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"] }[] = [
     { path: "/", priority: 1.0, changeFrequency: "weekly" },
     { path: "/mobile-physical-therapy", priority: 0.9, changeFrequency: "monthly" },
+    { path: "/home-vs-clinic-physical-therapy", priority: 0.7, changeFrequency: "monthly" },
     { path: "/blog", priority: 0.7, changeFrequency: "weekly" },
     { path: "/review", priority: 0.5, changeFrequency: "yearly" },
     { path: "/prep-guide", priority: 0.6, changeFrequency: "monthly" },
@@ -18,7 +19,7 @@ const STATIC_ROUTES: { path: string; priority: number; changeFrequency: Metadata
  * always "today", so this is a fixed date bumped when page content
  * materially changes — not the request time.
  */
-const LAST_CONTENT_UPDATE = new Date("2026-12-20")
+const LAST_CONTENT_UPDATE = new Date("2026-12-27")
 
 export default function sitemap(): MetadataRoute.Sitemap {
     const now = LAST_CONTENT_UPDATE

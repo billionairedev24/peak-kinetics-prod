@@ -13,6 +13,8 @@ import { Breadcrumbs } from "@/components/breadcrumbs"
 import { RelatedCareLinks } from "@/components/related-care-links"
 import { VisitAvailability } from "@/components/visit-availability"
 import { WhatsAppChat } from "@/components/whatsapp-chat"
+import { FirstVisitStrip } from "@/components/first-visit-strip"
+import { MobileActionBar } from "@/components/mobile-action-bar"
 import { useSiteSettings } from "@/components/site-settings-provider"
 import { telHref } from "@/lib/site"
 import { jsonLd } from "@/lib/json-ld"
@@ -105,6 +107,7 @@ export default function VestibularTherapyPage() {
                 { name: "Vestibular Therapy", path: "/services/vestibular-therapy" },
               ]}
             />
+            <FirstVisitStrip />
 
             <div className="grid lg:grid-cols-2 gap-12 items-center">
               <div>
@@ -231,6 +234,7 @@ export default function VestibularTherapyPage() {
       </div>
       <Footer />
       <WhatsAppChat />
+      <MobileActionBar />
     </>
   )
 }
