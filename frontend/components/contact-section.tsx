@@ -393,6 +393,18 @@ export function ContactSection() {
                           Look for Suite 125 — {settings.streetAddress}
                         </figcaption>
                       </figure>
+                      <figure className="relative h-36 overflow-hidden">
+                        <Image
+                          src="/clinic/clinic-entrance-waiting.svg"
+                          alt="Inside the Suite 125 entrance at Peak Kinetics — waiting chairs and the reception desk where you check in"
+                          fill
+                          sizes="(max-width: 1024px) 100vw, 50vw"
+                          className="object-cover" unoptimized
+                        />
+                        <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/55 to-transparent px-4 pb-2.5 pt-8 text-sm font-semibold text-white">
+                          Inside Suite 125 — check in at reception when you arrive
+                        </figcaption>
+                      </figure>
                       <div className="w-full h-80 rounded-b-lg overflow-hidden">
                         <iframe
                             title="Peak Kinetics location on Google Maps"

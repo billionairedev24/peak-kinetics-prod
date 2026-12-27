@@ -94,8 +94,8 @@ export const CONDITIONS: Condition[] = [
     redFlags:
       "Seek urgent or emergency care first — rather than booking physical therapy — if back pain comes with loss of bladder or bowel control, numbness in the groin or inner-thigh area, rapidly worsening leg weakness, fever, unexplained weight loss, or pain after a significant fall or accident. These can signal conditions that need same-day medical assessment.",
     relatedServices: ["orthopedic-therapy", "pain-management"],
-    image: "/clinic/treatment-table.webp",
-    imageAlt: "Private treatment room where hands-on back pain care and guided exercise take place",
+    image: "/clinic/spine-model.svg",
+    imageAlt: "Spine model at Peak Kinetics used to explain back pain and how treatment targets its source",
     faqs: [
       {
         question: "Do I need imaging (MRI or X-ray) before physical therapy for back pain?",

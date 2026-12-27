@@ -84,7 +84,7 @@ export default async function ConditionPage({
                 alt={condition.imageAlt}
                 fill
                 sizes="(max-width: 896px) 100vw, 896px"
-                className="object-cover"
+                className="object-cover" unoptimized={condition.image.endsWith(".svg")}
               />
             </div>
           </div>
