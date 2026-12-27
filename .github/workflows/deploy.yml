@@ -56,7 +56,9 @@ jobs:
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
         run: |
-          names=$(flyctl secrets list --app peak-kinetics-api --json | jq -r '.[].Name')
+          # flyctl >=0.3 emits lowercase "name"; older versions used "Name".
+          names=$(flyctl secrets list --app peak-kinetics-api --json | jq -r '.[] | (.name // .Name)')
+          [ -n "$names" ] || { echo "::error::Could not list Fly secrets (check FLY_API_TOKEN)."; exit 1; }
           missing=""
           for required in JWT_SECRET CLOUDFLARE_TURNSTILE_SECRET; do
             echo "$names" | grep -qx "$required" || missing="$missing $required"
