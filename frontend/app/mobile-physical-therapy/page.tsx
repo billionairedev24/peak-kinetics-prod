@@ -20,6 +20,8 @@ import { Footer } from "@/components/footer"
 import { BookingCta } from "@/components/booking-cta"
 import { Breadcrumbs } from "@/components/breadcrumbs"
 import { WhatsAppChat } from "@/components/whatsapp-chat"
+import { FirstVisitStrip } from "@/components/first-visit-strip"
+import { MobileActionBar } from "@/components/mobile-action-bar"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { getSiteSettings } from "@/lib/site-settings-server"
@@ -179,6 +181,7 @@ export default async function MobilePhysicalTherapyPage() {
                 { name: "Mobile Physical Therapy", path: "/mobile-physical-therapy" },
               ]}
             />
+            <FirstVisitStrip />
             <p className="text-sm font-bold uppercase tracking-widest text-primary mb-4">We Come to You</p>
             <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-6 text-balance">
               Mobile Physical Therapy &amp; Home Visits
@@ -435,6 +438,7 @@ export default async function MobilePhysicalTherapyPage() {
       </main>
       <Footer />
       <WhatsAppChat />
+      <MobileActionBar />
     </>
   )
 }
