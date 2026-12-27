@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
+import Image from "next/image"
 import { ArrowRight, Building2, Calendar, CheckCircle2, Home, MessageCircle, PhoneCall } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -38,12 +39,16 @@ export function VisitPathsSection() {
     title: string
     summary: string
     suits: string[]
+    image: string
+    imageAlt: string
   }[] = [
     {
       type: "in-clinic",
       icon: Building2,
       title: "Visit Our Round Rock Clinic",
       summary: `${line1}, ${line2}. Full therapy gym and treatment rooms, Mon–Fri ${settings.hours.weekday}.`,
+      image: "/clinic/manual-therapy-belt.svg",
+      imageAlt: "Hands-on physical therapy inside the Round Rock clinic",
       suits: [
         "You want the full clinic setup — therapy gym, treatment tables, and equipment",
         "Your care involves return-to-sport testing or hands-on techniques best done in clinic",
@@ -57,6 +62,8 @@ export function VisitPathsSection() {
             icon: Home,
             title: "We Come to You",
             summary: `Mobile physical therapy at your home across ${MOBILE_COVERAGE_SHORT}. We bring the treatment table and equipment — contact us to confirm coverage at your address.`,
+            image: "/therapist-home-visit-welcoming-patient.jpg",
+            imageAlt: "Physical therapist welcomed into a patient home for a mobile visit",
             suits: [
               "Driving or traveling is hard right now — after surgery, with limited mobility, or with dizziness",
               "You want to practice mobility and balance in your own home, where it matters most",
@@ -92,8 +99,12 @@ export function VisitPathsSection() {
             return (
               <Card
                 key={path.type}
-                className={`border-2 shadow-lg transition-all ${selected ? "border-primary" : "border-transparent"}`}
+                className={`overflow-hidden border-2 shadow-lg transition-all ${selected ? "border-primary" : "border-transparent"}`}
               >
+                <div className="relative h-52 overflow-hidden rounded-t-[inherit]">
+                  <Image src={path.image} alt={path.imageAlt} fill sizes="(max-width:768px) 100vw, 50vw" className="object-cover object-top" unoptimized />
+                  <span className="absolute left-4 top-4 rounded-full bg-slate-900/90 px-3 py-1 text-xs font-bold uppercase tracking-wide text-white">{path.type === "home-visit" ? "At your home" : "In clinic"}</span>
+                </div>
                 <CardContent className="flex h-full flex-col p-8">
                   <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
                     <path.icon className="h-6 w-6 text-primary" aria-hidden="true" />

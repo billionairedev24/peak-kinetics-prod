@@ -71,11 +71,11 @@ export function AboutSection() {
               <CardContent className="p-0">
                 <div className="relative h-[420px] sm:h-[520px]">
                   <Image
-                    src="/clinic/treatment-room.webp"
-                    alt={`Private treatment room at ${settings.name} in ${settings.city}, where one-on-one physical therapy takes place`}
+                    src="/clinic/manual-therapy-belt.svg"
+                    alt={`${settings.practitionerName} providing hands-on manual therapy at ${settings.name} in ${settings.city}`}
                     fill
                     sizes="(max-width: 1024px) 100vw, 50vw"
-                    className="object-cover"
+                    className="object-cover object-top" unoptimized
                   />
                 </div>
               </CardContent>

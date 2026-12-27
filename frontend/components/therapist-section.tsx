@@ -1,5 +1,6 @@
 "use client"
 
+import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -12,14 +13,6 @@ export function TherapistSection() {
   const settings = useSiteSettings()
   const { open: openScheduling } = useScheduling()
 
-  // Initials monogram placeholder until a real headshot is provided.
-  const initials = settings.practitionerName
-    .replace(/^Dr\.?\s+/i, "")
-    .split(/\s+/)
-    .filter((part) => /^[A-Za-z]/.test(part) && !/^(PT|DPT),?$/i.test(part))
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("")
 
   return (
     <section id="therapist" className="py-20 sm:py-24 bg-muted/30">
@@ -36,14 +29,8 @@ export function TherapistSection() {
         <Card className="max-w-4xl mx-auto border-0 shadow-xl overflow-hidden">
           <CardContent className="p-0">
             <div className="grid sm:grid-cols-3">
-              <div
-                className="flex items-center justify-center bg-gradient-to-br from-primary to-accent min-h-[220px] sm:min-h-full"
-                role="img"
-                aria-label={`Portrait placeholder for ${settings.practitionerName}`}
-              >
-                <span className="text-6xl sm:text-7xl font-bold text-white font-serif tracking-wide">
-                  {initials}
-                </span>
+              <div className="relative min-h-[320px] sm:min-h-full">
+                <Image src="/clinic/dr-ojetola-treatment.svg" alt={`${settings.practitionerName} providing hands-on physical therapy`} fill sizes="(max-width:640px) 100vw, 33vw" className="object-cover object-top" unoptimized />
               </div>
 
               <div className="sm:col-span-2 p-8 sm:p-10">

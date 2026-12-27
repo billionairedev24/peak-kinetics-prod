@@ -28,8 +28,8 @@ export function ServicesSection() {
       icon: Heart,
       title: "Orthopedic Therapy",
       description: "Comprehensive care for joint, muscle, and bone conditions to restore optimal function.",
-      image: "/clinic/treatment-table.webp",
-      imageAlt: "Adjustable treatment table in a private treatment room used for hands-on orthopedic care",
+      image: "/clinic/manual-therapy-belt.svg",
+      imageAlt: "Physical therapist providing belt-assisted manual therapy for orthopedic care",
       href: "/services/orthopedic-therapy",
     },
     {
@@ -60,8 +60,8 @@ export function ServicesSection() {
       icon: Users,
       title: "Geriatric Care",
       description: "Stay independent, active, and confident at any age.",
-      image: "/geriatric.jpg",
-      imageAlt: "Older adult working with a physical therapist on balance and mobility",
+      image: "/clinic/therapy-ball-leg.svg",
+      imageAlt: "Patient leg supported on a therapy ball during guided lower-body rehabilitation",
       href: "/services/geriatric-care",
     },
     {
@@ -101,7 +101,7 @@ export function ServicesSection() {
                   alt={service.imageAlt}
                   fill
                   sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                  className="object-cover transition-transform duration-300 group-hover:scale-110"
+                  className="object-cover transition-transform duration-300 group-hover:scale-110" unoptimized
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
                 <div className="absolute bottom-4 left-4">

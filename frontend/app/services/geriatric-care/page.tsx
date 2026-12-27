@@ -95,12 +95,12 @@ export default function GeriatricCarePage() {
               <div className="relative">
                 <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-transparent rounded-3xl blur-3xl" />
                 <Image
-                  src="/geriatric.jpg"
-                  alt="Older adult working with a physical therapist on balance and mobility at Peak Kinetics in Round Rock, TX"
+                  src="/clinic/therapy-ball-leg.svg"
+                  alt="Guided leg rehabilitation with a therapy ball and support belt"
                   width={600}
                   height={700}
                   sizes="(max-width: 1024px) 100vw, 50vw"
-                  className="relative rounded-3xl shadow-2xl object-cover w-full h-[500px]"
+                  className="relative rounded-3xl shadow-2xl object-cover w-full h-[500px]" unoptimized
                 />
               </div>
             </div>
