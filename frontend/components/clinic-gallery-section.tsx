@@ -23,8 +23,8 @@ export function ClinicGallerySection() {
       href: "/services/sports-rehabilitation",
     },
     {
-      src: "/clinic/treatment-table.webp",
-      alt: "Adjustable treatment table in a private treatment room used for hands-on orthopedic and pain care",
+      src: "/clinic/hands-on-care.svg",
+      alt: "Physical therapist providing belt-assisted hands-on manual therapy in a private treatment room",
       caption: "Private treatment rooms — hands-on, one-on-one care",
       href: "/services/orthopedic-therapy",
     },
@@ -59,7 +59,7 @@ export function ClinicGallerySection() {
                     alt={space.alt}
                     fill
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    className="object-cover transition-transform duration-500 group-hover:scale-105"
+                    className="object-cover transition-transform duration-500 group-hover:scale-105" unoptimized
                   />
                 </div>
                 <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/55 to-transparent px-4 pb-3 pt-10 text-sm font-semibold text-white">

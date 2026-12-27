@@ -187,11 +187,11 @@ export function HomeVisitPrep() {
                     <CardContent className="p-8 md:p-12">
                         <figure className="relative mb-8 h-44 sm:h-52 overflow-hidden rounded-3xl">
                             <Image
-                                src="/clinic/reception.webp"
-                                alt="Reception desk where you will check in when you arrive for your in-clinic visit"
+                                src="/clinic/reception-desk.svg"
+                                alt="Reception desk with spine and knee models where you will check in when you arrive for your in-clinic visit"
                                 fill
                                 sizes="(max-width: 1024px) 100vw, 1024px"
-                                className="object-cover"
+                                className="object-cover" unoptimized
                             />
                             <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/55 to-transparent px-5 pb-3 pt-10 text-sm font-semibold text-white">
                                 Check in at reception when you arrive — we will take it from there.

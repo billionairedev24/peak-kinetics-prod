@@ -95,12 +95,12 @@ export default function OrthopedicTherapyPage() {
               <div className="relative">
                 <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-transparent rounded-3xl blur-3xl" />
                 <Image
-                  src="/clinic/treatment-table.webp"
-                  alt="Adjustable treatment table in a private treatment room at Peak Kinetics Physical Therapy"
+                  src="/clinic/manual-therapy-belt.svg"
+                  alt="Physical therapist providing belt-assisted manual therapy"
                   width={600}
                   height={700}
                   sizes="(max-width: 1024px) 100vw, 50vw"
-                  className="relative rounded-3xl shadow-2xl object-cover w-full h-[500px]"
+                  className="relative rounded-3xl shadow-2xl object-cover w-full h-[500px]" unoptimized
                 />
               </div>
             </div>
