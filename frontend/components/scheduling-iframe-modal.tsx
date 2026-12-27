@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { X } from "lucide-react"
+import { useSiteSettings } from "./site-settings-provider"
 
 interface SchedulingIframeModalProps {
   isOpen: boolean
@@ -10,6 +11,7 @@ interface SchedulingIframeModalProps {
 
 export function SchedulingIframeModal({ isOpen, onClose }: SchedulingIframeModalProps) {
   const [isLoading, setIsLoading] = useState(true)
+  const settings = useSiteSettings()
 
   if (!isOpen) return null
 
@@ -34,7 +36,7 @@ export function SchedulingIframeModal({ isOpen, onClose }: SchedulingIframeModal
       )}
 
       <iframe
-        src="https://scheduling.go.promptemr.com/onlineScheduling?w=2467&s=DL"
+        src={settings.bookingUrl || "https://scheduling.go.promptemr.com/onlineScheduling?w=2467&s=DL"}
         className="w-full h-full border-0"
         title="Schedule Appointment"
         onLoad={() => setIsLoading(false)}

@@ -46,7 +46,7 @@ spring:
 
 resend:
   api-key: ${RESEND_API_KEY}
-  from-address: ${RESEND_FROM_ADDRESS:PEAK KINETICS PT <noReply@peakkineticspt.net>}
+  from-address: ${RESEND_FROM_ADDRESS:PEAK KINETICS PT <no-reply@peakkineticspt.com>}
   reply-to: ${RESEND_REPLY_TO:info@peakkineticspt.com}
 
 server:

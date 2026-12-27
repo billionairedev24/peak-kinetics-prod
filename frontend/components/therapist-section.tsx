@@ -30,7 +30,7 @@ export function TherapistSection() {
           <CardContent className="p-0">
             <div className="grid sm:grid-cols-3">
               <div className="relative min-h-[320px] sm:min-h-full">
-                <Image src="/clinic/dr-ojetola-treatment.svg" alt={`${settings.practitionerName} providing hands-on physical therapy`} fill sizes="(max-width:640px) 100vw, 33vw" className="object-cover object-top" unoptimized />
+                <Image src={settings.therapistPhotoUrl || "/clinic/dr-ojetola-treatment.svg"} alt={`${settings.practitionerName} providing hands-on physical therapy`} fill sizes="(max-width:640px) 100vw, 33vw" className="object-cover object-top" unoptimized />
               </div>
 
               <div className="sm:col-span-2 p-8 sm:p-10">
@@ -40,10 +40,10 @@ export function TherapistSection() {
                 </p>
 
                 <p className="text-muted-foreground leading-relaxed mb-6">
-                  {settings.practitionerName} leads {settings.name} in {settings.city}, {settings.region}, with a
+                  {settings.therapistBio || <>{settings.practitionerName} leads {settings.name} in {settings.city}, {settings.region}, with a
                   focus on {settings.specialties.join(", ").toLowerCase()} physical therapy. Every plan of care
                   starts with a thorough evaluation and is built around your goals — whether that is getting back to
-                  work, back to sport, or back to steady, confident movement.
+                  work, back to sport, or back to steady, confident movement.</>}
                 </p>
 
                 <div className="flex flex-wrap gap-2 mb-8">

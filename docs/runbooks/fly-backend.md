@@ -59,7 +59,7 @@ flyctl secrets list --app peak-kinetics-api
 | `DATABASE_PASSWORD` | **Yes** | DB password | Aiven console |
 | `JWT_SECRET` | **Yes, ≥64 chars** | Signs admin JWTs; app refuses to start below 64 chars. Rotating logs out all admins | Generate: `openssl rand -base64 64` |
 | `RESEND_API_KEY` | **Yes** | Resend email API key | Resend dashboard ([email-resend.md](email-resend.md)) |
-| `RESEND_FROM_ADDRESS` | No (default `PEAK KINETICS PT <noReply@peakkineticspt.net>`) | From header | Must match a Resend-verified domain |
+| `RESEND_FROM_ADDRESS` | No (default `PEAK KINETICS PT <no-reply@peakkineticspt.com>`) | From header | Must match a Resend-verified domain |
 | `RESEND_REPLY_TO` | No (default `info@peakkineticspt.com`) | Reply-To header | — |
 | `APP_BASE_URL` | No (default `https://peakkineticspt.com`) | Canonical URL in emailed links (password reset) — never derived from request headers | Only change if the public domain changes |
 | `CLOUDFLARE_TURNSTILE_SECRET` | **Yes** | Server-side Turnstile verification. Missing in prod = forms fail closed (reject all) | Cloudflare → Turnstile → widget ([cloudflare-frontend.md](cloudflare-frontend.md#turnstile)) |

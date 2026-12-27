@@ -60,6 +60,22 @@ public class SiteSettingsServiceImpl implements ISiteSettingsService {
         if (request.getMobileHomeVisitNote() != null) {
             settings.setMobileHomeVisitNote(blankToNull(request.getMobileHomeVisitNote()));
         }
+        if (request.getFacebookUrl() != null) settings.setFacebookUrl(blankToNull(request.getFacebookUrl()));
+        if (request.getInstagramUrl() != null) settings.setInstagramUrl(blankToNull(request.getInstagramUrl()));
+        if (request.getLinkedinUrl() != null) settings.setLinkedinUrl(blankToNull(request.getLinkedinUrl()));
+        if (request.getXUrl() != null) settings.setXUrl(blankToNull(request.getXUrl()));
+        if (request.getYoutubeUrl() != null) settings.setYoutubeUrl(blankToNull(request.getYoutubeUrl()));
+        if (request.getTiktokUrl() != null) settings.setTiktokUrl(blankToNull(request.getTiktokUrl()));
+        if (request.getBookingUrl() != null) settings.setBookingUrl(blankToNull(request.getBookingUrl()));
+        if (request.getTherapistPhotoUrl() != null) settings.setTherapistPhotoUrl(blankToNull(request.getTherapistPhotoUrl()));
+        if (request.getAnnouncementEnabled() != null) settings.setAnnouncementEnabled(request.getAnnouncementEnabled());
+        if (request.getAnnouncementText() != null) settings.setAnnouncementText(blankToNull(request.getAnnouncementText()));
+        if (request.getHeroHeadline() != null) settings.setHeroHeadline(blankToNull(request.getHeroHeadline()));
+        if (request.getHeroSubheadline() != null) settings.setHeroSubheadline(blankToNull(request.getHeroSubheadline()));
+        if (request.getTherapistBio() != null) settings.setTherapistBio(blankToNull(request.getTherapistBio()));
+        if (request.getSeoTitle() != null) settings.setSeoTitle(blankToNull(request.getSeoTitle()));
+        if (request.getSeoDescription() != null) settings.setSeoDescription(blankToNull(request.getSeoDescription()));
+        if (request.getInsurancePlans() != null) settings.setInsurancePlans(joinSpecialties(request.getInsurancePlans()));
         return toResponse(siteSettingsRepository.save(settings));
     }
 
@@ -115,6 +131,22 @@ public class SiteSettingsServiceImpl implements ISiteSettingsService {
                 .email(s.getEmail())
                 .googleReviewUrl(s.getGoogleReviewUrl() == null ? "" : s.getGoogleReviewUrl())
                 .googleBusinessUrl(s.getGoogleBusinessUrl() == null ? "" : s.getGoogleBusinessUrl())
+                .facebookUrl(s.getFacebookUrl() == null ? "" : s.getFacebookUrl())
+                .instagramUrl(s.getInstagramUrl() == null ? "" : s.getInstagramUrl())
+                .linkedinUrl(s.getLinkedinUrl() == null ? "" : s.getLinkedinUrl())
+                .xUrl(s.getXUrl() == null ? "" : s.getXUrl())
+                .youtubeUrl(s.getYoutubeUrl() == null ? "" : s.getYoutubeUrl())
+                .tiktokUrl(s.getTiktokUrl() == null ? "" : s.getTiktokUrl())
+                .bookingUrl(s.getBookingUrl() == null ? "" : s.getBookingUrl())
+                .therapistPhotoUrl(s.getTherapistPhotoUrl() == null ? "" : s.getTherapistPhotoUrl())
+                .announcementEnabled(Boolean.TRUE.equals(s.getAnnouncementEnabled()))
+                .announcementText(s.getAnnouncementText() == null ? "" : s.getAnnouncementText())
+                .heroHeadline(s.getHeroHeadline() == null ? "" : s.getHeroHeadline())
+                .heroSubheadline(s.getHeroSubheadline() == null ? "" : s.getHeroSubheadline())
+                .therapistBio(s.getTherapistBio() == null ? "" : s.getTherapistBio())
+                .seoTitle(s.getSeoTitle() == null ? "" : s.getSeoTitle())
+                .seoDescription(s.getSeoDescription() == null ? "" : s.getSeoDescription())
+                .insurancePlans(splitSpecialties(s.getInsurancePlans()))
                 .hours(SiteSettingsDTOs.Hours.builder()
                         .weekday(s.getHoursWeekday())
                         .saturday(s.getHoursSaturday())

@@ -62,6 +62,22 @@ public class SiteSettingsDTOs {
         private String email;
         private String googleReviewUrl;
         private String googleBusinessUrl;
+        private String facebookUrl;
+        private String instagramUrl;
+        private String linkedinUrl;
+        private String xUrl;
+        private String youtubeUrl;
+        private String tiktokUrl;
+        private String bookingUrl;
+        private String therapistPhotoUrl;
+        private Boolean announcementEnabled;
+        private String announcementText;
+        private String heroHeadline;
+        private String heroSubheadline;
+        private String therapistBio;
+        private String seoTitle;
+        private String seoDescription;
+        private List<String> insurancePlans;
         private Hours hours;
         private Mobile mobile;
     }
@@ -159,5 +175,59 @@ public class SiteSettingsDTOs {
 
         @Size(max = 500)
         private String mobileHomeVisitNote;
+
+        @Pattern(regexp = "^$|^https?://.+", message = "URL must be a valid http(s) URL or empty")
+        @Size(max = 500)
+        private String facebookUrl;
+
+        @Pattern(regexp = "^$|^https?://.+", message = "URL must be a valid http(s) URL or empty")
+        @Size(max = 500)
+        private String instagramUrl;
+
+        @Pattern(regexp = "^$|^https?://.+", message = "URL must be a valid http(s) URL or empty")
+        @Size(max = 500)
+        private String linkedinUrl;
+
+        @Pattern(regexp = "^$|^https?://.+", message = "URL must be a valid http(s) URL or empty")
+        @Size(max = 500)
+        private String xUrl;
+
+        @Pattern(regexp = "^$|^https?://.+", message = "URL must be a valid http(s) URL or empty")
+        @Size(max = 500)
+        private String youtubeUrl;
+
+        @Pattern(regexp = "^$|^https?://.+", message = "URL must be a valid http(s) URL or empty")
+        @Size(max = 500)
+        private String tiktokUrl;
+
+        @Pattern(regexp = "^$|^https?://.+", message = "URL must be a valid http(s) URL or empty")
+        @Size(max = 500)
+        private String bookingUrl;
+
+        @Pattern(regexp = "^$|^https?://.+", message = "URL must be a valid http(s) URL or empty")
+        @Size(max = 500)
+        private String therapistPhotoUrl;
+
+        private Boolean announcementEnabled;
+
+        @Size(max = 300)
+        private String announcementText;
+
+        @Size(max = 150)
+        private String heroHeadline;
+
+        @Size(max = 300)
+        private String heroSubheadline;
+
+        @Size(max = 2000)
+        private String therapistBio;
+
+        @Size(max = 150)
+        private String seoTitle;
+
+        @Size(max = 300)
+        private String seoDescription;
+
+        private List<String> insurancePlans;
     }
 }

@@ -214,7 +214,7 @@ flyctl secrets set --app peak-kinetics-api \
   DATABASE_PASSWORD='<aiven-pass>' \
   JWT_SECRET="$(openssl rand -base64 48)" \
   RESEND_API_KEY='re_xxxxxx' \
-  RESEND_FROM_ADDRESS='PEAK KINETICS PT <noReply@peakkineticspt.net>' \
+  RESEND_FROM_ADDRESS='PEAK KINETICS PT <no-reply@peakkineticspt.com>' \
   RESEND_REPLY_TO='info@peakkineticspt.com'
 ```
 

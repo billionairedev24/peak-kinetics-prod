@@ -21,7 +21,7 @@ public class EmailService implements IEmailNotificationService {
     @Value("${resend.api-key}")
     private String apiKey;
 
-    @Value("${resend.from-address:PEAK KINETICS PT <noReply@peakkineticspt.net>}")
+    @Value("${resend.from-address:PEAK KINETICS PT <no-reply@peakkineticspt.com>}")
     private String fromAddress;
 
     @Value("${resend.reply-to:info@peakkineticspt.com}")

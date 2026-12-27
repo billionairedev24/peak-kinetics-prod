@@ -30,9 +30,10 @@ export function InsuranceSection() {
 
   const filteredProviders = useMemo(() => {
     const needle = query.trim().toLowerCase()
-    if (!needle) return [...INSURANCE_PROVIDERS]
-    return INSURANCE_PROVIDERS.filter((name) => name.toLowerCase().includes(needle))
-  }, [query])
+    const plans = settings.insurancePlans?.length ? settings.insurancePlans : [...INSURANCE_PROVIDERS]
+    if (!needle) return plans
+    return plans.filter((name) => name.toLowerCase().includes(needle))
+  }, [query, settings.insurancePlans])
 
   const keyFeatures = [
     {
@@ -125,7 +126,7 @@ export function InsuranceSection() {
                 ? filteredProviders.length === 1
                   ? "1 matching plan"
                   : `${filteredProviders.length} matching plans`
-                : `Showing all ${INSURANCE_PROVIDERS.length} plans`}
+                : `Showing all ${(settings.insurancePlans?.length || INSURANCE_PROVIDERS.length)} plans`}
             </p>
           </div>
 

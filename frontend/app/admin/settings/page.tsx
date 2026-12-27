@@ -38,6 +38,22 @@ interface SettingsForm {
     mobileEnabled: boolean
     mobileServiceAreas: string
     mobileHomeVisitNote: string
+    facebookUrl: string
+    instagramUrl: string
+    linkedinUrl: string
+    xUrl: string
+    youtubeUrl: string
+    tiktokUrl: string
+    bookingUrl: string
+    therapistPhotoUrl: string
+    announcementText: string
+    heroHeadline: string
+    heroSubheadline: string
+    therapistBio: string
+    seoTitle: string
+    seoDescription: string
+    announcementEnabled: boolean
+    insurancePlans: string
 }
 
 function toForm(settings: SiteSettings): SettingsForm {
@@ -66,6 +82,22 @@ function toForm(settings: SiteSettings): SettingsForm {
         mobileEnabled: settings.mobile?.enabled ?? true,
         mobileServiceAreas: (settings.mobile?.serviceAreas ?? []).join(", "),
         mobileHomeVisitNote: settings.mobile?.homeVisitNote ?? "",
+        facebookUrl: settings.facebookUrl ?? "",
+        instagramUrl: settings.instagramUrl ?? "",
+        linkedinUrl: settings.linkedinUrl ?? "",
+        xUrl: settings.xUrl ?? "",
+        youtubeUrl: settings.youtubeUrl ?? "",
+        tiktokUrl: settings.tiktokUrl ?? "",
+        bookingUrl: settings.bookingUrl ?? "",
+        therapistPhotoUrl: settings.therapistPhotoUrl ?? "",
+        announcementText: settings.announcementText ?? "",
+        heroHeadline: settings.heroHeadline ?? "",
+        heroSubheadline: settings.heroSubheadline ?? "",
+        therapistBio: settings.therapistBio ?? "",
+        seoTitle: settings.seoTitle ?? "",
+        seoDescription: settings.seoDescription ?? "",
+        announcementEnabled: settings.announcementEnabled ?? false,
+        insurancePlans: (settings.insurancePlans ?? []).join(", "),
     }
 }
 
@@ -121,6 +153,10 @@ export default function AdminSiteSettingsPage() {
                         .map((s) => s.trim())
                         .filter(Boolean),
                     mobileServiceAreas: form.mobileServiceAreas
+                        .split(",")
+                        .map((s) => s.trim())
+                        .filter(Boolean),
+                    insurancePlans: form.insurancePlans
                         .split(",")
                         .map((s) => s.trim())
                         .filter(Boolean),
@@ -354,6 +390,107 @@ export default function AdminSiteSettingsPage() {
                             onChange={(e) => setForm((prev) => ({ ...prev, mobileHomeVisitNote: e.target.value }))}
                             placeholder="Home visits bring the same evaluation-led care to your door…"
                         />
+                    </div>
+                </CardContent>
+            </Card>
+
+
+            <Card>
+                <CardHeader>
+                    <CardTitle>Social Media</CardTitle>
+                    <CardDescription>Profile links shown as icons in the footer and listed in search structured data. Leave a field empty to hide that network — only paste real, confirmed profile URLs.</CardDescription>
+                </CardHeader>
+                <CardContent className="grid gap-4 md:grid-cols-2">
+                    <div className="space-y-2">
+                        <Label htmlFor="facebookUrl">Facebook URL</Label>
+                        <Input id="facebookUrl" value={form.facebookUrl} onChange={update("facebookUrl")} placeholder="https://… (leave empty to hide)" />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="instagramUrl">Instagram URL</Label>
+                        <Input id="instagramUrl" value={form.instagramUrl} onChange={update("instagramUrl")} placeholder="https://… (leave empty to hide)" />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="linkedinUrl">LinkedIn URL</Label>
+                        <Input id="linkedinUrl" value={form.linkedinUrl} onChange={update("linkedinUrl")} placeholder="https://… (leave empty to hide)" />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="xUrl">X (Twitter) URL</Label>
+                        <Input id="xUrl" value={form.xUrl} onChange={update("xUrl")} placeholder="https://… (leave empty to hide)" />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="youtubeUrl">YouTube URL</Label>
+                        <Input id="youtubeUrl" value={form.youtubeUrl} onChange={update("youtubeUrl")} placeholder="https://… (leave empty to hide)" />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="tiktokUrl">TikTok URL</Label>
+                        <Input id="tiktokUrl" value={form.tiktokUrl} onChange={update("tiktokUrl")} placeholder="https://… (leave empty to hide)" />
+                    </div>
+                </CardContent>
+            </Card>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle>Booking &amp; Announcement</CardTitle>
+                    <CardDescription>Online scheduler link used by every Book Online button (empty = current Prompt EMR scheduler), plus an optional announcement bar at the top of every page.</CardDescription>
+                </CardHeader>
+                <CardContent className="grid gap-4 md:grid-cols-2">
+                    <div className="space-y-2">
+                        <Label htmlFor="bookingUrl">Online booking / scheduler URL</Label>
+                        <Input id="bookingUrl" value={form.bookingUrl} onChange={update("bookingUrl")} placeholder="https://…" />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="announcementText">Announcement text</Label>
+                        <Input id="announcementText" value={form.announcementText} onChange={update("announcementText")} placeholder="e.g. Now accepting new patients in Round Rock" />
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <Checkbox id="announcementEnabled" checked={form.announcementEnabled} onCheckedChange={(v) => setForm((prev) => ({ ...prev, announcementEnabled: v === true }))} />
+                        <Label htmlFor="announcementEnabled">Show announcement bar</Label>
+                    </div>
+                </CardContent>
+            </Card>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle>Homepage Hero &amp; Therapist Profile</CardTitle>
+                    <CardDescription>Optional overrides — leave empty to keep the current built-in copy and photo.</CardDescription>
+                </CardHeader>
+                <CardContent className="grid gap-4 md:grid-cols-2">
+                    <div className="space-y-2">
+                        <Label htmlFor="heroHeadline">Hero headline</Label>
+                        <Input id="heroHeadline" value={form.heroHeadline} onChange={update("heroHeadline")} placeholder="Move Better. Recover Stronger." />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="heroSubheadline">Hero sub-headline</Label>
+                        <Input id="heroSubheadline" value={form.heroSubheadline} onChange={update("heroSubheadline")} placeholder="" />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="therapistPhotoUrl">Therapist photo URL</Label>
+                        <Input id="therapistPhotoUrl" value={form.therapistPhotoUrl} onChange={update("therapistPhotoUrl")} placeholder="https://…" />
+                    </div>
+                    <div className="space-y-2 md:col-span-2">
+                        <Label htmlFor="therapistBio">Therapist bio</Label>
+                        <Textarea id="therapistBio" value={form.therapistBio} onChange={(e) => setForm((prev) => ({ ...prev, therapistBio: e.target.value }))} placeholder="Leave empty for the current bio text" />
+                    </div>
+                </CardContent>
+            </Card>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle>Insurance &amp; Search (SEO)</CardTitle>
+                    <CardDescription>Accepted plans shown in the insurance checker (comma-separated), and optional homepage search title/description overrides.</CardDescription>
+                </CardHeader>
+                <CardContent className="grid gap-4 md:grid-cols-2">
+                    <div className="space-y-2 md:col-span-2">
+                        <Label htmlFor="insurancePlans">Accepted insurance plans (comma-separated)</Label>
+                        <Textarea id="insurancePlans" value={form.insurancePlans} onChange={(e) => setForm((prev) => ({ ...prev, insurancePlans: e.target.value }))} />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="seoTitle">Homepage SEO title</Label>
+                        <Input id="seoTitle" value={form.seoTitle} onChange={update("seoTitle")} placeholder="" />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="seoDescription">Homepage SEO description</Label>
+                        <Input id="seoDescription" value={form.seoDescription} onChange={update("seoDescription")} placeholder="" />
                     </div>
                 </CardContent>
             </Card>
