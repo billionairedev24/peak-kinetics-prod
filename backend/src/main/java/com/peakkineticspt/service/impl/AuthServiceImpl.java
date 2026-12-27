@@ -135,7 +135,16 @@ public class AuthServiceImpl implements IAuthService {
                         .build();
 
                 tokenRepository.save(resetToken);
-                emailService.sendPasswordResetEmail(admin.getEmail(), token, httpServletRequest);
+                try {
+                    emailService.sendPasswordResetEmail(admin.getEmail(), token, httpServletRequest);
+                } catch (RuntimeException e) {
+                    // Never let a mail-provider failure (e.g. unverified
+                    // sending domain) roll back the token or leak a 500:
+                    // the response stays generic either way. Log loudly so
+                    // the failure is visible in Fly logs.
+                    log.error("Password reset email failed to send for user {}: {}",
+                            admin.getId(), e.getMessage());
+                }
             });
 
             span.setAttribute("email", request.getEmail());
@@ -168,7 +177,13 @@ public class AuthServiceImpl implements IAuthService {
                 tokenRepository.save(t);
             });
 
-            emailService.sendPasswordChangedEmail(admin.getEmail(), admin.getFullName());
+            try {
+                emailService.sendPasswordChangedEmail(admin.getEmail(), admin.getFullName());
+            } catch (RuntimeException e) {
+                // Password is already changed; a notification failure must
+                // not roll it back.
+                log.error("Password-changed email failed for user {}: {}", admin.getId(), e.getMessage());
+            }
 
             span.setAttribute("user.id", admin.getId());
         } finally {

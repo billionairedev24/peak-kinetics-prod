@@ -26,7 +26,7 @@ export async function Footer() {
   const socialLinks = [
     {
       name: "Facebook",
-      href: "https://facebook.com/peakkinetics",
+      href: settings.facebookUrl,
       bgColor: "bg-[#1877F2]",
       hoverColor: "hover:bg-[#166fe5]",
       icon: (
@@ -37,7 +37,7 @@ export async function Footer() {
     },
     {
       name: "Instagram",
-      href: "https://instagram.com/peakkinetics",
+      href: settings.instagramUrl,
       bgColor: "bg-gradient-to-r from-[#E4405F] to-[#833AB4]",
       hoverColor: "hover:from-[#d73653] hover:to-[#7530a0]",
       icon: (
@@ -48,7 +48,7 @@ export async function Footer() {
     },
     {
       name: "LinkedIn",
-      href: "https://linkedin.com/company/peakkinetics",
+      href: settings.linkedinUrl,
       bgColor: "bg-[#0A66C2]",
       hoverColor: "hover:bg-[#095bb0]",
       icon: (
@@ -58,8 +58,8 @@ export async function Footer() {
       ),
     },
     {
-      name: "Twitter",
-      href: "https://twitter.com/peakkinetics",
+      name: "X",
+      href: settings.xUrl,
       bgColor: "bg-[#1273B8]",
       hoverColor: "hover:bg-[#0e5f96]",
       icon: (
@@ -68,7 +68,9 @@ export async function Footer() {
         </svg>
       ),
     },
-  ]
+    { name: "YouTube", href: settings.youtubeUrl, bgColor: "bg-[#FF0000]", hoverColor: "hover:bg-[#cc0000]", icon: (<svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24"><path d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.5A3.02 3.02 0 0 0 .5 6.19C0 8.07 0 12 0 12s0 3.93.5 5.81a3.02 3.02 0 0 0 2.12 2.14c1.88.5 9.38.5 9.38.5s7.5 0 9.38-.5a3.02 3.02 0 0 0 2.12-2.14C24 15.93 24 12 24 12s0-3.93-.5-5.81zM9.55 15.57V8.43L15.82 12l-6.27 3.57z"/></svg>) },
+    { name: "TikTok", href: settings.tiktokUrl, bgColor: "bg-black", hoverColor: "hover:bg-neutral-800", icon: (<svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.3-.05.61-.07.92-.05V9.4a6.33 6.33 0 0 0-1-.05A6.34 6.34 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>) },
+  ].filter((social) => social.href)
 
   return (
     <footer className="bg-card border-t border-border">

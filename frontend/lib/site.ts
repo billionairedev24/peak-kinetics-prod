@@ -38,6 +38,22 @@ export interface SiteSettings {
     googleReviewUrl: string
     /** Google Business Profile / Maps listing link. Empty until set in admin. */
     googleBusinessUrl: string
+    facebookUrl: string
+    instagramUrl: string
+    linkedinUrl: string
+    xUrl: string
+    youtubeUrl: string
+    tiktokUrl: string
+    bookingUrl: string
+    therapistPhotoUrl: string
+    announcementEnabled: boolean
+    announcementText: string
+    heroHeadline: string
+    heroSubheadline: string
+    therapistBio: string
+    seoTitle: string
+    seoDescription: string
+    insurancePlans: string[]
     hours: {
         /** Display text, e.g. "9:00 AM - 6:00 PM" */
         weekday: string
@@ -82,6 +98,22 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
     email: "info@peakkineticspt.com",
     googleReviewUrl: "",
     googleBusinessUrl: "",
+    facebookUrl: "",
+    instagramUrl: "",
+    linkedinUrl: "",
+    xUrl: "",
+    youtubeUrl: "",
+    tiktokUrl: "",
+    bookingUrl: "",
+    therapistPhotoUrl: "",
+    announcementEnabled: false,
+    announcementText: "",
+    heroHeadline: "",
+    heroSubheadline: "",
+    therapistBio: "",
+    seoTitle: "",
+    seoDescription: "",
+    insurancePlans: ["Blue Cross Blue Shield","Aetna","Cigna","UnitedHealthcare","Medicare","Medicaid","Anthem","Tricare","Workers' Compensation","WellCare"],
     hours: {
         weekday: "9:00 AM - 6:00 PM",
         saturday: "By Appointment Only",
@@ -108,6 +140,22 @@ export function mergeSiteSettings(partial: Partial<SiteSettings> | null | undefi
         // Older backends may omit or null these; never let null reach the UI.
         googleReviewUrl: partial.googleReviewUrl ?? DEFAULT_SITE_SETTINGS.googleReviewUrl,
         googleBusinessUrl: partial.googleBusinessUrl ?? DEFAULT_SITE_SETTINGS.googleBusinessUrl,
+        facebookUrl: partial.facebookUrl ?? "",
+        instagramUrl: partial.instagramUrl ?? "",
+        linkedinUrl: partial.linkedinUrl ?? "",
+        xUrl: partial.xUrl ?? "",
+        youtubeUrl: partial.youtubeUrl ?? "",
+        tiktokUrl: partial.tiktokUrl ?? "",
+        bookingUrl: partial.bookingUrl ?? "",
+        therapistPhotoUrl: partial.therapistPhotoUrl ?? "",
+        announcementText: partial.announcementText ?? "",
+        heroHeadline: partial.heroHeadline ?? "",
+        heroSubheadline: partial.heroSubheadline ?? "",
+        therapistBio: partial.therapistBio ?? "",
+        seoTitle: partial.seoTitle ?? "",
+        seoDescription: partial.seoDescription ?? "",
+        announcementEnabled: partial.announcementEnabled ?? false,
+        insurancePlans: Array.isArray(partial.insurancePlans) && partial.insurancePlans.length ? partial.insurancePlans : DEFAULT_SITE_SETTINGS.insurancePlans,
         hours: { ...DEFAULT_SITE_SETTINGS.hours, ...(partial.hours ?? {}) },
         mobile: {
             ...DEFAULT_SITE_SETTINGS.mobile,

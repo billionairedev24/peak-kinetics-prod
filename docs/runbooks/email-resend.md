@@ -13,20 +13,22 @@ Backend env (Fly secrets — [fly-backend.md](fly-backend.md#secrets)):
 | Variable | Value |
 |---|---|
 | `RESEND_API_KEY` | Resend API key (dashboard → API Keys). Required |
-| `RESEND_FROM_ADDRESS` | Default: `PEAK KINETICS PT <noReply@peakkineticspt.net>` — the domain part **must** be a Resend-verified sending domain |
+| `RESEND_FROM_ADDRESS` | Default: `PEAK KINETICS PT <no-reply@peakkineticspt.com>` — the domain part **must** be a Resend-verified sending domain |
 | `RESEND_REPLY_TO` | Default: `info@peakkineticspt.com` |
 | `APP_BASE_URL` | Default `https://peakkineticspt.com` — base for links inside emails (password reset). Never derived from request headers (fixed security issue) |
 
 ## One-time setup: verify the sending domain
 
 1. Resend dashboard → **Domains → Add domain** →
-   `peakkineticspt.net` (matches the default from-address; if you
+   `peakkineticspt.com` (matches the default from-address; if you
    change the from-address domain, verify that one instead).
+   NOTE Dec 27 2026: the default previously pointed at `.net`, which
+   was never verified in Resend, so password-reset emails were
+   rejected — verify `.com` here, or set RESEND_FROM_ADDRESS to a
+   domain that is already verified.
 2. Resend shows 3–4 DNS records (DKIM `TXT`/`CNAME`s, SPF `TXT`,
    and a return-path `MX`). Publish them in the **sending domain's
-   Cloudflare zone** (`.net` zone if sending from `.net` — records
-   go in the zone of the domain they authenticate, even though
-   `.net` bulk-redirects web traffic to `.com`).
+   Cloudflare zone** (records go in the zone of the domain they authenticate).
 3. Wait for Resend to show the domain **Verified** (green). DNS
    propagation is usually minutes on Cloudflare.
 4. Set the key: `flyctl secrets set RESEND_API_KEY='re_…' --app peak-kinetics-api`.

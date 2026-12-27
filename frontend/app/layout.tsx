@@ -10,6 +10,7 @@ import { getSiteSettings } from "@/lib/site-settings-server"
 import { CLINIC_GEO, MOBILE_COVERAGE_SHORT, SERVICES, mapsSearchUrl, openingHoursSpecification, openingHoursString } from "@/lib/site"
 import { jsonLd } from "@/lib/json-ld"
 import { WebAnalytics } from "@/components/web-analytics"
+import { AnnouncementBanner } from "@/components/announcement-banner"
 import "./globals.css"
 
 const playfair = Playfair_Display({
@@ -184,7 +185,7 @@ export default async function RootLayout({
             // Only list profiles Sam has confirmed. The Google Business
             // Profile URL comes from Admin → Site Settings; social profiles
             // are added here once their real URLs are confirmed.
-            sameAs: [...(settings.googleBusinessUrl ? [settings.googleBusinessUrl] : [])],
+            sameAs: [settings.googleBusinessUrl, settings.facebookUrl, settings.instagramUrl, settings.linkedinUrl, settings.xUrl, settings.youtubeUrl, settings.tiktokUrl].filter(Boolean),
           })}
         </script>
 
@@ -207,6 +208,7 @@ export default async function RootLayout({
         <SiteSettingsProvider settings={settings}>
           <ReviewsSummaryProvider summary={reviewsSummary}>
           <SchedulingProvider>
+            <AnnouncementBanner />
             <div id="main-content" tabIndex={-1} className="outline-none">
               <Suspense fallback={<div>Loading...</div>}>{children}</Suspense>
             </div>

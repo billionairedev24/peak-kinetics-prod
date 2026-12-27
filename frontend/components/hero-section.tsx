@@ -60,15 +60,21 @@ export function HeroSection() {
               </p>
 
               <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-6 sm:mb-8 leading-tight font-serif">
-                <span className="block mb-2">Move Better.</span>
-                <span className="block text-accent-on-dark mb-2">Recover Stronger.</span>
-                <span className="block text-3xl sm:text-4xl md:text-5xl lg:text-6xl">Thrive Longer.</span>
+                {settings.heroHeadline ? (
+                  <span className="block mb-2">{settings.heroHeadline}</span>
+                ) : (
+                  <>
+                    <span className="block mb-2">Move Better.</span>
+                    <span className="block text-accent-on-dark mb-2">Recover Stronger.</span>
+                    <span className="block text-3xl sm:text-4xl md:text-5xl lg:text-6xl">Thrive Longer.</span>
+                  </>
+                )}
               </h1>
 
               <p className="text-lg sm:text-xl md:text-2xl text-white mb-8 sm:mb-10 leading-relaxed max-w-2xl mx-auto lg:mx-0 text-balance">
-                Personalized physical therapy in {settings.city} — orthopedics, vestibular, and sports rehabilitation
+                {settings.heroSubheadline || <>Personalized physical therapy in {settings.city} — orthopedics, vestibular, and sports rehabilitation
                 led by {settings.practitionerName}. Your recovery plan starts with a thorough evaluation, not a
-                one-size-fits-all protocol.
+                one-size-fits-all protocol.</>}
               </p>
 
               <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 mb-10 sm:mb-12 justify-center lg:justify-start">

@@ -111,6 +111,55 @@ public class SiteSettings {
     @Column(name = "mobile_home_visit_note", length = 500)
     private String mobileHomeVisitNote;
 
+    @Column(name="facebook_url", length=500)
+    private String facebookUrl;
+
+    @Column(name="instagram_url", length=500)
+    private String instagramUrl;
+
+    @Column(name="linkedin_url", length=500)
+    private String linkedinUrl;
+
+    @Column(name="x_url", length=500)
+    private String xUrl;
+
+    @Column(name="youtube_url", length=500)
+    private String youtubeUrl;
+
+    @Column(name="tiktok_url", length=500)
+    private String tiktokUrl;
+
+    @Column(name="booking_url", length=500)
+    private String bookingUrl;
+
+    @Column(name="therapist_photo_url", length=500)
+    private String therapistPhotoUrl;
+
+    @Column(name="announcement_enabled")
+    private Boolean announcementEnabled;
+
+    @Column(name="announcement_text", length=300)
+    private String announcementText;
+
+    @Column(name="hero_headline", length=150)
+    private String heroHeadline;
+
+    @Column(name="hero_subheadline", length=300)
+    private String heroSubheadline;
+
+    @Column(name="therapist_bio", length=2000)
+    private String therapistBio;
+
+    @Column(name="seo_title", length=150)
+    private String seoTitle;
+
+    @Column(name="seo_description", length=300)
+    private String seoDescription;
+
+    /** Comma-separated accepted insurance plans. */
+    @Column(name="insurance_plans", columnDefinition="TEXT")
+    private String insurancePlans;
+
     @UpdateTimestamp
     private LocalDateTime updatedAt;
 }
