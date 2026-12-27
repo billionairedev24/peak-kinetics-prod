@@ -62,8 +62,8 @@ export function VisitPathsSection() {
             icon: Home,
             title: "We Come to You",
             summary: `Mobile physical therapy at your home across ${MOBILE_COVERAGE_SHORT}. We bring the treatment table and equipment — contact us to confirm coverage at your address.`,
-            image: "/therapist-home-visit-welcoming-patient.jpg",
-            imageAlt: "Physical therapist welcomed into a patient home for a mobile visit",
+            image: "/clinic/treatment-table.webp",
+            imageAlt: "Professional treatment table of the kind we bring to your home for hands-on care",
             suits: [
               "Driving or traveling is hard right now — after surgery, with limited mobility, or with dizziness",
               "You want to practice mobility and balance in your own home, where it matters most",
@@ -99,19 +99,19 @@ export function VisitPathsSection() {
             return (
               <Card
                 key={path.type}
-                className={`overflow-hidden border-2 shadow-lg transition-all ${selected ? "border-primary" : "border-transparent"}`}
+                className={`flex h-full flex-col overflow-hidden border-2 shadow-lg transition-all ${selected ? "border-primary" : "border-transparent"}`}
               >
-                <div className="relative h-52 overflow-hidden rounded-t-[inherit]">
-                  <Image src={path.image} alt={path.imageAlt} fill sizes="(max-width:768px) 100vw, 50vw" className="object-cover object-top" unoptimized />
+                <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden rounded-t-[inherit] bg-muted">
+                  <Image src={path.image} alt={path.imageAlt} fill sizes="(max-width:768px) 100vw, 50vw" className="object-cover object-center" unoptimized />
                   <span className="absolute left-4 top-4 rounded-full bg-slate-900/90 px-3 py-1 text-xs font-bold uppercase tracking-wide text-white">{path.type === "home-visit" ? "At your home" : "In clinic"}</span>
                 </div>
-                <CardContent className="flex h-full flex-col p-8">
+                <CardContent className="flex flex-1 flex-col p-8">
                   <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
                     <path.icon className="h-6 w-6 text-primary" aria-hidden="true" />
                   </div>
                   <h3 className="mb-3 text-2xl font-bold text-foreground">{path.title}</h3>
                   <p className="mb-5 leading-relaxed text-muted-foreground">{path.summary}</p>
-                  <ul className="mb-8 flex-1 space-y-3">
+                  <ul className="space-y-3">
                     {path.suits.map((item) => (
                       <li key={item} className="flex items-start gap-2 text-muted-foreground">
                         <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
@@ -119,7 +119,7 @@ export function VisitPathsSection() {
                       </li>
                     ))}
                   </ul>
-                  <div className="flex flex-wrap items-center gap-3">
+                  <div className="mt-auto flex min-h-11 flex-wrap items-center gap-3 pt-8">
                     <Button
                       variant={selected ? "default" : "outline"}
                       aria-pressed={selected}

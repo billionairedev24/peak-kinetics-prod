@@ -95,13 +95,13 @@ export function ServicesSection() {
               key={service.title}
               className="group hover:shadow-xl transition-all duration-300 hover:-translate-y-2 border-0 shadow-lg flex flex-col h-full overflow-hidden"
             >
-              <div className="relative h-48 w-full overflow-hidden">
+              <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden bg-muted">
                 <Image
                   src={service.image || "/placeholder.svg"}
                   alt={service.imageAlt}
                   fill
                   sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                  className="object-cover transition-transform duration-300 group-hover:scale-110" unoptimized
+                  className="object-cover object-center transition-transform duration-300 group-hover:scale-110" unoptimized
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
                 <div className="absolute bottom-4 left-4">

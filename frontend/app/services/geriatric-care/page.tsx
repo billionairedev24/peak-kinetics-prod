@@ -103,7 +103,7 @@ export default function GeriatricCarePage() {
                   width={600}
                   height={700}
                   sizes="(max-width: 1024px) 100vw, 50vw"
-                  className="relative rounded-3xl shadow-2xl object-cover w-full h-[500px]" unoptimized
+                  className="relative rounded-3xl shadow-2xl object-cover object-center w-full h-[500px]" unoptimized
                 />
               </div>
             </div>

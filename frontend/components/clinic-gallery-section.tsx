@@ -53,13 +53,13 @@ export function ClinicGallerySection() {
           {spaces.map((space) => (
             <figure key={space.src} className="group relative overflow-hidden rounded-2xl shadow-lg">
               <a href={space.href} aria-label={`${space.caption} — learn more`}>
-                <div className="relative h-64 sm:h-72">
+                <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted">
                   <Image
                     src={space.src}
                     alt={space.alt}
                     fill
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    className="object-cover transition-transform duration-500 group-hover:scale-105" unoptimized
+                    className="object-cover object-center transition-transform duration-500 group-hover:scale-105" unoptimized
                   />
                 </div>
                 <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/55 to-transparent px-4 pb-3 pt-10 text-sm font-semibold text-white">

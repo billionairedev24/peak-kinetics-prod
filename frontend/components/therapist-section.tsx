@@ -29,8 +29,8 @@ export function TherapistSection() {
         <Card className="max-w-4xl mx-auto border-0 shadow-xl overflow-hidden">
           <CardContent className="p-0">
             <div className="grid sm:grid-cols-3">
-              <div className="relative min-h-[320px] sm:min-h-full">
-                <Image src={settings.therapistPhotoUrl || "/clinic/dr-ojetola-treatment.svg"} alt={`${settings.practitionerName} providing hands-on physical therapy`} fill sizes="(max-width:640px) 100vw, 33vw" className="object-cover object-top" unoptimized />
+              <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted sm:aspect-auto sm:min-h-full">
+                <Image src={settings.therapistPhotoUrl || "/clinic/dr-ojetola-treatment.svg"} alt={`${settings.practitionerName} providing hands-on physical therapy`} fill sizes="(max-width:640px) 100vw, 33vw" className="object-cover object-center" unoptimized />
               </div>
 
               <div className="sm:col-span-2 p-8 sm:p-10">
