@@ -82,7 +82,7 @@ export async function PatientCareSection() {
           <div
             className="h-96 bg-cover bg-center relative"
             style={{
-              backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.78), rgba(0, 0, 0, 0.68)), url('/therapist-home-visit-welcoming-patient.jpg')`,
+              backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.78), rgba(0, 0, 0, 0.68)), url('/clinic/treatment-table.webp')`,
             }}
           >
             <div className="absolute inset-0 flex items-center justify-center">

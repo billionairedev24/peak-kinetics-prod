@@ -69,13 +69,13 @@ export function AboutSection() {
           <div className="relative">
             <Card className="overflow-hidden border-0 shadow-2xl">
               <CardContent className="p-0">
-                <div className="relative h-[420px] sm:h-[520px]">
+                <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted lg:aspect-auto lg:h-[520px]">
                   <Image
                     src="/clinic/manual-therapy-belt.svg"
                     alt={`${settings.practitionerName} providing hands-on manual therapy at ${settings.name} in ${settings.city}`}
                     fill
                     sizes="(max-width: 1024px) 100vw, 50vw"
-                    className="object-cover object-top" unoptimized
+                    className="object-cover object-center" unoptimized
                   />
                 </div>
               </CardContent>

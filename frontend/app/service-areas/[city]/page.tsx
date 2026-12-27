@@ -137,7 +137,7 @@ export default async function ServiceAreaPage({
             </h2>
             <div className={`grid gap-6 ${homeVisitsHere ? "md:grid-cols-2" : "max-w-2xl mx-auto"}`}>
               {homeVisitsHere && (
-                <Card className="border-0 shadow-lg">
+                <Card className="h-full border-0 shadow-lg">
                   <CardContent className="flex h-full flex-col p-6 sm:p-8">
                     <Home className="h-8 w-8 text-primary mb-3" aria-hidden="true" />
                     <h3 className="text-xl font-bold text-foreground mb-2">Home Visits — We Come to You</h3>
@@ -158,7 +158,7 @@ export default async function ServiceAreaPage({
                   </CardContent>
                 </Card>
               )}
-              <Card className="border-0 shadow-lg">
+              <Card className="h-full border-0 shadow-lg">
                 <CardContent className="flex h-full flex-col p-6 sm:p-8">
                   <Building2 className="h-8 w-8 text-primary mb-3" aria-hidden="true" />
                   <h3 className="text-xl font-bold text-foreground mb-2">Visit Our Round Rock Clinic</h3>
@@ -189,7 +189,7 @@ export default async function ServiceAreaPage({
             </h2>
             <div className="grid md:grid-cols-3 gap-6">
               {highlighted.map(({ service, angle }) => (
-                <Card key={service!.slug} className="border-0 shadow-lg hover:shadow-xl transition-all">
+                <Card key={service!.slug} className="h-full border-0 shadow-lg hover:shadow-xl transition-all">
                   <CardContent className="p-6 flex flex-col h-full">
                     <h3 className="text-xl font-bold text-foreground mb-3">{service!.title}</h3>
                     <p className="text-muted-foreground leading-relaxed flex-1">{angle}</p>
@@ -222,7 +222,7 @@ export default async function ServiceAreaPage({
         <section className="py-12">
           <div className="container mx-auto px-4 max-w-6xl">
             <div className="grid md:grid-cols-3 gap-6">
-              <Card className="border-0 shadow-lg">
+              <Card className="h-full border-0 shadow-lg">
                 <CardContent className="p-6 text-center">
                   <MapPin className="h-8 w-8 text-primary mx-auto mb-3" aria-hidden="true" />
                   <h3 className="font-bold text-foreground mb-2">Clinic Address</h3>
@@ -238,7 +238,7 @@ export default async function ServiceAreaPage({
                   </a>
                 </CardContent>
               </Card>
-              <Card className="border-0 shadow-lg">
+              <Card className="h-full border-0 shadow-lg">
                 <CardContent className="p-6 text-center">
                   <Clock className="h-8 w-8 text-primary mx-auto mb-3" aria-hidden="true" />
                   <h3 className="font-bold text-foreground mb-2">Clinic Hours</h3>
@@ -251,7 +251,7 @@ export default async function ServiceAreaPage({
                   </p>
                 </CardContent>
               </Card>
-              <Card className="border-0 shadow-lg">
+              <Card className="h-full border-0 shadow-lg">
                 <CardContent className="p-6 text-center">
                   <Phone className="h-8 w-8 text-primary mx-auto mb-3" aria-hidden="true" />
                   <h3 className="font-bold text-foreground mb-2">Call or Message</h3>
