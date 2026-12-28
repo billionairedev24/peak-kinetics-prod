@@ -12,6 +12,7 @@ import io.opentelemetry.api.trace.Span;
 import io.opentelemetry.api.trace.Tracer;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -45,6 +46,9 @@ public class BlogServiceImpl implements IBlogService {
         this.userRepository = userRepository;
         this.tracer = tracer;
     }
+
+    @Autowired(required = false)
+    private R2StorageService r2;
 
     @Value("${storage.upload-dir}")
     private String uploadDir;
@@ -227,6 +231,12 @@ public class BlogServiceImpl implements IBlogService {
             // Extension/content-type/magic-bytes allowlist; the stored
             // extension comes from the detected type, never the filename.
             UploadValidator.ValidatedUpload validated = UploadValidator.validate(file, true);
+
+            // Production stores uploads in R2 (no Fly volume); the local-disk
+            // path below is only the dev fallback when R2 is not configured.
+            if (r2 != null && r2.isConfigured()) {
+                return r2.storeBlogImage(file);
+            }
             String filename = UUID.randomUUID() + "." + validated.extension();
 
             // Save file

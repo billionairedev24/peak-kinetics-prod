@@ -81,6 +81,9 @@ and it pins the app to one machine). The code already supports R2
 five `R2_*` settings are present, uploads go to R2 and return
 `uploads.peakkineticspt.com` URLs. Do these steps **in order**:
 
+> Steps 1–2 are automated by `./scripts/setup-r2.sh` (interactive, re-runnable;
+> it stages the secrets, which go live on the next manual backend deploy).
+
 1. **Create the bucket:** Cloudflare dashboard → R2 → Create bucket
    `peak-kinetics-uploads`. Add a custom domain `uploads.peakkineticspt.com`
    to the bucket (R2 → bucket → Settings → Custom Domains) so files are

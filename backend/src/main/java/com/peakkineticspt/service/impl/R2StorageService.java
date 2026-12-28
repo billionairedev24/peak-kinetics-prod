@@ -93,8 +93,17 @@ public class R2StorageService {
 
     /** Direct upload from server (small admin uploads). Returns the public URL. */
     public String storeFile(MultipartFile file) throws IOException {
-        UploadValidator.ValidatedUpload validated = UploadValidator.validate(file, false);
-        String key = UUID.randomUUID() + "." + validated.extension();
+        return store(file, false, "");
+    }
+
+    /** Blog image upload (images only), stored under the blog/images/ prefix. */
+    public String storeBlogImage(MultipartFile file) throws IOException {
+        return store(file, true, "blog/images/");
+    }
+
+    private String store(MultipartFile file, boolean imagesOnly, String prefix) throws IOException {
+        UploadValidator.ValidatedUpload validated = UploadValidator.validate(file, imagesOnly);
+        String key = prefix + UUID.randomUUID() + "." + validated.extension();
         PutObjectRequest req = PutObjectRequest.builder()
                 .bucket(bucket)
                 .key(key)

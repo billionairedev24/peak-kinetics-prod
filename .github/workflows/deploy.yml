@@ -16,14 +16,9 @@ name: Deploy
 # The preflight step below fails the run with a clear message if they are
 # missing, instead of deploying a backend that crash-loops.
 
+# Manual only: nothing deploys on push. Trigger from
+# Actions -> Deploy -> Run workflow (choose both / backend / frontend).
 on:
-  push:
-    branches: [main]
-    paths:
-      - "backend/**"
-      - "frontend/**"
-      - "fly.toml"
-      - ".github/workflows/deploy.yml"
   workflow_dispatch:
     inputs:
       target:
@@ -43,7 +38,7 @@ concurrency:
 jobs:
   backend:
     name: Deploy backend to Fly.io
-    if: github.event_name == 'push' || inputs.target == 'both' || inputs.target == 'backend'
+    if: inputs.target == 'both' || inputs.target == 'backend'
     runs-on: ubuntu-latest
     environment: production
     steps:
@@ -91,7 +86,7 @@ jobs:
     if: >-
       always() &&
       (needs.backend.result == 'success' || needs.backend.result == 'skipped') &&
-      (github.event_name == 'push' || inputs.target == 'both' || inputs.target == 'frontend')
+      (inputs.target == 'both' || inputs.target == 'frontend')
     runs-on: ubuntu-latest
     environment: production
     steps:
