@@ -93,7 +93,7 @@ export function VisitPathsSection() {
           </p>
         </div>
 
-        <div className={`mx-auto grid max-w-5xl gap-6 ${mobileEnabled ? "md:grid-cols-2" : "max-w-2xl"}`}>
+        <div className={`mx-auto grid max-w-4xl gap-6 ${mobileEnabled ? "md:grid-cols-2" : "max-w-2xl"}`}>
           {paths.map((path) => {
             const selected = visitType === path.type
             return (
@@ -101,11 +101,11 @@ export function VisitPathsSection() {
                 key={path.type}
                 className={`flex h-full flex-col overflow-hidden border-2 shadow-lg transition-all ${selected ? "border-primary" : "border-transparent"}`}
               >
-                <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden rounded-t-[inherit] bg-muted">
+                <div className="relative aspect-[5/4] lg:aspect-[1/1] w-full shrink-0 overflow-hidden rounded-t-[inherit] bg-muted">
                   <Image src={path.image} alt={path.imageAlt} fill sizes="(max-width:768px) 100vw, 50vw" className="object-cover object-center" unoptimized />
                   <span className="absolute left-4 top-4 rounded-full bg-slate-900/90 px-3 py-1 text-xs font-bold uppercase tracking-wide text-white">{path.type === "home-visit" ? "At your home" : "In clinic"}</span>
                 </div>
-                <CardContent className="flex flex-1 flex-col p-8">
+                <CardContent className="flex flex-1 flex-col p-6 sm:p-8">
                   <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
                     <path.icon className="h-6 w-6 text-primary" aria-hidden="true" />
                   </div>

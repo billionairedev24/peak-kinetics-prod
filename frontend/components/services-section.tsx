@@ -95,7 +95,7 @@ export function ServicesSection() {
               key={service.title}
               className="group hover:shadow-xl transition-all duration-300 hover:-translate-y-2 border-0 shadow-lg flex flex-col h-full overflow-hidden"
             >
-              <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden bg-muted">
+              <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden bg-muted">
                 <Image
                   src={service.image || "/placeholder.svg"}
                   alt={service.imageAlt}
