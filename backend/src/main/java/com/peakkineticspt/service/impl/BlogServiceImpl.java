@@ -12,6 +12,7 @@ import io.opentelemetry.api.trace.Span;
 import io.opentelemetry.api.trace.Tracer;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -48,6 +49,14 @@ public class BlogServiceImpl implements IBlogService {
 
     @Value("${storage.upload-dir}")
     private String uploadDir;
+
+    // Blog images go to R2 whenever it is configured (always, in prod —
+    // ProdConfigGuard fails startup without all five R2_* secrets). The
+    // local-disk path below is a dev-only fallback; it must never be the
+    // production path, or uploads would land on ephemeral disk / a volume
+    // we no longer mount.
+    @Autowired(required = false)
+    private R2StorageService r2Storage;
 
     @Override
     public Page<BlogDTOs.BlogResponse> getAllPosts(String status, String slug, Integer limit, Integer offset,
@@ -222,6 +231,12 @@ public class BlogServiceImpl implements IBlogService {
         try {
             if (file.getSize() > 5 * 1024 * 1024) { // 5MB
                 throw new ApiException(HttpStatus.PAYLOAD_TOO_LARGE, "File size exceeds 5MB limit");
+            }
+
+            if (r2Storage != null && r2Storage.isConfigured()) {
+                String url = r2Storage.storeFile(file, true);
+                span.setAttribute("image.size", file.getSize());
+                return url;
             }
 
             // Extension/content-type/magic-bytes allowlist; the stored

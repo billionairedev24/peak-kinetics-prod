@@ -44,6 +44,21 @@ public class ProdConfigGuard {
     @Value("${cors.allowed-origin-patterns:}")
     private String corsAllowedOriginPatterns;
 
+    @Value("${r2.endpoint:}")
+    private String r2Endpoint;
+
+    @Value("${r2.access-key-id:}")
+    private String r2AccessKeyId;
+
+    @Value("${r2.secret-access-key:}")
+    private String r2SecretAccessKey;
+
+    @Value("${r2.bucket:}")
+    private String r2Bucket;
+
+    @Value("${r2.public-base-url:}")
+    private String r2PublicBaseUrl;
+
     @PostConstruct
     void verifyProdConfig() {
         // --- Fail fast: weak JWT secret = forgeable admin tokens. ---
@@ -54,6 +69,25 @@ public class ProdConfigGuard {
                             + (jwtSecret == null ? 0 : jwtSecret.length())
                             + ". Set a strong secret before deploying, e.g.: "
                             + "flyctl secrets set JWT_SECRET=$(openssl rand -base64 48) --app peak-kinetics-api");
+        }
+
+        // --- Fail fast: uploads must go to R2. There is no Fly volume
+        // mounted anymore, so a missing R2_* secret would silently write
+        // uploads to ephemeral disk and lose them on restart. Refuse to
+        // start instead; names only, never values. ---
+        java.util.List<String> missingR2 = new java.util.ArrayList<>();
+        if (isBlank(r2Endpoint)) missingR2.add("R2_ENDPOINT");
+        if (isBlank(r2AccessKeyId)) missingR2.add("R2_ACCESS_KEY_ID");
+        if (isBlank(r2SecretAccessKey)) missingR2.add("R2_SECRET_ACCESS_KEY");
+        if (isBlank(r2Bucket)) missingR2.add("R2_BUCKET");
+        if (isBlank(r2PublicBaseUrl)) missingR2.add("R2_PUBLIC_BASE_URL");
+        if (!missingR2.isEmpty()) {
+            throw new IllegalStateException(
+                    "R2 upload storage is not fully configured in prod; missing: "
+                            + String.join(", ", missingR2)
+                            + ". All five R2_* Fly secrets are required "
+                            + "(flyctl secrets list --app peak-kinetics-api). "
+                            + "Refusing to start rather than write uploads to ephemeral disk.");
         }
 
         // --- Loud errors: protections that degrade safely but must not be silent. ---

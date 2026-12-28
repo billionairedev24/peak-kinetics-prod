@@ -6,8 +6,9 @@
 # norm; the first form submission or admin visit after an idle spell pays
 # a JVM cold start (~5–8s). See docs/api-cost.md for the tradeoff, the
 # expected ~$1–3/mo cost, and how to revert (auto_stop_machines = false,
-# min_machines_running = 1). The [[mounts]] volume stays until R2 uploads
-# are verified — removal steps are sequenced in docs/api-cost.md.
+# min_machines_running = 1). Uploads go to Cloudflare R2 (all five R2_*
+# secrets required in prod — ProdConfigGuard fails startup otherwise);
+# there is intentionally NO [[mounts]] volume. See docs/runbooks/r2-uploads.md.
 
 app = "peak-kinetics-api"
 primary_region = "iad"
@@ -27,7 +28,6 @@ kill_timeout = "30s"
 
 [env]
   SPRING_PROFILES_ACTIVE = "prod"
-  STORAGE_UPLOAD_DIR = "/app/uploads"
   JAVA_TOOL_OPTIONS = "-XX:MaxRAMPercentage=75.0 -Djava.security.egd=file:/dev/./urandom"
 
 [http_service]
@@ -54,7 +54,3 @@ kill_timeout = "30s"
   cpu_kind = "shared"
   cpus = 1
   memory_mb = 1024
-
-[[mounts]]
-  source = "peak_uploads"
-  destination = "/app/uploads"

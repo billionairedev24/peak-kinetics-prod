@@ -54,7 +54,7 @@ public class R2StorageService {
     @PostConstruct
     void init() {
         if (!isConfigured()) {
-            log.info("R2 not configured (r2.endpoint blank). Using local storage fallback.");
+            log.warn("R2 not configured (one or more R2_* settings blank). Local storage fallback active — dev only; prod refuses to start (ProdConfigGuard).");
             return;
         }
         AwsBasicCredentials creds = AwsBasicCredentials.create(accessKeyId, secretAccessKey);
@@ -93,7 +93,12 @@ public class R2StorageService {
 
     /** Direct upload from server (small admin uploads). Returns the public URL. */
     public String storeFile(MultipartFile file) throws IOException {
-        UploadValidator.ValidatedUpload validated = UploadValidator.validate(file, false);
+        return storeFile(file, false);
+    }
+
+    /** As above; imageOnly=true restricts to image types (blog images). */
+    public String storeFile(MultipartFile file, boolean imageOnly) throws IOException {
+        UploadValidator.ValidatedUpload validated = UploadValidator.validate(file, imageOnly);
         String key = UUID.randomUUID() + "." + validated.extension();
         PutObjectRequest req = PutObjectRequest.builder()
                 .bucket(bucket)
