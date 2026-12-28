@@ -111,9 +111,17 @@ export const adminAuth = {
     // Build the CF Access logout URL on the API origin. Falls back to the
     // current origin in dev where API_BASE_URL is relative.
     const apiUrl = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? ""
+    // returnTo sends the browser back to the admin login page once Access
+    // has cleared its cookie, instead of stranding the user on Cloudflare's
+    // own page. Must be an absolute URL, so it is built from the current
+    // origin (skipped when rendering outside the browser).
+    const returnTo =
+      typeof window !== "undefined"
+        ? `?returnTo=${encodeURIComponent(`${window.location.origin}/admin/login`)}`
+        : ""
     const cfLogoutUrl = apiUrl
-      ? `${apiUrl}/cdn-cgi/access/logout`
-      : "/cdn-cgi/access/logout"
+      ? `${apiUrl}/cdn-cgi/access/logout${returnTo}`
+      : `/cdn-cgi/access/logout${returnTo}`
 
     // Top-level navigation so CF Access can clear its cookie and run its
     // standard post-logout redirect (configured in Zero Trust).
