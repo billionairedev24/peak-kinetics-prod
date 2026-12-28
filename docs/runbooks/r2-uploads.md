@@ -128,14 +128,16 @@ flyctl volumes destroy peak_uploads --app peak-kinetics-api
 
 ## Rollback
 
-- **Before step 6:** unset any one `R2_*` secret
-  (`flyctl secrets unset R2_BUCKET --app peak-kinetics-api`) — the app
-  falls back to the volume on restart. Files already in R2 keep
-  working at their URLs.
-- **After step 6:** re-add the `[[mounts]]` block, recreate the
+- **Prod no longer falls back:** `ProdConfigGuard` refuses startup if
+  any of the five `R2_*` secrets is missing, so unsetting one takes
+  the API down (loudly) rather than writing uploads to ephemeral
+  disk. Local-disk fallback is dev-only. Blog image uploads also go
+  to R2 when configured.
+- **To revert to a volume:** re-add the `[[mounts]]` block and
+  `STORAGE_UPLOAD_DIR=/app/uploads` to `fly.toml`, recreate the
   volume (`flyctl volumes create peak_uploads --app peak-kinetics-api
-  --region iad --size 1`), unset an `R2_*` secret, redeploy. R2
-  objects are unaffected.
+  --region iad --size 1`), relax the ProdConfigGuard R2 check, and
+  redeploy. R2 objects are unaffected.
 
 ## Troubleshooting
 
