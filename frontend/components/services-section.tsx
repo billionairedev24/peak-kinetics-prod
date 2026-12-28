@@ -93,7 +93,7 @@ export function ServicesSection() {
           {services.map((service) => (
             <Card
               key={service.title}
-              className="group hover:shadow-xl transition-all duration-300 hover:-translate-y-2 border-0 shadow-lg flex flex-col h-full overflow-hidden"
+              className="group hover:shadow-xl transition-all duration-300 hover:-translate-y-2 border-0 shadow-lg flex flex-col gap-0 h-full overflow-hidden py-0"
             >
               <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden bg-muted">
                 <Image
@@ -109,14 +109,14 @@ export function ServicesSection() {
                 </div>
               </div>
 
-              <CardHeader className="flex-grow">
+              <CardHeader className="flex-grow pt-6">
                 <CardTitle className="text-2xl mb-3 group-hover:text-primary transition-colors">
                   {service.title}
                 </CardTitle>
                 <CardDescription className="text-base leading-relaxed">{service.description}</CardDescription>
               </CardHeader>
 
-              <CardContent className="pt-0">
+              <CardContent className="pb-6 pt-0">
                 <Link href={service.href} aria-label={`Learn more about ${service.title}`}>
                   <Button className="w-full group/btn bg-primary hover:bg-accent text-white">
                     Learn More

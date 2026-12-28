@@ -99,7 +99,7 @@ export function VisitPathsSection() {
             return (
               <Card
                 key={path.type}
-                className={`flex h-full flex-col overflow-hidden border-2 shadow-lg transition-all ${selected ? "border-primary" : "border-transparent"}`}
+                className={`flex h-full flex-col gap-0 overflow-hidden border-2 py-0 shadow-lg transition-all ${selected ? "border-primary" : "border-transparent"}`}
               >
                 <div className="relative aspect-[5/4] lg:aspect-[1/1] w-full shrink-0 overflow-hidden rounded-t-[inherit] bg-muted">
                   <Image src={path.image} alt={path.imageAlt} fill sizes="(max-width:768px) 100vw, 50vw" className="object-cover object-center" unoptimized />
@@ -119,23 +119,29 @@ export function VisitPathsSection() {
                       </li>
                     ))}
                   </ul>
-                  <div className="mt-auto flex min-h-11 flex-wrap items-center gap-3 pt-8">
-                    <Button
-                      variant={selected ? "default" : "outline"}
-                      aria-pressed={selected}
-                      onClick={() => setVisitType(path.type)}
-                    >
-                      {selected ? "Selected" : `Choose ${VISIT_TYPE_LABELS[path.type].toLowerCase()}`}
-                    </Button>
-                    {path.type === "home-visit" && (
-                      <Link
-                        href="/mobile-physical-therapy"
-                        className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-primary hover:underline"
+                  {/* Identical two-row action area on both cards so button
+                      and link baselines align at every width (the home
+                      card previously wrapped button+link, clinic did not) */}
+                  <div className="mt-auto pt-8">
+                    <div className="flex h-11 items-center">
+                      <Button
+                        variant={selected ? "default" : "outline"}
+                        aria-pressed={selected}
+                        onClick={() => setVisitType(path.type)}
+                        className="h-11 shrink-0"
                       >
-                        How home visits work
+                        {selected ? "Selected" : `Choose ${VISIT_TYPE_LABELS[path.type].toLowerCase()}`}
+                      </Button>
+                    </div>
+                    <div className="flex h-11 items-center">
+                      <Link
+                        href={path.type === "home-visit" ? "/mobile-physical-therapy" : "/prep-guide"}
+                        className="inline-flex h-11 items-center gap-1.5 whitespace-nowrap font-semibold text-primary hover:underline"
+                      >
+                        {path.type === "home-visit" ? "How home visits work" : "How clinic visits work"}
                         <ArrowRight className="h-4 w-4" aria-hidden="true" />
                       </Link>
-                    )}
+                    </div>
                   </div>
                 </CardContent>
               </Card>
