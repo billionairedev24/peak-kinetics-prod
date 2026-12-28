@@ -50,8 +50,8 @@ export function HeroSection() {
 
       <div className="relative z-10 container mx-auto px-4 sm:px-6 py-24 sm:py-32 lg:py-36">
         <div className="max-w-7xl mx-auto">
-          <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-            <div className="lg:col-span-7 text-center lg:text-left">
+          <div className="grid min-w-0 lg:grid-cols-12 gap-10 lg:gap-10 items-center">
+            <div className="min-w-0 lg:col-span-7 text-center lg:text-left">
               <p className="inline-flex items-center gap-2 bg-slate-900/90 border border-white/40 rounded-full px-4 sm:px-6 py-2 sm:py-3 mb-6 sm:mb-8">
                 <MapPin className="h-4 w-4 text-accent-on-dark" aria-hidden="true" />
                 <span className="text-accent-on-dark font-bold tracking-wide text-sm sm:text-base">
@@ -117,16 +117,16 @@ export function HeroSection() {
               )}
             </div>
 
-            <div className="lg:col-span-5 mt-4 lg:mt-0">
-              <div className="grid grid-cols-2 gap-4 sm:gap-6">
+            <div className="min-w-0 lg:col-span-5 mt-4 lg:mt-0">
+              <div className="grid min-w-0 grid-cols-2 gap-3 sm:gap-4">
                 {trustItems.map((item) => (
                   <div
                     key={item.title}
-                    className="glass-card rounded-2xl sm:rounded-3xl p-5 sm:p-7 text-center hover:scale-105 transition-all duration-300 hover:bg-slate-800"
+                    className="glass-card min-w-0 rounded-2xl sm:rounded-3xl p-4 sm:p-5 lg:p-6 text-center transition-all duration-300 hover:bg-slate-800"
                   >
                     <item.icon className="h-7 w-7 sm:h-8 sm:w-8 text-accent-on-dark mx-auto mb-3" aria-hidden="true" />
-                    <div className="text-base sm:text-lg font-bold text-white mb-1 leading-snug">{item.title}</div>
-                    <div className="text-slate-100 text-xs sm:text-sm leading-snug">{item.detail}</div>
+                    <div className="text-base lg:text-lg font-bold text-white mb-1 leading-snug break-words">{item.title}</div>
+                    <div className="text-slate-100 text-xs sm:text-sm leading-snug break-words">{item.detail}</div>
                   </div>
                 ))}
               </div>

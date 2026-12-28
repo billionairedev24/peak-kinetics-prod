@@ -34,7 +34,7 @@ export function ConditionsSection() {
           {CONDITIONS.map((condition) => {
             const Icon = CONDITION_ICONS[condition.slug] ?? PersonStanding
             return (
-              <Card key={condition.slug} className="h-full border-0 shadow-lg hover:shadow-xl transition-all">
+              <Card key={condition.slug} className="h-full gap-0 border-0 py-0 shadow-lg hover:shadow-xl transition-all">
                 <CardContent className="p-6 sm:p-8 flex flex-col h-full">
                   <Icon className="h-9 w-9 text-primary mb-4" aria-hidden="true" />
                   <h3 className="text-2xl font-bold text-foreground mb-3">{condition.name}</h3>
